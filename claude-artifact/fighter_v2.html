@@ -21,6 +21,7 @@ button:hover{border-color:var(--ac)}
 #pad{display:none;width:100%;max-width:620px;justify-content:space-between;align-items:center;padding:8px 12px;gap:8px}
 #pad .a{display:grid;gap:5px;grid-template-columns:repeat(4,var(--pb))}
 #pad button{width:var(--pb);height:var(--pb);padding:0;font-size:14px;user-select:none;-webkit-user-select:none;touch-action:none;border-radius:50%}#pad button.q{background:#3a1830;border-color:#ff9db8;font-size:13px}
+#pvinfo .pvdemo{margin-top:6px;padding:4px 10px;font-size:13px}#pad button.hint{box-shadow:0 0 0 3px #ffe14d,0 0 18px #ffe14d;border-color:#ffe14d}#sarw{position:absolute;width:0;height:0;border:12px solid transparent;display:none;filter:drop-shadow(0 0 6px #ffe14d);pointer-events:none}#sarw.r{display:block;right:-8px;top:calc(50% - 12px);border-left:16px solid #ffe14d}#sarw.l{display:block;left:-8px;top:calc(50% - 12px);border-right:16px solid #ffe14d}#sarw.d{display:block;bottom:-8px;left:calc(50% - 12px);border-top:16px solid #ffe14d}
 #stick{width:calc(var(--pb)*2.2);height:calc(var(--pb)*2.2);border-radius:50%;background:#161a33cc;border:2px solid var(--bd);position:relative;touch-action:none;flex:none}#knob{position:absolute;left:25%;top:25%;width:50%;height:50%;border-radius:50%;background:var(--ac);opacity:.85;pointer-events:none}
 #tbar{display:none;gap:6px;flex-wrap:wrap;justify-content:center;padding:6px}#tbar button{padding:4px 10px;font-size:13px}
 #mhead{text-align:center;margin-bottom:6px}
@@ -98,7 +99,7 @@ input[type=range]{width:90px;padding:0}
 <div id="rot">↻ 把手機橫放，畫面會更大</div>
 <div id="obar" style="display:none;gap:8px;justify-content:center;padding:6px"><button id="ob-rp">複製重播連結</button><button id="ob-mn">回選單</button></div>
 <div id="tbar"><button id="tb-hb"></button><button id="tb-dm"></button><button id="tb-rec"></button><button id="tb-tr"></button><button id="tb-rs">重置位置</button><button id="tb-demo">奧義示範</button></div>
-<div id="pad"><div id="stick"><div id="knob"></div></div>
+<div id="pad"><div id="stick"><div id="knob"></div><div id="sarw"></div></div>
 <div class="a"><button data-k="T0a">輕拳</button><button data-k="T0b">重拳</button><button data-k="T0s">必殺</button><button data-k="T0e,T0a" class="q">升龍</button><button data-k="T0x">輕腳</button><button data-k="T0y">重腳</button><button data-k="T0t">投</button><button data-k="T0e,T0s" class="q">超必</button><button data-k="T0t,T0s" class="q">爆氣</button><button data-k="T0a,T0b,T0x" class="q">迅移</button><button id="ptag" data-k="T0t,T0x" class="q" style="display:none">換人</button><button id="pass" data-k="T0t,T0y" class="q" style="display:none">援護</button></div></div>
 <div id="menu">
 <header id="mhead"><h1>烈焰對決</h1><p class="sub">FLAME DUEL</p></header>
@@ -1095,7 +1096,7 @@ if(src.pls&&src.hp>0)src.hp=Math.min(src.ch.hp*(src.hm||1),src.hp+dm*src.pls);if
  src.mt=Math.min(100,src.mt+dm*1.3*(src.ch.mg||1)*(src.smg||1)*(a.mg||1));this.mt=Math.min(100,this.mt+dm*.7);
  const big=a.d>12;
  spark(this.x,this.y-75,big?'#ffe14d':'#ffffff',big?18:11);hitFx(src,a,this);pp({x:this.x+rnd(-20,20),y:this.y-120,vx:0,vy:-1.1,l:38,m:38,txt:String(Math.round(dm)),c:big?'#ffe14d':'#fff',text:1});if(big||a.ex)ring(this.x,this.y-75,big?'#ffe14d':'#fff');
- G.hitstop=Math.max(G.hitstop,a.hits&&!last?3:a.ex?12:big?8:5);if(a.hs)G.hitstop=Math.max(G.hitstop,a.hs);G.pz=Math.max(G.pz||0,a.ex?.07:big?.045:.02);G.shake=Math.max(G.shake,a.d*.8);
+ G.hitstop=Math.max(G.hitstop,a.hits&&!last?3:a.ex?12:big?8:5);if(a.hs)G.hitstop=Math.max(G.hitstop,a.hits&&!last?Math.min(a.hs,6):a.hs); // 多段招式只有最後一段停頓長G.pz=Math.max(G.pz||0,a.ex?.07:big?.045:.02);G.shake=Math.max(G.shake,a.d*.8);
  sfx(a.throw?'throw':big?'hitbig':'hit',this.combo);
  if(this.hp<=0&&G.mode===3&&this===p2){this.hp=this.ch.hp}else if(this.hp<=0){this.hp=0;this.st='ko';this.kt=0;this.vy=-9;this.vx=sgn*6;this.stun=0;this.atk=null;this.kd=0}
  return true;
@@ -1203,7 +1204,7 @@ function startRound(){const pw=G.win;G.win=-1;G.wbk=0;if(G.tag)tagRound();p1.res
  p1.rv=p2.rv=0;if(G.mu&64&&G.round>1&&pw>=0){const l=pw===0?p2:p1;l.mt=Math.max(l.mt,50);l.rv=1}
  projs=[];parts=[];G.cam={z:1,cx:W/2};G.phase='intro';G.pt=100;G.time=G.mu&32?99:60;G.tf=0;G.msg='ROUND '+G.round;G.mt=G.mm=100;sfx('round')}
 function startGame(m){rpSaveLast();REC=(m===1||m===2||m===4)&&!RP?{m,c:[sel[0],sel[1]],g:G.stage,a:[],b:[]}:null;G.mode=m;G.frame=0;G.tag=null;G.hitstop=0;G.shake=0;for(const o of[pv1,pv2])for(const k in o)delete o[k];bg=makeBg(STG[G.stage]);p1=new F(CH[sel[0]],0);p2=new F(CH[sel[1]],1);smApply(m);hzApply();muApply();aiApply();styApply(m);perkApply();G.round=1;G.si=0;G.pause=false;document.getElementById('menu').style.display='none';startRound();G.vs=m===3?0:110;G.vm=110;if(G.vs)sfx('vs');if(m!==3)TUT=null;TR.rec=0;TR.tr=-1;TR.ok=0;FD=null;tbar()}
-function toMenu(){if(NET.room){netQuit(1);return}G.tag=null;if(NET.watch&&typeof watchStop==='function')watchStop();rpSaveLast();RP=null;REC=null;arcEnd();chainEnd();G.phase='menu';G.mt=0;TUT=null;lab();tbar();rpLastBtn();document.getElementById('menu').style.display='flex'}
+function toMenu(){if(NET.room){netQuit(1);return}G.tag=null;if(typeof TR!=='undefined'){TR.auto=0;TR.demo=0}if(NET.watch&&typeof watchStop==='function')watchStop();rpSaveLast();RP=null;REC=null;arcEnd();chainEnd();G.phase='menu';G.mt=0;TUT=null;lab();tbar();rpLastBtn();document.getElementById('menu').style.display='flex'}
 function endRound(why){
  const ko1=sideDown(0),ko2=sideDown(1);let w=null;
  if(why==='ko'){if(ko1&&!ko2)w=p2;else if(ko2&&!ko1)w=p1}else{const a=sideHP(0),b=sideHP(1);w=a>b?p1:b>a?p2:null}
@@ -2292,7 +2293,7 @@ function loop(ts){requestAnimationFrame(loop);pads();acc+=Math.min(100,ts-last);
  if(NET.on){while(acc>=16.667){if(!netTick()){acc=Math.min(acc,33);break}acc-=16.667}netSend();if(typeof specPump==='function')specPump()}
  else if(NET.watch&&typeof watchTick==='function')acc=watchTick(acc);
  else while(acc>=16.667){step();acc-=16.667}
- uiTick();menuTick();draw();qPerf()}
+ uiTick();menuTick();draw();qPerf();padHint()}
 requestAnimationFrame(loop);
 
 addEventListener('keydown',e=>{if(KCAP){e.preventDefault();kcapDone(e.code);return}
@@ -2586,7 +2587,7 @@ function finBanner(k){const al=Math.min(1,k*4,(1-k)*8),sd=G.finSide?-1:1,sl=Math
  ctx.font='bold 14px '+FONT;ctx.textAlign='center';ctx.fillStyle='#ffd27a';ctx.fillText(G.finSub||'連段奧義',0,-14);
  ctx.font='italic 900 34px '+FONT;ctx.lineWidth=7;ctx.strokeStyle='#120400';ctx.lineJoin='round';ctx.strokeText(G.finName||'',0,18);ctx.fillStyle=vgrad(-10,30,['#fffbe0','#ffd21a','#ff8a1a']);ctx.fillText(G.finName||'',0,18);ctx.restore()}
 // 極・奧義：金色閃光、大圓環與「極」字（超必殺過場由 supCine 負責，副標題是「極・奧義」）
-function fin2Fx(f){const c=colOf(f);flash('#ffe14d',.4,260);G.shake=Math.max(G.shake,16);G.finEnd=0;
+function fin2Fx(f){const c=colOf(f);flash('#ffe14d',.4,260);fin2Tune(f);G.shake=Math.max(G.shake,16);G.finEnd=0;
  P({ring:1,x:f.x,y:f.y-70,c:'#fff6a8',l:30,rs:12,lw:9});P({ring:1,x:f.x,y:f.y-70,c,l:36,rs:8,lw:6});emb(f.x,f.y-70,'#ffe14d',30,8,26,6,2);emb(f.x,f.y-70,c,20,6,22,5,1);
  pp({x:f.x,y:f.y-190,vx:0,vy:-.4,l:70,m:70,txt:'極',c:'#ffe14d',text:1,big:1});snd(140,.7,'sawtooth',.12,1100);snd(1320,.5,'triangle',.06,1760)}
 // 奧義狀態圖示：還沒用過是金色「奧」，這回合用過就變暗（頭目沒有奧義就不畫）
@@ -2609,6 +2610,10 @@ function finKoDraw(){const now=performance.now();if(!(now<G.fkoEnd)||CALM)return
  for(let j=0;j<16;j++){ctx.rotate(Math.PI/8);ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(W,-40);ctx.lineTo(W,40);ctx.lineTo(0,6);ctx.closePath();if(j%2){ctx.fillStyle=G.fkoCol||'#ffd21a';ctx.fill()}}ctx.restore()}
 // 這一邊是不是真人操作（只對真人顯示「下一招」提示）
 const isHuman=k=>G.mode===2||G.mode===4||(!k&&(G.mode===1||G.mode===3));
+// 極・奧義的旋律：依角色屬性挑音階與音色（頭目用火）
+const F2T={fire:[[392,523,659,784,1047],'sawtooth'],metal:[[196,262,330,392,523],'square'],dark:[[220,262,311,370,440],'triangle'],elec:[[523,659,784,1047,1319],'square'],rock:[[131,165,196,262,330],'sawtooth'],ice:[[659,784,988,1175,1568],'sine'],wind:[[440,554,659,880,1109],'triangle'],
+ staff:[[294,370,440,587,740],'triangle'],impact:[[262,330,392,523,659],'square'],poison:[[233,277,311,370,415],'sawtooth'],petal:[[587,740,880,1175,1480],'sine'],jet:[[330,415,494,659,831],'square'],blade:[[494,587,740,988,1175],'triangle'],soul:[[208,247,311,370,415],'sine'],claw:[[175,220,262,349,440],'sawtooth'],feather:[[523,659,784,988,1319],'sine']};
+function fin2Tune(f){if(NOFX||typeof ELEM==='undefined')return;const e=f.ch.boss?'fire':ELEM[chi(f.ch)]||'fire',[ns,ty]=F2T[e]||F2T.fire;ns.forEach((n,i)=>setTimeout(()=>snd(n,.18+(i===ns.length-1?.25:0),ty,.05,n*(i===ns.length-1?1.5:1.02)),620+i*85))}
 // ===== 極・奧義的專屬全畫面演出（純視覺，不影響判定）=====
 // 每位角色一種，畫在角色之上、HUD 之下；k＝進度 0→1，(x,y)＝被打的一方腳下，a＝淡入淡出透明度
 const F2A=[
@@ -2931,7 +2936,7 @@ function selUI(){
  [...g.children].forEach((b,i)=>{const a=sel[0]===i,c=sel[1]===i;b.classList.toggle('p1',a);b.classList.toggle('p2',c);b.classList.toggle('cur',sel[PT]===i);b.querySelector('.b1').style.display=a?'':'none';b.querySelector('.b2').style.display=c?'':'none'});
  [...$('ptabs').querySelectorAll('[data-p]')].forEach(b=>b.classList.toggle('on',+b.dataset.p===PT));
  const i=selUI.hv>=0?selUI.hv:sel[PT],ch=CH[i];
- $('pvinfo').innerHTML='<h3 style="color:'+ch.col+'">'+ch.n+'</h3><div>'+ch.ds+'</div>'+STAT.map(s=>'<div class="st"><span>'+s[0]+'</span><i><u style="width:'+Math.max(4,Math.min(100,Math.round(100*(ch[s[1]]-s[2])/(s[3]-s[2]))))+'%;background:'+ch.col+'"></u></i><span>'+ch[s[1]]+'</span></div>').join('')+'<div class="ps">被動：'+CHM[i].p+'</div><div class="mv" style="color:#ffd27a">連段奧義：'+routeText(i)+'</div><div class="mv" style="color:#ffe14d">極・奧義：'+ch.nm.fin2+'（奧義中按必殺、滿氣）</div><div class="mv">基本技：'+BKEYS.slice(0,4).map(k=>ch.nm[k]).join('・')+'</div><div class="mv">'+CHM[i].m.slice(0,3).map(x=>x[0]+' '+x[1].replace(/（.*）/,'')).join('　')+'</div>';
+ $('pvinfo').innerHTML='<h3 style="color:'+ch.col+'">'+ch.n+'</h3><div>'+ch.ds+'</div>'+STAT.map(s=>'<div class="st"><span>'+s[0]+'</span><i><u style="width:'+Math.max(4,Math.min(100,Math.round(100*(ch[s[1]]-s[2])/(s[3]-s[2]))))+'%;background:'+ch.col+'"></u></i><span>'+ch[s[1]]+'</span></div>').join('')+'<div class="ps">被動：'+CHM[i].p+'</div><div class="mv" style="color:#ffd27a">連段奧義：'+routeText(i)+'</div><div class="mv" style="color:#ffe14d">極・奧義：'+ch.nm.fin2+'（奧義中按必殺、滿氣）</div><button class="pvdemo" onclick="demoMenu('+i+')">▶ 奧義示範</button><div class="mv">基本技：'+BKEYS.slice(0,4).map(k=>ch.nm[k]).join('・')+'</div><div class="mv">'+CHM[i].m.slice(0,3).map(x=>x[0]+' '+x[1].replace(/（.*）/,'')).join('　')+'</div>';
  styUI();
  $('vsline').innerHTML='<span style="color:'+CH[sel[0]].col+'">P1 '+CH[sel[0]].n+'</span>　VS　<span style="color:'+CH[sel[1]].col+'">'+CH[sel[1]].n+' P2</span>';
  [...$('dfseg').children].forEach(b=>b.classList.toggle('on',+b.dataset.v===G.diff));
@@ -2955,7 +2960,7 @@ addEventListener('keydown',e=>{if(G.phase!=='menu'||$('menu').style.display==='n
  const mv={ArrowLeft:-1,ArrowRight:1,ArrowUp:-GCOL,ArrowDown:GCOL}[e.code];if(mv===undefined)return;e.preventDefault();sel[PT]=(sel[PT]+mv+CH.length)%CH.length;lab()});
 // ===== 訓練模式 =====
 const DUM=['站立','蹲防','隨機防禦','跳躍','防後反擊','重播錄製'];
-const TR={dm:0,rec:0,buf:[],pi:0,rb:0,ra:null,ps:0,tr:-1,seq:[],ok:0,okT:0};
+const TR={dm:0,rec:0,buf:[],pi:0,rb:0,ra:null,ps:0,tr:-1,seq:[],ok:0,okT:0,auto:0};
 let FD=null,TUT=null;
 function dummyIn(a){
  if(TR.rec){if(TR.buf.length<900)TR.buf.push(a);else trRec();return[NI,a]}
@@ -2985,6 +2990,7 @@ const actable=f=>f.y>=GY&&(f.st==='idle'||f.st==='walk'||(f.st==='block'&&f.stun
 function trainTick(){
  fmRec();if(p2.combo===0&&p1.st!=='atk'){p1.fu=0;p1.fn=0} // 訓練模式：每次連段結束就能再練一次奧義
  if(G.phase!=='fight')return;
+ if(TR.auto===1){TR.auto=2;demoStart()}else if(TR.auto===2&&!TR.demo){TR.auto=3;TR.autoEnd=90}else if(TR.auto===3&&--TR.autoEnd<=0){TR.auto=0;toMenu();return}
  if(TUT)tutTick();
  const a=p1.atk;
  if(a&&p1.st==='atk'&&(!FD||FD.a!==a))FD={a,k:a.key,n:mvName(p1,a.key),su:a.su+1,ac:a.ac,rc:a.rc,res:'',adv:null,t1:0,t2:0};
@@ -3275,6 +3281,17 @@ $('b7').onclick=()=>{snd(500,.1);arcStart()};
 // ===== 初始化 =====
 makeThumbs();makeHeads();makeStageThumbs();lab();rpLastBtn();rpHash();fitCanvas();qLabel();
 $('qbtn').onclick=()=>{QM=(QM+1)%QN.length;QA=0;try{localStorage.setItem('fd_q',QM)}catch(e){}fitCanvas();bg=makeBg(STG[G.stage]);qLabel()};
+// 觸控：P1 路線進行中，下一招要按的鍵與方向發光；奧義中氣夠時必殺鍵發光（只影響按鈕外觀）
+const PADK={lp:'T0a',hp:'T0b',lk:'T0x',hk:'T0y',sp:'T0s'};let PADH='';
+function padHint(){const pad=$('pad');if(!pad||getComputedStyle(pad).display==='none')return;let want=[],dir='';const f=p1;
+ if(f&&G.phase==='fight'&&(G.mode!==4||NET.slot===0)){const R=ROUTE[chi(f.ch)],n=routeProg(f);
+  if(f.atk&&f.atk.fin===1&&!f.f2q&&f.mt>=(f.pf2c||100))want=['sp'];
+  else if(R&&n>0&&n<R.length)for(const x of RKEY[R[n]]||[]){if(x==='f')dir=f.dir>0?'r':'l';else if(x==='b')dir=f.dir>0?'l':'r';else if(x==='d')dir='d';else want.push(x)}}
+ const key=want.join()+'|'+dir;if(key===PADH)return;PADH=key;
+ pad.querySelectorAll('button').forEach(b=>b.classList.toggle('hint',want.length>0&&b.dataset.k===want.map(k=>PADK[k]).join(',')));
+ const s=$('sarw');if(s)s.className=dir}
+// 選角預覽的「奧義示範」：用訓練模式自動打一次路線、奧義、極・奧義，看完回選單
+function demoMenu(c){sel[0]=c;sel[1]=c===4?1:4;TR.auto=1;startGame(3);tbar()}
 // ===== 頭目戰：原創頭目「焰帝」=====
 // 不放進角色清單（選角、街機抽籤、平衡模擬都不會出現），用專屬編號 li（＝角色數，接在各角色表後面）取外觀與特效。
 // 體型 1.5 倍、重攻擊霸體、幾乎不會被擊退；體力剩一半進入第二階段：更快、更痛、會放焰雨。
@@ -3286,7 +3303,9 @@ const BOSS={n:'焰帝',ds:'頭目・烈焰之主',li:CH.length,boss:1,col:'#ff3b
  mv:{lp:{rep:1,d:9,su:5,ac:4,rc:10,r:120,h:-95,st:18,kb:6,cn:1,anim:'straight',fx:'fire'},
      hp:{rep:1,d:17,su:10,ac:5,rc:18,r:140,h:-75,st:24,kb:10,arm:1,cn:2,anim:'hammer',fx:'fire'},
      lk:{rep:1,d:9,su:8,ac:4,rc:14,r:140,h:-20,st:18,kb:6,low:1,cn:1,anim:'stomp',fx:'rock'},
-     hk:{rep:1,d:17,su:11,ac:6,rc:20,r:170,h:-70,st:24,kb:12,knock:1,cn:2,anim:'round',fx:'fire'}},nm:{}};
+     hk:{rep:1,d:17,su:11,ac:6,rc:20,r:170,h:-70,st:24,kb:12,knock:1,cn:2,anim:'round',fx:'fire'},
+     // 極・焰帝滅世：第二階段打中玩家時發動（每場一次），六段燒傷、最後擊倒
+     bfin:{rep:1,d:7,su:8,ac:34,rc:30,r:130,h:-80,st:30,kb:6,mkb:1.5,hits:6,gap:5,knock:1,burn:120,hs:18,ex:1,fin:2,name:'極・焰帝滅世',anim:'hammer',fx:'fire'}},nm:{bfin:'極・焰帝滅世'}};
 if(LOOK.length!==BOSS.li||PGL.length!==BOSS.li||QUO.length!==BOSS.li)console.error('角色外觀表長度和角色數不一致');
 LOOK.push({skin:'#7a4030',top:'#2a0a0a',dk:'#120404',top2:'#ff7a2a',ua:'#3a1a14',fa:'#2a0a0a',hand:'#ffb020',th:'#1a0606',sn:'#2a0a0a',shoe:'#ffb020',belt:'#ffd23d',hair:'#ff3b1a',hb:'#ffd23d',acc:'#ffd23d',glow:'#ff5a1a'});
 LOOKA.push(Object.assign({},LOOK[BOSS.li],{col:BOSS.col,col2:BOSS.col2}));LOOK2.push({bag:1.3,wrap:'#ffb020',sole:'#2a0a0a'});
@@ -3300,6 +3319,8 @@ function bossStart(){bossHead();BOSSF={me:sel[0],res:null,d0:G.diff,g0:G.stage,p
 function bossInput(me,op){
  const a=me.ai,i=Object.assign({},NI),dx=op.x-me.x,ad=Math.abs(dx),to=dx>0?'r':'l',aw=dx>0?'l':'r',ph2=me.hp<me.ch.hp*(me.hm||1)*.5;
  if(ph2&&BOSSF&&BOSSF.ph===1){BOSSF.ph=2;me.pw=1e9;me.sspd=1.25;me.parm=1;if(!NOFX){pp({x:me.x,y:me.y-230,vx:0,vy:-.5,l:80,m:80,txt:'焰帝 覺醒！',c:'#ff6b3a',text:1,big:1});P({ring:1,x:me.x,y:me.y-100,c:'#ff5a1a',l:30,rs:12,lw:8});flash('#ff5a1a',.3,300)}G.shake=Math.max(G.shake,14);sfx('ko')}
+ // 極・焰帝滅世：第二階段，普通攻擊打中玩家的瞬間接出（每場一次）
+ if(ph2&&!me.bf&&me.st==='atk'&&me.atk&&!me.atk.fin&&me.hit&&me.t>me.atk.su&&op.st==='hit'&&ad<170){me.bf=1;finLock(me,op);me.start('bfin',1);if(!NOFX){fin2Fx(me);fin2Art(me)}return i}
  // 防禦：對手出招時決定一次要不要擋（第二階段更常擋），擋的期間持續按後
  const oa=op.atk;if(op.st==='atk'&&oa&&oa!==a.ba){a.ba=oa;a.bk=Math.random()<(ph2?.6:.45)&&ad<(oa.r||80)+120?(oa.su+oa.ac+4):0;a.blo=!!oa.low}
  if(a.bk>0&&(me.st==='idle'||me.st==='walk'||me.st==='block')){a.bk--;i[aw]=1;if(a.blo)i.d=1;return i}
@@ -3323,6 +3344,10 @@ function bossDeco(hx,hy,d){ctx.save();const t=G.frame*.25;
  ctx.fillStyle='#ff3b1a';ctx.beginPath();ctx.arc(hx,hy-15,2.5,0,6.3);ctx.fill();ctx.restore()}
 // 頭像（第一次進頭目戰時產生）
 function bossHead(){if(HEAD[BOSS.li])return;const c=document.createElement('canvas');c.width=c.height=200;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,240,460);portrait(BOSS,'',92,356,2.3,1);ctx.restore();c.getContext('2d').drawImage(cv,0,0,200,200,0,0,200,200);HEAD[BOSS.li]=c;ctx.clearRect(0,0,W,H)}
+// 焰帝的極・奧義演出：烈焰巨浪從頭目身後橫掃整個畫面，火星從天而降
+F2A[BOSS.li]=(k,x,y,a)=>{const p=Math.min(1,k*1.6),sd=p1&&p2&&(p1.boss?-1:1),fx=sd>0?W*(1-p)-40:W*p+40;ctx.fillStyle='rgba(60,8,0,'+(.4*a)+')';ctx.fillRect(0,0,W,H);
+ ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;for(let i=0;i<18;i++){const yy=GY-i*26,xx=fx+Math.sin(i*.8+k*20)*30;ctx.drawImage(glowSpr(i%3?'#ff5a1a':'#ffd23d'),xx-70,yy-70,140,140)}
+ for(let i=0;i<24;i++){const px=(i*97+k*300)%W,py=((k*900+i*61)%(GY+40))-40;ctx.drawImage(glowSpr('#ff7a2a'),px-6,py-6,12,12)}};
 // ===== 2 對 2 換人戰 =====
 // 每方 2 位角色：投技＋輕腳 換人（冷卻 3 秒），投技＋重腳 呼叫場外隊友援護（冷卻 7 秒）。
 // 場上的人被打倒時，場外隊友自動上場；兩人都倒下才輸掉回合；時間到比兩人的剩餘體力總和。

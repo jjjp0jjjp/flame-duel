@@ -140,7 +140,7 @@ function loop(ts){requestAnimationFrame(loop);pads();acc+=Math.min(100,ts-last);
  if(NET.on){while(acc>=16.667){if(!netTick()){acc=Math.min(acc,33);break}acc-=16.667}netSend();if(typeof specPump==='function')specPump()}
  else if(NET.watch&&typeof watchTick==='function')acc=watchTick(acc);
  else while(acc>=16.667){step();acc-=16.667}
- uiTick();menuTick();draw();qPerf()}
+ uiTick();menuTick();draw();qPerf();padHint()}
 requestAnimationFrame(loop);
 
 addEventListener('keydown',e=>{if(KCAP){e.preventDefault();kcapDone(e.code);return}

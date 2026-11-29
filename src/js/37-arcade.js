@@ -132,7 +132,7 @@ function finBanner(k){const al=Math.min(1,k*4,(1-k)*8),sd=G.finSide?-1:1,sl=Math
  ctx.font='bold 14px '+FONT;ctx.textAlign='center';ctx.fillStyle='#ffd27a';ctx.fillText(G.finSub||'連段奧義',0,-14);
  ctx.font='italic 900 34px '+FONT;ctx.lineWidth=7;ctx.strokeStyle='#120400';ctx.lineJoin='round';ctx.strokeText(G.finName||'',0,18);ctx.fillStyle=vgrad(-10,30,['#fffbe0','#ffd21a','#ff8a1a']);ctx.fillText(G.finName||'',0,18);ctx.restore()}
 // 極・奧義：金色閃光、大圓環與「極」字（超必殺過場由 supCine 負責，副標題是「極・奧義」）
-function fin2Fx(f){const c=colOf(f);flash('#ffe14d',.4,260);G.shake=Math.max(G.shake,16);G.finEnd=0;
+function fin2Fx(f){const c=colOf(f);flash('#ffe14d',.4,260);fin2Tune(f);G.shake=Math.max(G.shake,16);G.finEnd=0;
  P({ring:1,x:f.x,y:f.y-70,c:'#fff6a8',l:30,rs:12,lw:9});P({ring:1,x:f.x,y:f.y-70,c,l:36,rs:8,lw:6});emb(f.x,f.y-70,'#ffe14d',30,8,26,6,2);emb(f.x,f.y-70,c,20,6,22,5,1);
  pp({x:f.x,y:f.y-190,vx:0,vy:-.4,l:70,m:70,txt:'極',c:'#ffe14d',text:1,big:1});snd(140,.7,'sawtooth',.12,1100);snd(1320,.5,'triangle',.06,1760)}
 // 奧義狀態圖示：還沒用過是金色「奧」，這回合用過就變暗（頭目沒有奧義就不畫）
@@ -155,3 +155,7 @@ function finKoDraw(){const now=performance.now();if(!(now<G.fkoEnd)||CALM)return
  for(let j=0;j<16;j++){ctx.rotate(Math.PI/8);ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(W,-40);ctx.lineTo(W,40);ctx.lineTo(0,6);ctx.closePath();if(j%2){ctx.fillStyle=G.fkoCol||'#ffd21a';ctx.fill()}}ctx.restore()}
 // 這一邊是不是真人操作（只對真人顯示「下一招」提示）
 const isHuman=k=>G.mode===2||G.mode===4||(!k&&(G.mode===1||G.mode===3));
+// 極・奧義的旋律：依角色屬性挑音階與音色（頭目用火）
+const F2T={fire:[[392,523,659,784,1047],'sawtooth'],metal:[[196,262,330,392,523],'square'],dark:[[220,262,311,370,440],'triangle'],elec:[[523,659,784,1047,1319],'square'],rock:[[131,165,196,262,330],'sawtooth'],ice:[[659,784,988,1175,1568],'sine'],wind:[[440,554,659,880,1109],'triangle'],
+ staff:[[294,370,440,587,740],'triangle'],impact:[[262,330,392,523,659],'square'],poison:[[233,277,311,370,415],'sawtooth'],petal:[[587,740,880,1175,1480],'sine'],jet:[[330,415,494,659,831],'square'],blade:[[494,587,740,988,1175],'triangle'],soul:[[208,247,311,370,415],'sine'],claw:[[175,220,262,349,440],'sawtooth'],feather:[[523,659,784,988,1319],'sine']};
+function fin2Tune(f){if(NOFX||typeof ELEM==='undefined')return;const e=f.ch.boss?'fire':ELEM[chi(f.ch)]||'fire',[ns,ty]=F2T[e]||F2T.fire;ns.forEach((n,i)=>setTimeout(()=>snd(n,.18+(i===ns.length-1?.25:0),ty,.05,n*(i===ns.length-1?1.5:1.02)),620+i*85))}

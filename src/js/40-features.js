@@ -35,7 +35,7 @@ function selUI(){
  [...g.children].forEach((b,i)=>{const a=sel[0]===i,c=sel[1]===i;b.classList.toggle('p1',a);b.classList.toggle('p2',c);b.classList.toggle('cur',sel[PT]===i);b.querySelector('.b1').style.display=a?'':'none';b.querySelector('.b2').style.display=c?'':'none'});
  [...$('ptabs').querySelectorAll('[data-p]')].forEach(b=>b.classList.toggle('on',+b.dataset.p===PT));
  const i=selUI.hv>=0?selUI.hv:sel[PT],ch=CH[i];
- $('pvinfo').innerHTML='<h3 style="color:'+ch.col+'">'+ch.n+'</h3><div>'+ch.ds+'</div>'+STAT.map(s=>'<div class="st"><span>'+s[0]+'</span><i><u style="width:'+Math.max(4,Math.min(100,Math.round(100*(ch[s[1]]-s[2])/(s[3]-s[2]))))+'%;background:'+ch.col+'"></u></i><span>'+ch[s[1]]+'</span></div>').join('')+'<div class="ps">被動：'+CHM[i].p+'</div><div class="mv" style="color:#ffd27a">連段奧義：'+routeText(i)+'</div><div class="mv" style="color:#ffe14d">極・奧義：'+ch.nm.fin2+'（奧義中按必殺、滿氣）</div><div class="mv">基本技：'+BKEYS.slice(0,4).map(k=>ch.nm[k]).join('・')+'</div><div class="mv">'+CHM[i].m.slice(0,3).map(x=>x[0]+' '+x[1].replace(/（.*）/,'')).join('　')+'</div>';
+ $('pvinfo').innerHTML='<h3 style="color:'+ch.col+'">'+ch.n+'</h3><div>'+ch.ds+'</div>'+STAT.map(s=>'<div class="st"><span>'+s[0]+'</span><i><u style="width:'+Math.max(4,Math.min(100,Math.round(100*(ch[s[1]]-s[2])/(s[3]-s[2]))))+'%;background:'+ch.col+'"></u></i><span>'+ch[s[1]]+'</span></div>').join('')+'<div class="ps">被動：'+CHM[i].p+'</div><div class="mv" style="color:#ffd27a">連段奧義：'+routeText(i)+'</div><div class="mv" style="color:#ffe14d">極・奧義：'+ch.nm.fin2+'（奧義中按必殺、滿氣）</div><button class="pvdemo" onclick="demoMenu('+i+')">▶ 奧義示範</button><div class="mv">基本技：'+BKEYS.slice(0,4).map(k=>ch.nm[k]).join('・')+'</div><div class="mv">'+CHM[i].m.slice(0,3).map(x=>x[0]+' '+x[1].replace(/（.*）/,'')).join('　')+'</div>';
  styUI();
  $('vsline').innerHTML='<span style="color:'+CH[sel[0]].col+'">P1 '+CH[sel[0]].n+'</span>　VS　<span style="color:'+CH[sel[1]].col+'">'+CH[sel[1]].n+' P2</span>';
  [...$('dfseg').children].forEach(b=>b.classList.toggle('on',+b.dataset.v===G.diff));
@@ -59,7 +59,7 @@ addEventListener('keydown',e=>{if(G.phase!=='menu'||$('menu').style.display==='n
  const mv={ArrowLeft:-1,ArrowRight:1,ArrowUp:-GCOL,ArrowDown:GCOL}[e.code];if(mv===undefined)return;e.preventDefault();sel[PT]=(sel[PT]+mv+CH.length)%CH.length;lab()});
 // ===== 訓練模式 =====
 const DUM=['站立','蹲防','隨機防禦','跳躍','防後反擊','重播錄製'];
-const TR={dm:0,rec:0,buf:[],pi:0,rb:0,ra:null,ps:0,tr:-1,seq:[],ok:0,okT:0};
+const TR={dm:0,rec:0,buf:[],pi:0,rb:0,ra:null,ps:0,tr:-1,seq:[],ok:0,okT:0,auto:0};
 let FD=null,TUT=null;
 function dummyIn(a){
  if(TR.rec){if(TR.buf.length<900)TR.buf.push(a);else trRec();return[NI,a]}
@@ -89,6 +89,7 @@ const actable=f=>f.y>=GY&&(f.st==='idle'||f.st==='walk'||(f.st==='block'&&f.stun
 function trainTick(){
  fmRec();if(p2.combo===0&&p1.st!=='atk'){p1.fu=0;p1.fn=0} // 訓練模式：每次連段結束就能再練一次奧義
  if(G.phase!=='fight')return;
+ if(TR.auto===1){TR.auto=2;demoStart()}else if(TR.auto===2&&!TR.demo){TR.auto=3;TR.autoEnd=90}else if(TR.auto===3&&--TR.autoEnd<=0){TR.auto=0;toMenu();return}
  if(TUT)tutTick();
  const a=p1.atk;
  if(a&&p1.st==='atk'&&(!FD||FD.a!==a))FD={a,k:a.key,n:mvName(p1,a.key),su:a.su+1,ac:a.ac,rc:a.rc,res:'',adv:null,t1:0,t2:0};
@@ -379,3 +380,14 @@ $('b7').onclick=()=>{snd(500,.1);arcStart()};
 // ===== 初始化 =====
 makeThumbs();makeHeads();makeStageThumbs();lab();rpLastBtn();rpHash();fitCanvas();qLabel();
 $('qbtn').onclick=()=>{QM=(QM+1)%QN.length;QA=0;try{localStorage.setItem('fd_q',QM)}catch(e){}fitCanvas();bg=makeBg(STG[G.stage]);qLabel()};
+// 觸控：P1 路線進行中，下一招要按的鍵與方向發光；奧義中氣夠時必殺鍵發光（只影響按鈕外觀）
+const PADK={lp:'T0a',hp:'T0b',lk:'T0x',hk:'T0y',sp:'T0s'};let PADH='';
+function padHint(){const pad=$('pad');if(!pad||getComputedStyle(pad).display==='none')return;let want=[],dir='';const f=p1;
+ if(f&&G.phase==='fight'&&(G.mode!==4||NET.slot===0)){const R=ROUTE[chi(f.ch)],n=routeProg(f);
+  if(f.atk&&f.atk.fin===1&&!f.f2q&&f.mt>=(f.pf2c||100))want=['sp'];
+  else if(R&&n>0&&n<R.length)for(const x of RKEY[R[n]]||[]){if(x==='f')dir=f.dir>0?'r':'l';else if(x==='b')dir=f.dir>0?'l':'r';else if(x==='d')dir='d';else want.push(x)}}
+ const key=want.join()+'|'+dir;if(key===PADH)return;PADH=key;
+ pad.querySelectorAll('button').forEach(b=>b.classList.toggle('hint',want.length>0&&b.dataset.k===want.map(k=>PADK[k]).join(',')));
+ const s=$('sarw');if(s)s.className=dir}
+// 選角預覽的「奧義示範」：用訓練模式自動打一次路線、奧義、極・奧義，看完回選單
+function demoMenu(c){sel[0]=c;sel[1]=c===4?1:4;TR.auto=1;startGame(3);tbar()}

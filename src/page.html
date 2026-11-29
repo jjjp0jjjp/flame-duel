@@ -21,6 +21,7 @@ button:hover{border-color:var(--ac)}
 #pad{display:none;width:100%;max-width:620px;justify-content:space-between;align-items:center;padding:8px 12px;gap:8px}
 #pad .a{display:grid;gap:5px;grid-template-columns:repeat(4,var(--pb))}
 #pad button{width:var(--pb);height:var(--pb);padding:0;font-size:14px;user-select:none;-webkit-user-select:none;touch-action:none;border-radius:50%}#pad button.q{background:#3a1830;border-color:#ff9db8;font-size:13px}
+#pvinfo .pvdemo{margin-top:6px;padding:4px 10px;font-size:13px}#pad button.hint{box-shadow:0 0 0 3px #ffe14d,0 0 18px #ffe14d;border-color:#ffe14d}#sarw{position:absolute;width:0;height:0;border:12px solid transparent;display:none;filter:drop-shadow(0 0 6px #ffe14d);pointer-events:none}#sarw.r{display:block;right:-8px;top:calc(50% - 12px);border-left:16px solid #ffe14d}#sarw.l{display:block;left:-8px;top:calc(50% - 12px);border-right:16px solid #ffe14d}#sarw.d{display:block;bottom:-8px;left:calc(50% - 12px);border-top:16px solid #ffe14d}
 #stick{width:calc(var(--pb)*2.2);height:calc(var(--pb)*2.2);border-radius:50%;background:#161a33cc;border:2px solid var(--bd);position:relative;touch-action:none;flex:none}#knob{position:absolute;left:25%;top:25%;width:50%;height:50%;border-radius:50%;background:var(--ac);opacity:.85;pointer-events:none}
 #tbar{display:none;gap:6px;flex-wrap:wrap;justify-content:center;padding:6px}#tbar button{padding:4px 10px;font-size:13px}
 #mhead{text-align:center;margin-bottom:6px}
@@ -98,7 +99,7 @@ input[type=range]{width:90px;padding:0}
 <div id="rot">↻ 把手機橫放，畫面會更大</div>
 <div id="obar" style="display:none;gap:8px;justify-content:center;padding:6px"><button id="ob-rp">複製重播連結</button><button id="ob-mn">回選單</button></div>
 <div id="tbar"><button id="tb-hb"></button><button id="tb-dm"></button><button id="tb-rec"></button><button id="tb-tr"></button><button id="tb-rs">重置位置</button><button id="tb-demo">奧義示範</button></div>
-<div id="pad"><div id="stick"><div id="knob"></div></div>
+<div id="pad"><div id="stick"><div id="knob"></div><div id="sarw"></div></div>
 <div class="a"><button data-k="T0a">輕拳</button><button data-k="T0b">重拳</button><button data-k="T0s">必殺</button><button data-k="T0e,T0a" class="q">升龍</button><button data-k="T0x">輕腳</button><button data-k="T0y">重腳</button><button data-k="T0t">投</button><button data-k="T0e,T0s" class="q">超必</button><button data-k="T0t,T0s" class="q">爆氣</button><button data-k="T0a,T0b,T0x" class="q">迅移</button><button id="ptag" data-k="T0t,T0x" class="q" style="display:none">換人</button><button id="pass" data-k="T0t,T0y" class="q" style="display:none">援護</button></div></div>
 <div id="menu">
 <header id="mhead"><h1>烈焰對決</h1><p class="sub">FLAME DUEL</p></header>

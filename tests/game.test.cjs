@@ -369,8 +369,29 @@ const ok = (name, cond, detail) => {
     const H0 = human; sel[0] = 1; sel[1] = 4; startGame(2); G.vs = 0; while (G.phase !== 'fight') step(); p1.x = 380; p2.x = 450; p1.mt = 100; const seq = ROUTE[1]; let late = 0, pressed = 0;
     human = (k) => { const i = Object.assign({}, NI); if (k !== K1) return i; if (p1.atk && p1.atk.key === 'fin') { if (p2.st === 'down') { i.sp = 1; pressed = 1 } return i } if (!actable(p1)) return i; if (Math.abs(p2.x - p1.x) > 62) { i[p1.dir > 0 ? 'r' : 'l'] = 1; return i } return Object.assign(i, routeInput(seq[Math.min(p1.rp | 0, 2)], p1)) };
     for (let f = 0; f < 500 && !late; f++) { step(); if (p1.atk && p1.atk.key === 'fin2') late = 1 } human = H0; toMenu();
-    return { bad: bad.join('、'), uniq: names.size === CH.length, art: F2A.length === CH.length, late, pressed };
+    return { bad: bad.join('、'), uniq: names.size === CH.length, art: CH.every((_, i) => typeof F2A[i] === 'function'), late, pressed };
   });
+  const more10 = await pg.evaluate(() => {
+    const out = {}, H0 = human;
+    // 頭目：第二階段打中玩家時接出極・焰帝滅世（每場一次）
+    const R0 = Math.random; let sd = 2024; Math.random = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    sel[0] = 0; bossStart(); G.vs = 0; while (G.phase !== 'fight') step(); p2.hp = p2.ch.hp * .45; let bf = 0, n = 0, kd = 0;
+    human = (k) => (k === K1 ? NI : NI);
+    while (n++ < 4000 && G.phase === 'fight' && !bf) { p1.hp = p1.ch.hp; step(); if (p2.atk && p2.atk.key === 'bfin') { bf = 1; for (let j = 0; j < 200; j++) { step(); if (p1.kd || p1.st === 'down' || p1.st === 'ko') kd = 1 } } }
+    Math.random = R0; human = H0; out.boss = bf && kd && p2.bf === 1; out.bd = [bf, kd, p2.bf, n, G.phase, BOSSF && BOSSF.ph, Math.round(p2.hp), p2.boss, G.mode]; toMenu(); bossEnd();
+    // 選角預覽的奧義示範：自動打完路線、奧義、極・奧義，再回到選單
+    demoMenu(5); let s1 = 0, s2 = 0; n = 0; while (G.phase !== 'menu' && n++ < 2000) { step(); if (p1 && p1.atk && p1.atk.key === 'fin') s1 = 1; if (p1 && p1.atk && p1.atk.key === 'fin2') s2 = 1 }
+    out.demo = s1 && s2 && G.phase === 'menu' && !TR.auto; out.demoN = n;
+    // 觸控提示：烈打中輕拳後，下一招 →輕拳：輕拳鍵發光、搖桿右邊箭頭
+    const pad = $('pad'), d0 = pad.style.display; pad.style.display = 'flex';
+    sel[0] = 0; sel[1] = 4; startGame(3); G.vs = 0; while (G.phase !== 'fight') step(); p1.x = 380; p2.x = 450; p1.dir = 1; p1.rp = 1; p1.rpt = 100; PADH = ''; padHint();
+    const lit = [...pad.querySelectorAll('button.hint')].map((b) => b.dataset.k).join(); out.pad = lit === 'T0a' && $('sarw').className === 'r';
+    p1.rp = 0; p1.rpt = 0; padHint(); out.padOff = !pad.querySelector('button.hint') && $('sarw').className === ''; pad.style.display = d0; PADH = ''; toMenu();
+    return out;
+  });
+  ok('頭目第二階段會打出極・焰帝滅世並擊倒玩家', more10.boss, JSON.stringify(more10));
+  ok('選角的奧義示範會自動打出奧義與極・奧義並回到選單', more10.demo, more10.demoN + ' 幀');
+  ok('觸控：路線下一招的按鍵與方向會發光，沒有進度時熄滅', more10.pad && more10.padOff, JSON.stringify(more10));
   ok('每位角色都有專屬的極・奧義（名稱、演出、效果都不同）', !f2u.bad && f2u.uniq && f2u.art, f2u.bad);
   ok('極・奧義：對手被奧義打倒地後才按必殺也來得及', f2u.late === 1 && f2u.pressed === 1, JSON.stringify(f2u));
   ok('合體奧義：2 對 2 打出奧義時隊友夾擊並消耗援護', fin2.tag);

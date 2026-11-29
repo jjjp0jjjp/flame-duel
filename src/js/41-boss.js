@@ -9,7 +9,9 @@ const BOSS={n:'焰帝',ds:'頭目・烈焰之主',li:CH.length,boss:1,col:'#ff3b
  mv:{lp:{rep:1,d:9,su:5,ac:4,rc:10,r:120,h:-95,st:18,kb:6,cn:1,anim:'straight',fx:'fire'},
      hp:{rep:1,d:17,su:10,ac:5,rc:18,r:140,h:-75,st:24,kb:10,arm:1,cn:2,anim:'hammer',fx:'fire'},
      lk:{rep:1,d:9,su:8,ac:4,rc:14,r:140,h:-20,st:18,kb:6,low:1,cn:1,anim:'stomp',fx:'rock'},
-     hk:{rep:1,d:17,su:11,ac:6,rc:20,r:170,h:-70,st:24,kb:12,knock:1,cn:2,anim:'round',fx:'fire'}},nm:{}};
+     hk:{rep:1,d:17,su:11,ac:6,rc:20,r:170,h:-70,st:24,kb:12,knock:1,cn:2,anim:'round',fx:'fire'},
+     // 極・焰帝滅世：第二階段打中玩家時發動（每場一次），六段燒傷、最後擊倒
+     bfin:{rep:1,d:7,su:8,ac:34,rc:30,r:130,h:-80,st:30,kb:6,mkb:1.5,hits:6,gap:5,knock:1,burn:120,hs:18,ex:1,fin:2,name:'極・焰帝滅世',anim:'hammer',fx:'fire'}},nm:{bfin:'極・焰帝滅世'}};
 if(LOOK.length!==BOSS.li||PGL.length!==BOSS.li||QUO.length!==BOSS.li)console.error('角色外觀表長度和角色數不一致');
 LOOK.push({skin:'#7a4030',top:'#2a0a0a',dk:'#120404',top2:'#ff7a2a',ua:'#3a1a14',fa:'#2a0a0a',hand:'#ffb020',th:'#1a0606',sn:'#2a0a0a',shoe:'#ffb020',belt:'#ffd23d',hair:'#ff3b1a',hb:'#ffd23d',acc:'#ffd23d',glow:'#ff5a1a'});
 LOOKA.push(Object.assign({},LOOK[BOSS.li],{col:BOSS.col,col2:BOSS.col2}));LOOK2.push({bag:1.3,wrap:'#ffb020',sole:'#2a0a0a'});
@@ -23,6 +25,8 @@ function bossStart(){bossHead();BOSSF={me:sel[0],res:null,d0:G.diff,g0:G.stage,p
 function bossInput(me,op){
  const a=me.ai,i=Object.assign({},NI),dx=op.x-me.x,ad=Math.abs(dx),to=dx>0?'r':'l',aw=dx>0?'l':'r',ph2=me.hp<me.ch.hp*(me.hm||1)*.5;
  if(ph2&&BOSSF&&BOSSF.ph===1){BOSSF.ph=2;me.pw=1e9;me.sspd=1.25;me.parm=1;if(!NOFX){pp({x:me.x,y:me.y-230,vx:0,vy:-.5,l:80,m:80,txt:'焰帝 覺醒！',c:'#ff6b3a',text:1,big:1});P({ring:1,x:me.x,y:me.y-100,c:'#ff5a1a',l:30,rs:12,lw:8});flash('#ff5a1a',.3,300)}G.shake=Math.max(G.shake,14);sfx('ko')}
+ // 極・焰帝滅世：第二階段，普通攻擊打中玩家的瞬間接出（每場一次）
+ if(ph2&&!me.bf&&me.st==='atk'&&me.atk&&!me.atk.fin&&me.hit&&me.t>me.atk.su&&op.st==='hit'&&ad<170){me.bf=1;finLock(me,op);me.start('bfin',1);if(!NOFX){fin2Fx(me);fin2Art(me)}return i}
  // 防禦：對手出招時決定一次要不要擋（第二階段更常擋），擋的期間持續按後
  const oa=op.atk;if(op.st==='atk'&&oa&&oa!==a.ba){a.ba=oa;a.bk=Math.random()<(ph2?.6:.45)&&ad<(oa.r||80)+120?(oa.su+oa.ac+4):0;a.blo=!!oa.low}
  if(a.bk>0&&(me.st==='idle'||me.st==='walk'||me.st==='block')){a.bk--;i[aw]=1;if(a.blo)i.d=1;return i}
@@ -46,3 +50,7 @@ function bossDeco(hx,hy,d){ctx.save();const t=G.frame*.25;
  ctx.fillStyle='#ff3b1a';ctx.beginPath();ctx.arc(hx,hy-15,2.5,0,6.3);ctx.fill();ctx.restore()}
 // 頭像（第一次進頭目戰時產生）
 function bossHead(){if(HEAD[BOSS.li])return;const c=document.createElement('canvas');c.width=c.height=200;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,240,460);portrait(BOSS,'',92,356,2.3,1);ctx.restore();c.getContext('2d').drawImage(cv,0,0,200,200,0,0,200,200);HEAD[BOSS.li]=c;ctx.clearRect(0,0,W,H)}
+// 焰帝的極・奧義演出：烈焰巨浪從頭目身後橫掃整個畫面，火星從天而降
+F2A[BOSS.li]=(k,x,y,a)=>{const p=Math.min(1,k*1.6),sd=p1&&p2&&(p1.boss?-1:1),fx=sd>0?W*(1-p)-40:W*p+40;ctx.fillStyle='rgba(60,8,0,'+(.4*a)+')';ctx.fillRect(0,0,W,H);
+ ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a;for(let i=0;i<18;i++){const yy=GY-i*26,xx=fx+Math.sin(i*.8+k*20)*30;ctx.drawImage(glowSpr(i%3?'#ff5a1a':'#ffd23d'),xx-70,yy-70,140,140)}
+ for(let i=0;i<24;i++){const px=(i*97+k*300)%W,py=((k*900+i*61)%(GY+40))-40;ctx.drawImage(glowSpr('#ff7a2a'),px-6,py-6,12,12)}};
