@@ -208,6 +208,34 @@ const ok = (name, cond, detail) => {
   });
   ok('頭目戰：焰帝放大、不在角色清單、能正常對戰與暫停', boss.setup, JSON.stringify(boss));
   ok('頭目戰：體力過半覺醒、打倒後保存成績與成就、回選單清乾淨', boss.phase2 && boss.win && boss.clean);
+  const tag = await pg.evaluate(async () => {
+    const out = {}, H0 = human, hash = () => { const o = JSON.parse(snapAll()); delete o.v1; delete o.v2; delete o.a.ai; delete o.b.ai; if (o.t) o.t.r.forEach((r) => delete r.ai); return rbFnv(canon(o)) };
+    const press = (inp, n) => { let k = 0; human = (K) => Object.assign({}, NI, K === K1 ? (k === 0 ? inp : {}) : {}); for (let i = 0; i < n; i++) { step(); k++ } human = H0 };
+    tagStart([0, 3], [4, 5], 2); G.vs = 0; while (G.phase !== 'fight') step();
+    press({ th: 1, lk: 1 }, 5); const swapped = p1.ch === CH[3] && G.tag.r[0].ch === CH[0] && G.tag.cd[0] > 100;
+    press({ th: 1, lk: 1 }, 5); out.swap = swapped && p1.ch === CH[3];
+    // 援護：場外隊友衝過去打中對手
+    p1.x = 300; p2.x = 520; G.tag.ac[0] = 0; const h0 = p2.hp; press({ th: 1, hk: 1 }, 40); out.assist = p2.hp < h0 && G.tag.ac[0] > 300;
+    // 場上的人倒下 → 隊友自動上場，回合繼續；再倒下才結束回合
+    p1.hp = 0; p1.st = 'ko'; p1.kt = 0; for (let i = 0; i < 60; i++) step(); const forced = G.phase === 'fight' && p1.st !== 'ko' && p1.ch === CH[0];
+    p1.hp = 0; p1.st = 'ko'; p1.kt = 0; for (let i = 0; i < 30; i++) step(); out.ko = forced && (G.phase === 'ko' || G.phase === 'over') && p2.wins === 1;
+    // 回滾一致：帶換人、援護的亂數輸入，從中途快照重跑
+    tagStart([1, 6], [9, 12], 2); G.vs = 0; while (G.phase !== 'fight') step();
+    let sd = 99; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647, inp = [];
+    for (let i = 0; i < 1600; i++) inp.push([{ r: R() < .4 ? 1 : 0, l: R() < .25 ? 1 : 0, lp: R() < .08 ? 1 : 0, hk: R() < .05 ? 1 : 0, th: R() < .03 ? 1 : 0, lk: R() < .06 ? 1 : 0 }, { l: R() < .4 ? 1 : 0, r: R() < .25 ? 1 : 0, hp: R() < .08 ? 1 : 0, th: R() < .03 ? 1 : 0, hk: R() < .06 ? 1 : 0 }]);
+    const go = (from, to) => { let k = from; human = (K) => Object.assign({}, NI, inp[Math.min(k, inp.length - 1)][K === K1 ? 0 : 1]); for (; k < to; k++) step(); human = H0 };
+    go(0, 800); const mid = snapAll(); go(800, 1600); const hA = snapAll(), swaps = G.tag.cd.some((c) => c > 0) || G.tag.ac.some((c) => c < 300); loadAll(mid); go(800, 1600); out.rollback = snapAll() === hA;
+    // 重播：換人戰可以正確重播
+    const si = G.si, h = hash(), o = await codeDec(await codeEnc(rpPack())); const started = startReplay(o); G.vs = 0; while (started && G.si < si) step();
+    out.replay = started && !!G.tag && hash() === h; RP = null; toMenu();
+    // 電腦對電腦打完一整場不出錯
+    G.diff = 2; tagStart([7, 14], [2, 10], 1); G.vs = 0; human = (k) => (k === K1 ? aiInput(p1, p2) : NI); let n = 0; while (G.phase !== 'over' && n++ < 30000) step(); human = H0; out.ai = G.phase === 'over'; draw(); G.diff = 0; toMenu(); out.clean = !G.tag;
+    return out;
+  });
+  ok('換人戰：投技＋輕腳換人、冷卻中不能再換', tag.swap, JSON.stringify(tag));
+  ok('換人戰：援護會打中對手；場上的人倒下由隊友接替，兩人都倒下才結束回合', tag.assist && tag.ko);
+  ok('換人戰：快照載入後重跑結果相同（連線回滾）、可以正確重播', tag.rollback && tag.replay);
+  ok('換人戰：電腦對電腦能打完一整場、回選單清乾淨', tag.ai && tag.clean);
   ok('爬塔：贏了出現 3 張不同的強化卡，選了之後效果套用', tower.pick);
   ok('爬塔：帶強化的對戰可以正確重播', tower.replay);
   ok('爬塔：輸了保存最高層數、回選單清乾淨', tower.lose && tower.clean);

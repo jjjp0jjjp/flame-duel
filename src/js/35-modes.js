@@ -55,16 +55,16 @@ function chainHud(){
  ctx.restore()}
 function survInfo(){try{const r=JSON.parse(localStorage.getItem('fd_surv')||'{}'),b=Math.max(0,...Object.values(r));return b?'　生存最佳：'+b+' 勝':''}catch(e){return''}}
 // ---- 隊伍選擇視窗
-function teamPicker(){
- const d=document.createElement('div');d.id='tpick';d.innerHTML='<div class="tp"><b>隊伍戰：各選 3 位角色（依序上場）</b><div class="tp-row"><span>P1</span><div id="tpA" class="tp-slots"></div></div><div class="tp-row"><span id="tpBl">電腦</span><div id="tpB" class="tp-slots"></div></div><div id="tpG"></div><div class="row"><button id="tpM">對手：電腦</button><button id="tpR">🎲 隨機補滿</button><button id="tpC">清除</button><button id="tpS" class="main">開始</button><button id="tpX">取消</button></div></div>';
+function teamPicker(n,title,onStart){n=n||3;
+ const d=document.createElement('div');d.id='tpick';d.innerHTML='<div class="tp"><b>'+(title||'隊伍戰：各選 3 位角色（依序上場）')+'</b><div class="tp-row"><span>P1</span><div id="tpA" class="tp-slots"></div></div><div class="tp-row"><span id="tpBl">電腦</span><div id="tpB" class="tp-slots"></div></div><div id="tpG"></div><div class="row"><button id="tpM">對手：電腦</button><button id="tpR">🎲 隨機補滿</button><button id="tpC">清除</button><button id="tpS" class="main">開始</button><button id="tpX">取消</button></div></div>';
  document.body.appendChild(d);const A=[],B=[];let mode=1;
- const draw=()=>{[[A,'tpA'],[B,'tpB']].forEach(([L,id])=>{$(id).innerHTML=[0,1,2].map(j=>L[j]!=null?'<span style="border-color:'+CH[L[j]].col+'">'+CH[L[j]].n+'</span>':'<span class="em">？</span>').join('')});$('tpM').textContent='對手：'+(mode===1?'電腦':'玩家二');$('tpBl').textContent=mode===1?'電腦':'P2';$('tpS').disabled=!(A.length===3&&B.length===3)};
- CH.forEach((ch,i)=>{const b=document.createElement('button');b.className='cell';b.style.background='radial-gradient(circle at 50% 38%,'+ch.col+'66,#0b0b1e 72%)';const c=document.createElement('canvas');c.width=c.height=200;c.getContext('2d').drawImage(HEAD[i],0,0);b.appendChild(c);b.insertAdjacentHTML('beforeend','<span class="nm">'+ch.n+'</span>');b.onclick=()=>{if(A.length<3)A.push(i);else if(B.length<3)B.push(i);draw()};$('tpG').appendChild(b)});
+ const draw=()=>{[[A,'tpA'],[B,'tpB']].forEach(([L,id])=>{$(id).innerHTML=[...Array(n).keys()].map(j=>L[j]!=null?'<span style="border-color:'+CH[L[j]].col+'">'+CH[L[j]].n+'</span>':'<span class="em">？</span>').join('')});$('tpM').textContent='對手：'+(mode===1?'電腦':'玩家二');$('tpBl').textContent=mode===1?'電腦':'P2';$('tpS').disabled=!(A.length===n&&B.length===n)};
+ CH.forEach((ch,i)=>{const b=document.createElement('button');b.className='cell';b.style.background='radial-gradient(circle at 50% 38%,'+ch.col+'66,#0b0b1e 72%)';const c=document.createElement('canvas');c.width=c.height=200;c.getContext('2d').drawImage(HEAD[i],0,0);b.appendChild(c);b.insertAdjacentHTML('beforeend','<span class="nm">'+ch.n+'</span>');b.onclick=()=>{if(A.length<n)A.push(i);else if(B.length<n)B.push(i);draw()};$('tpG').appendChild(b)});
  $('tpM').onclick=()=>{mode=mode===1?2:1;draw()};$('tpC').onclick=()=>{A.length=0;B.length=0;draw()};
- $('tpR').onclick=()=>{const r=()=>Math.random()*CH.length|0;while(A.length<3)A.push(r());while(B.length<3)B.push(r());draw()};
- $('tpX').onclick=()=>d.remove();$('tpS').onclick=()=>{d.remove();TEAM={A:A.slice(),B:B.slice(),ia:0,ib:0,ha:null,hb:null,mode,res:null};teamFight()};draw();
+ $('tpR').onclick=()=>{const r=()=>Math.random()*CH.length|0;while(A.length<n)A.push(r());while(B.length<n)B.push(r());draw()};
+ $('tpX').onclick=()=>d.remove();$('tpS').onclick=()=>{d.remove();if(onStart){onStart(A.slice(),B.slice(),mode);return}TEAM={A:A.slice(),B:B.slice(),ia:0,ib:0,ha:null,hb:null,mode,res:null};teamFight()};draw();
 }
-$('b8').onclick=()=>{snd(500,.1);teamPicker()};
+$('b8').onclick=()=>{snd(500,.1);teamPicker(3)};
 $('b9').onclick=()=>{snd(500,.1);SURV={me:sel[0],n:0,hp:null,d0:G.diff,last:-1,res:null};survFight()};
 // ---- 簡易操作（輔助連段）：命中後在中立方向連按任一攻擊鍵，自動接 輕→中→重→必殺；傷害 ×0.85
 const SMC={lp:'lk',jab:'lk',blp:'lk',lk:'hp',push:'hp',dlk:'hp',hp:'sp',hk:'sp',dhp:'sp',lunge:'sp',bhp:'sp',spin:'sp',flip:'sp',sweep:'sp'};
