@@ -105,7 +105,7 @@ CH.push(
  sp3:{d:26,su:16,ac:5,rc:28,r:100,h:-80,st:30,kb:14,arm:1,selfd:6,knock:1,cost:50},
  asp:{d:16,su:6,ac:30,rc:10,r:80,h:-24,st:26,kb:8,knock:1,air:1,dive:1,cost:50}},
 {n:'隼',ds:'神速・連擊',col:'#ffd60a',col2:'#fff3b0',spd:5.6,jmp:16.5,hp:92,w:.85,sc:.86,dj:1,dcr:.5,
- sp:{d:8,su:4,ac:16,rc:16,vx:16,r:80,h:-76,st:16,kb:3,hits:3,gap:5,cost:50},
+ sp:{d:7,su:4,ac:16,rc:16,vx:16,r:80,h:-76,st:16,kb:3,hits:3,gap:5,cost:50},
  ex:{d:4.2,su:6,ac:44,rc:28,vx:6,r:96,h:-76,st:20,kb:2,hits:12,gap:3,launch:1,ex:1,cost:100,name:'神速百連'},
  sp2:{d:5,su:4,ac:18,rc:16,r:90,h:-60,st:15,kb:2,hits:4,gap:4,hop:-9,vx:5,cost:50},
  sp3:{d:10,su:8,ac:4,rc:16,r:80,h:-78,st:20,kb:6,tele:1,cost:50},
@@ -120,10 +120,10 @@ CH.push(
 // 特性：ovh 中段（要站著擋）、low 下段（要蹲著擋）、hits 多段、arm 起手霸體、hop 跳起攻擊、kb<0 拉近、psn 中毒、rev 打到身後、nohit 純移動
 const CMD=[
  {jab:['火花刺拳',{d:7,su:4,ac:3,rc:9,r:104,h:-84,st:16,kb:4,cn:1}],lunge:['灼肘',{d:11,su:8,ac:6,rc:14,r:92,h:-86,st:20,kb:8,vx:7,cn:2}],push:['雙炎踢',{d:5,su:6,ac:10,rc:13,r:100,h:-56,st:16,kb:3,hits:2,gap:5,cn:1}],spin:['踵落',{d:13,su:14,ac:4,rc:18,r:92,h:-70,st:22,kb:6,ovh:1,cn:2}],flip:['旋風後踢',{d:12,su:8,ac:5,rc:16,r:98,h:-72,st:22,kb:12,vx:-4,cn:2}],upper:['昇炎拳',{d:13,su:4,ac:7,rc:22,r:60,h:-112,st:30,kb:3,launch:1,inv:1,lift:-12,cn:3}]},
- {jab:['鐵拳',{d:8,su:6,ac:3,rc:11,r:96,h:-84,st:17,kb:6,cn:1}],lunge:['鐵山靠',{d:13,su:11,ac:5,rc:18,r:80,h:-80,st:22,kb:15,vx:7,arm:1,cn:2}],push:['踏地',{d:8,su:8,ac:3,rc:15,r:88,h:-10,st:20,kb:4,low:1,cn:1}],spin:['錘擊',{d:16,su:16,ac:4,rc:20,r:90,h:-70,st:24,kb:8,ovh:1,arm:1,cn:2}],flip:['迴身肘',{d:12,su:9,ac:5,rc:16,r:84,h:-84,st:22,kb:10,cn:2}],upper:['頂心肘',{d:14,su:6,ac:6,rc:22,r:64,h:-108,st:30,kb:3,launch:1,arm:1,lift:-10,cn:3}]},
+ {jab:['鐵拳',{d:8,su:6,ac:3,rc:11,r:96,h:-84,st:17,kb:3,cn:1}],lunge:['鐵山靠',{d:13,su:11,ac:5,rc:18,r:80,h:-80,st:22,kb:15,vx:7,arm:1,cn:2}],push:['踏地',{d:8,su:8,ac:3,rc:15,r:88,h:-10,st:20,kb:4,low:1,cn:1}],spin:['錘擊',{d:16,su:16,ac:4,rc:20,r:90,h:-70,st:24,kb:8,ovh:1,arm:1,cn:2}],flip:['迴身肘',{d:12,su:9,ac:5,rc:16,r:84,h:-84,st:22,kb:10,cn:2}],upper:['頂心肘',{d:14,su:6,ac:6,rc:22,r:64,h:-108,st:30,kb:3,launch:1,arm:1,lift:-10,cn:3}]},
  {jab:['苦無刺',{d:6,su:3,ac:3,rc:8,r:112,h:-84,st:15,kb:3,cn:1}],lunge:['影步斬',{d:10,su:6,ac:8,rc:14,r:90,h:-80,st:20,kb:6,vx:11,cn:2}],push:['掃影腳',{d:7,su:5,ac:4,rc:12,r:100,h:-12,st:17,kb:5,low:1,cn:1}],spin:['飛燕',{d:12,su:9,ac:10,rc:14,r:84,h:-60,st:22,kb:7,hop:-9,vx:5,cn:2}],flip:['背刺',{d:11,su:8,ac:5,rc:16,r:96,h:-80,st:22,kb:6,rev:1,cn:2}],upper:['月影',{d:12,su:4,ac:7,rc:20,r:62,h:-112,st:28,kb:3,launch:1,inv:1,lift:-13,cn:3}]},
  {jab:['電掌',{d:3,su:5,ac:12,rc:12,r:90,h:-80,st:14,kb:2,hits:3,gap:4,cn:1}],lunge:['雷肘',{d:11,su:9,ac:5,rc:16,r:94,h:-86,st:21,kb:9,vx:6,cn:2}],push:['放電腳',{d:8,su:7,ac:4,rc:14,r:106,h:-14,st:18,kb:5,low:1,cn:1}],spin:['雷踵',{d:13,su:13,ac:5,rc:18,r:96,h:-70,st:22,kb:6,ovh:1,cn:2}],flip:['電磁跳',{d:0,su:2,ac:10,rc:6,r:0,vx:-6,hop:-10,nohit:1,inv:1,iv:8,cn:0}],upper:['天雷掌',{d:13,su:5,ac:8,rc:22,r:56,h:-124,st:30,kb:3,launch:1,inv:1,lift:-12,cn:3}]},
- {jab:['岩掌',{d:8,su:6,ac:4,rc:12,r:96,h:-80,st:17,kb:12,cn:1}],lunge:['山崩',{d:15,su:14,ac:5,rc:20,r:90,h:-80,st:24,kb:13,arm:1,vx:4,cn:2}],push:['地踏',{d:9,su:8,ac:3,rc:16,r:80,h:-8,st:22,kb:4,low:1,knock:1,cn:1}],spin:['岩落',{d:16,su:15,ac:4,rc:20,r:88,h:-70,st:24,kb:8,ovh:1,cn:2}],flip:['迴身掌',{d:12,su:9,ac:5,rc:16,r:92,h:-76,st:22,kb:14,cn:2}],upper:['頂岩',{d:14,su:6,ac:6,rc:24,r:64,h:-108,st:30,kb:3,launch:1,arm:1,lift:-9,cn:3}]},
+ {jab:['岩掌',{d:8,su:6,ac:4,rc:12,r:96,h:-80,st:17,kb:7,cn:1}],lunge:['山崩',{d:15,su:14,ac:5,rc:20,r:90,h:-80,st:24,kb:13,arm:1,vx:4,cn:2}],push:['地踏',{d:9,su:8,ac:3,rc:16,r:80,h:-8,st:22,kb:4,low:1,knock:1,cn:1}],spin:['岩落',{d:16,su:15,ac:4,rc:20,r:88,h:-70,st:24,kb:8,ovh:1,cn:2}],flip:['迴身掌',{d:12,su:9,ac:5,rc:16,r:92,h:-76,st:22,kb:14,cn:2}],upper:['頂岩',{d:14,su:6,ac:6,rc:24,r:64,h:-108,st:30,kb:3,launch:1,arm:1,lift:-9,cn:3}]},
  {jab:['冰指',{d:7,su:5,ac:3,rc:10,r:114,h:-84,st:16,kb:4,cn:1}],lunge:['冰刃',{d:11,su:8,ac:6,rc:14,r:96,h:-80,st:20,kb:7,vx:6,cn:2}],push:['霜滑',{d:8,su:6,ac:6,rc:14,r:96,h:-12,st:18,kb:4,vx:7,low:1,cn:1}],spin:['冰踵',{d:13,su:13,ac:5,rc:18,r:110,h:-70,st:22,kb:6,ovh:1,cn:2}],flip:['寒流',{d:9,su:8,ac:6,rc:16,r:120,h:-70,st:20,kb:-7,cn:2}],upper:['冰柱拳',{d:13,su:5,ac:7,rc:22,r:60,h:-114,st:30,kb:3,launch:1,inv:1,lift:-12,cn:3}]},
  {jab:['疾刺',{d:6,su:3,ac:3,rc:9,r:104,h:-84,st:15,kb:3,cn:1}],lunge:['旋風肘',{d:6,su:7,ac:10,rc:14,r:90,h:-84,st:18,kb:4,vx:5,hits:2,gap:5,cn:2}],push:['連環腳',{d:3.5,su:5,ac:14,rc:12,r:100,h:-56,st:15,kb:2,hits:3,gap:4,cn:1}],spin:['飛燕踢',{d:13,su:9,ac:10,rc:14,r:90,h:-60,st:22,kb:8,hop:-9,vx:6,cn:2}],flip:['後旋風',{d:7,su:7,ac:8,rc:16,r:96,h:-72,st:20,kb:6,vx:-5,hits:2,gap:5,cn:2}],upper:['昇龍腳',{d:13,su:4,ac:8,rc:22,r:62,h:-116,st:30,kb:3,launch:1,inv:1,lift:-14,cn:3}]},
  {jab:['點棍',{d:7,su:6,ac:3,rc:11,r:128,h:-80,st:16,kb:5,cn:1}],lunge:['撐棍踢',{d:11,su:9,ac:6,rc:16,r:110,h:-70,st:21,kb:10,vx:8,cn:2}],push:['掃棍',{d:8,su:8,ac:4,rc:15,r:130,h:-12,st:18,kb:5,low:1,cn:1}],spin:['劈棍',{d:14,su:14,ac:4,rc:20,r:128,h:-60,st:23,kb:6,ovh:1,cn:2}],flip:['回棍',{d:12,su:10,ac:6,rc:18,r:120,h:-76,st:22,kb:11,vx:-3,cn:2}],upper:['挑棍',{d:12,su:6,ac:6,rc:24,r:100,h:-110,st:28,kb:3,launch:1,lift:-8,cn:3}]},
@@ -192,8 +192,8 @@ function resolveHits(){
  const r1=h1&&p2.st!=='ko'?p2.getHit(p1,h1.a,h1.x):false;
  const r2=h2&&p1.st!=='ko'?p1.getHit(p2,h2.a,h2.x):false;
  if(r1==='p'&&p1.atk===h1.a)p1.pd=1;if(r2==='p'&&p2.atk===h2.a)p2.pd=1;
- if(r1===true&&p1.atk===h1.a){p1.hit=true;p1.hc=(p1.hc||0)+1;p1.hlt=p1.t;routeHit(p1,h1.a,p2)}
- if(r2===true&&p2.atk===h2.a){p2.hit=true;p2.hc=(p2.hc||0)+1;p2.hlt=p2.t;routeHit(p2,h2.a,p1)}
+ if(r1===true&&p1.atk===h1.a){p1.hit=true;p1.hc=(p1.hc||0)+1;p1.hlt=p1.t;routeHit(p1,h1.a,p2);chainHit(p1,h1.a,p2)}
+ if(r2===true&&p2.atk===h2.a){p2.hit=true;p2.hc=(p2.hc||0)+1;p2.hlt=p2.t;routeHit(p2,h2.a,p1);chainHit(p2,h2.a,p1)}
 }
 // ---- 場景
 function bgKind(b,S,r){

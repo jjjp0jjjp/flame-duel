@@ -20,7 +20,8 @@ const ACH=[
  ['fin2','極・奧義','奧義後按必殺升級成極・奧義'],
  ['tagfin','合體奧義','在 2 對 2 換人戰打出合體奧義'],
  ['finall','奧義全集','用全部角色各打出一次連段奧義'],
- ['finko','奧義收尾','用連段奧義或極・奧義打倒對手']];
+ ['finko','奧義收尾','用連段奧義或極・奧義打倒對手'],
+ ['fin3','超奧義','空放必殺疊層，打出一次超奧義']];
 let ACS={};try{ACS=JSON.parse(localStorage.getItem('fd_ach')||'{}')||{}}catch(e){ACS={}}
 ACS.u=ACS.u||{};ACS.n=ACS.n||{};ACS.w=ACS.w||[];ACS.f=ACS.f||[];
 const achSave=()=>{try{localStorage.setItem('fd_ach',JSON.stringify(ACS))}catch(e){}};
@@ -29,7 +30,7 @@ const achMe=f=>!RP&&!NET.watch&&G.mode!==3&&!TUT&&(G.mode===4?f===(NET.slot?p2:p
 // 事件：match（整場結束）、round（回合結束）、combo、parry、rc、arc、surv、tower、daily
 function achEv(t,x){
  if(t==='parry'||t==='rc'){if(!achMe(x))return;ACS.n[t]=(ACS.n[t]||0)+1;achSave();if(t==='parry'&&ACS.n.parry>=10)achGet('parry10');if(t==='rc'&&ACS.n.rc>=20)achGet('rc20');return}
- if(t==='fin'||t==='fin2'||t==='tagfin'||t==='finko'){if(!achMe(x))return;achGet(t);if(t==='fin'){const L=ACS.f||(ACS.f=[]),c=CH.indexOf(x.ch);if(c>=0&&!L.includes(c)){L.push(c);achSave()}if(L.length>=CH.length)achGet('finall')}return}
+ if(t==='fin'||t==='fin2'||t==='fin3'||t==='tagfin'||t==='finko'){if(!achMe(x))return;achGet(t);if(t==='fin'){const L=ACS.f||(ACS.f=[]),c=CH.indexOf(x.ch);if(c>=0&&!L.includes(c)){L.push(c);achSave()}if(L.length>=CH.length)achGet('finall')}return}
  if(t==='combo'){if(achMe(x.src)&&x.n>=10)achGet('combo10');return}
  if(t==='round'){const w=x;if(!w||!achMe(w))return;if(w.hp>=w.ch.hp*(w.hm||1))achGet('perfect');if(w.atk&&w.atk.ex&&(p1.st==='ko'||p2.st==='ko'))achGet('exko');return}
  if(t==='match'){const w=x;if(!w||!achMe(w))return;achGet('win');if(G.mode===4)achGet('online');if(w.sty)achGet('style');if(G.mu)achGet('mut');

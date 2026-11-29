@@ -8,28 +8,28 @@ let ROUTE=[
  ['lk','jab','lunge'],['lp','jab','lunge'],['lk','push','spin'],['lp','jab','bhp']];
 // d＝奧義每段傷害：依附加效果的價值校準，直接傷害約為對手體力的 15%（燒傷、中毒、吸血、吸氣、弱化等效果強的角色較低）
 const FIN=[
- ['炎龍連舞',{d:4.5,d2:6.1,hits:4,gap:5,ac:20,r:96,h:-90,burn:60,launch:1,anim:'upper',fx:'fire'}],
- ['鋼鐵崩擊',{d:18.5,d2:24.2,ac:5,r:100,h:-80,kb:18,knock:1,gb:1,anim:'hammer',fx:'metal'}],
- ['影縫・千刃',{d:6.7,d2:8.2,hits:3,gap:5,ac:16,r:110,h:-80,sl:100,anim:'slash',fx:'dark'}],
- ['雷神轟',{d:17.9,d2:23.5,ac:5,r:100,h:-84,hs:24,mg:2,anim:'palm',fx:'elec'}],
- ['地裂天崩',{d:18.5,d2:24.2,ac:6,r:110,h:-60,knock:1,kb:14,anim:'hammer',fx:'rock'}],
- ['絕對零度',{d:17.3,d2:22.8,ac:5,r:100,h:-84,hs:32,sl:150,anim:'palm',fx:'ice'}],
- ['颶風亂舞',{d:5.1,d2:6.6,hits:5,gap:4,ac:22,r:100,h:-60,launch:1,anim:'spin',fx:'wind'}],
- ['月輪棍舞',{d:5.8,d2:7.7,hits:4,gap:5,ac:20,r:130,h:-80,kb:10,anim:'swing',fx:'staff'}],
- ['疾風連打',{d:4.5,d2:4.6,hits:6,gap:3,ac:20,r:92,h:-86,launch:1,anim:'double',fx:'impact'}],
- ['萬毒穿心',{d:10.7,d2:15.2,ac:5,r:104,h:-84,psn:100,anim:'claw',fx:'poison'}],
- ['蝶舞千華',{d:5.25,d2:7,hits:4,gap:5,ac:28,r:104,h:-80,drain:40,anim:'fan',fx:'petal'}],
- ['全彈發射',{d:18.5,d2:24.2,ac:8,r:110,h:-84,vx:8,kb:16,knock:1,anim:'straight',fx:'jet'}],
- ['一閃・斬鐵',{d:18.5,d2:24.2,ac:5,r:130,h:-84,thru:1,chip:3,anim:'slash',fx:'blade'}],
- ['魂魄吞噬',{d:15.5,d2:20.7,ac:5,r:100,h:-84,ls:.5,wk:300,anim:'palm',fx:'soul'}],
- ['狂獸噬咬',{d:5.25,d2:7,hits:4,gap:5,ac:20,r:90,h:-74,ls:.3,anim:'bite',fx:'claw'}],
- ['天鷹墜',{d:17.9,d2:23.5,ac:6,r:116,h:-70,knock:1,sl:90,anim:'axe',fx:'feather'}],
- ['巨神崩',{d:19,d2:24.9,ac:6,r:116,h:-70,knock:1,kb:16,anim:'hammer',fx:'rock'}],
- ['燼滅',{d:20.2,d2:26.3,ac:5,r:100,h:-84,burn:60,anim:'straight',fx:'fire'}],
- ['千鳥',{d:3.45,d2:4.33,hits:8,gap:3,ac:28,r:96,h:-76,launch:1,anim:'double',fx:'wind'}],
- ['鏡花水月',{d:16.7,d2:22.1,ac:5,r:100,h:-84,sl:120,anim:'palm',fx:'ice'}]];
+ ['炎龍連舞',{d:4.5,d2:6.1,k3:0.7,hits:4,gap:5,ac:20,r:96,h:-90,burn:60,launch:1,anim:'upper',fx:'fire'}],
+ ['鋼鐵崩擊',{d:18.5,d2:24.2,k3:0.96,ac:5,r:100,h:-80,kb:18,knock:1,gb:1,anim:'hammer',fx:'metal'}],
+ ['影縫・千刃',{d:6.7,d2:8.2,k3:0.73,hits:3,gap:5,ac:16,r:110,h:-80,sl:100,anim:'slash',fx:'dark'}],
+ ['雷神轟',{d:17.9,d2:23.5,k3:1.02,ac:5,r:100,h:-84,hs:24,mg:2,anim:'palm',fx:'elec'}],
+ ['地裂天崩',{d:18.5,d2:24.2,k3:1.1,ac:6,r:110,h:-60,knock:1,kb:14,anim:'hammer',fx:'rock'}],
+ ['絕對零度',{d:17.3,d2:22.8,k3:1.12,ac:5,r:100,h:-84,hs:32,sl:150,anim:'palm',fx:'ice'}],
+ ['颶風亂舞',{d:5.1,d2:6.6,k3:0.77,hits:5,gap:4,ac:22,r:100,h:-60,launch:1,anim:'spin',fx:'wind'}],
+ ['月輪棍舞',{d:5.8,d2:7.7,k3:0.69,hits:4,gap:5,ac:20,r:130,h:-80,kb:10,anim:'swing',fx:'staff'}],
+ ['疾風連打',{d:4.5,d2:4.6,k3:0.66,hits:6,gap:3,ac:20,r:92,h:-86,launch:1,anim:'double',fx:'impact'}],
+ ['萬毒穿心',{d:10.7,d2:15.2,k3:0.82,ac:5,r:104,h:-84,psn:100,anim:'claw',fx:'poison'}],
+ ['蝶舞千華',{d:5.25,d2:7,k3:0.78,hits:4,gap:5,ac:28,r:104,h:-80,drain:40,anim:'fan',fx:'petal'}],
+ ['全彈發射',{d:18.5,d2:24.2,k3:1.13,ac:8,r:110,h:-84,vx:8,kb:16,knock:1,anim:'straight',fx:'jet'}],
+ ['一閃・斬鐵',{d:18.5,d2:24.2,k3:0.91,ac:5,r:130,h:-84,thru:1,chip:3,anim:'slash',fx:'blade'}],
+ ['魂魄吞噬',{d:15.5,d2:20.7,k3:1.12,ac:5,r:100,h:-84,ls:.5,wk:300,anim:'palm',fx:'soul'}],
+ ['狂獸噬咬',{d:5.25,d2:7,k3:0.76,hits:4,gap:5,ac:20,r:90,h:-74,ls:.3,anim:'bite',fx:'claw'}],
+ ['天鷹墜',{d:17.9,d2:23.5,k3:1.17,ac:6,r:116,h:-70,knock:1,sl:90,anim:'axe',fx:'feather'}],
+ ['巨神崩',{d:19,d2:24.9,k3:0.93,ac:6,r:116,h:-70,knock:1,kb:16,anim:'hammer',fx:'rock'}],
+ ['燼滅',{d:20.2,d2:26.3,k3:0.84,ac:5,r:100,h:-84,burn:60,anim:'straight',fx:'fire'}],
+ ['千鳥',{d:3.45,d2:4.33,k3:0.77,hits:8,gap:3,ac:28,r:96,h:-76,launch:1,anim:'double',fx:'wind'}],
+ ['鏡花水月',{d:16.7,d2:22.1,k3:1,ac:5,r:100,h:-84,sl:120,anim:'palm',fx:'ice'}]];
 // 多段奧義：非最後一段只輕推（mkb），每段都打得到
-FIN.forEach((f,i)=>{const ch=CH[i];if(!ch)return;ch.nm.fin=f[0];ch.mv.fin=Object.assign({rep:1,su:3,rc:24,st:24,kb:8,cn:0,fin:1},f[1].hits?{mkb:1.5}:{},f[1]);delete ch.mv.fin.d2});
+FIN.forEach((f,i)=>{const ch=CH[i];if(!ch)return;ch.nm.fin=f[0];ch.mv.fin=Object.assign({rep:1,su:3,rc:24,st:24,kb:8,cn:0,fin:1},f[1].hits?{mkb:1.5}:{},f[1]);delete ch.mv.fin.d2;delete ch.mv.fin.k3});
 // 極・奧義：奧義打完最後一段、對手還在挨打時按 必殺（任何方向、需滿氣 100）升級。
 // 開場會「鎖定」對手（拉回地面、拉到身前），保證接得上；效果是奧義的強化版，最後一定擊倒。
 const FIN2=['極・紅蓮龍皇','極・金剛崩天','極・影縫無間','極・萬雷天罰','極・大地震怒','極・永劫冰獄','極・天嵐神威','極・滿月天輪',
@@ -57,11 +57,27 @@ const FIN2X=[
  {tele:1},                   // 隼：瞬移到背後連擊
  {sl:180,mg:2}];             // 鏡：映出破綻（緩速、集氣兩倍）
 FIN.forEach((f,i)=>{const ch=CH[i];if(!ch)return;const b=f[1],m=Object.assign({},b,{rep:1,su:8,rc:30,st:30,kb:12,mkb:b.hits?1.5:undefined,cn:0,fin:2,ex:1,cost:100,name:FIN2[i],knock:1,hs:Math.max(b.hs||0,18)});
- delete m.launch;delete m.thru;delete m.vx;delete m.d2;
+ delete m.launch;delete m.thru;delete m.vx;delete m.d2;delete m.k3;
  // d2＝極・奧義每段傷害（tools 校準：直接傷害約為對手體力的「奧義 +2%」）
  if(b.hits){m.hits=b.hits+2;m.ac=m.hits*(b.gap||4)+6}else m.ac=Math.max(b.ac,8);m.d=b.d2||b.d*1.3;
  for(const k of['burn','psn','sl','wk','drain'])if(b[k])m[k]=Math.round(b[k]*1.25);
  Object.assign(m,FIN2X[i]||{});ch.nm.fin2=FIN2[i];ch.mv.fin2=m});
+// ===== 超奧義：使用必殺技（空放、被擋也算）累積「超奧義層」，連段打中的招式數＋層數達到 8（且至少打中 4 招）就自動發動 =====
+// 每回合一次、消耗全部層數；超必殺一次 +2 層；層數上限 5。f.so＝層數、f.chn＝這套連段打中的招式數、f.s3＝本回合用過
+const SUPMAX=5,SUPNEED=8,SUPMIN=4;
+const SUPN=['超奧義・天焦烈日','超奧義・鐵壁崩界','超奧義・無影千殺','超奧義・雷霆終焉','超奧義・山河崩壞','超奧義・絕對冰河','超奧義・神風天翔','超奧義・月華萬象','超奧義・千手流星','超奧義・萬毒歸一',
+ '超奧義・蝶夢千年','超奧義・全武裝解放','超奧義・天地一刀','超奧義・萬魂歸墟','超奧義・百獸之王','超奧義・天弓破曉','超奧義・巨神創世','超奧義・焚身業火','超奧義・神速無間','超奧義・萬象鏡界'];
+// 超奧義的招式：以極・奧義為底，段數更多、停頓更長；k3＝每段傷害相對極・奧義的倍率（tools/fin.cjs 校準到對手體力約 22%）
+function makeFin3(i){const ch=CH[i],b=ch&&ch.mv.fin2;if(!b)return;const k3=(FIN[i][1].k3||1),m=Object.assign({},b,{fin:3,name:SUPN[i],hs:24,knock:1});delete m.cost;
+ if(b.hits){m.hits=b.hits+3;m.ac=m.hits*(b.gap||4)+6;m.d=+(b.d*1.3*b.hits/(b.hits+3)*k3).toFixed(2)}else{m.hits=3;m.gap=9;m.mkb=2;m.ac=33;m.d=+(b.d*.5*k3).toFixed(2)}
+ ch.nm.fin3=SUPN[i];ch.mv.fin3=m}
+CH.forEach((c,i)=>makeFin3(i));
+// 打中一招（近身或飛行道具，每招只算一次）：這套連段的招式數 +1
+function chainHit(f,a,o){if(!f||!a||a.fin||o.st!=='hit')return;f.chn=(f.chn|0)+1}
+function supReady(f){return!!f&&!f.s3&&!f.ch.boss&&!!f.ch.mv.fin3&&(f.chn|0)>=SUPMIN&&(f.chn|0)+(f.so|0)>=SUPNEED}
+// 每幀（命中處理之後）：對手脫離連段就歸零；條件達成就接出超奧義
+function supCheck(){if(G.phase!=='fight'||!p1||!p2)return;for(const[f,o]of[[p1,p2],[p2,p1]]){if(o.st!=='hit'&&o.combo===0)f.chn=0;
+ if(supReady(f)&&o.st==='hit'&&f.y>=GY-2&&((f.st==='atk'&&f.atk&&!f.atk.fin&&f.t>f.atk.su)||f.st==='idle'||f.st==='walk')){f.s3=1;f.so=0;f.chn=0;f.buf=null;finLock(f,o);f.start('fin3',1);if(!NOFX){fin3Fx(f);fin3Art(f);achEv('fin3',f)}}}}
 const SPM=m=>m==='sp'||m==='sp2'||m==='sp3'||m==='sp4'||m==='ex'||m==='asp';
 // 開場鎖定：把對手拉到身前的地面，維持挨打
 function finLock(f,o){f.dir=o.x>=f.x?1:-1;o.x=Math.max(40,Math.min(W-40,f.x+f.dir*70));if(Math.abs(o.x-f.x)<50){f.x=Math.max(40,Math.min(W-40,o.x-f.dir*70))}

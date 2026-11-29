@@ -54,3 +54,19 @@ function fin2ArtDraw(){const A=G.f2a;if(!A||!p1||!p2)return;const now=performanc
 function fin2Hint(){if(G.phase!=='fight'||!p1||!p2)return;[p1,p2].forEach((f,k)=>{const a=f.atk;if(!a||a.fin!==1||f.f2q||f.mt<(f.pf2c||100))return;
  const x=k?W-40:40,y=ART?226:178,pul=CALM?1:.7+.3*Math.sin(G.frame*.5);ctx.save();ctx.textAlign=k?'right':'left';ctx.font='italic 900 17px '+FONT;ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.lineJoin='round';
  const s='必殺 → 極・奧義！';ctx.strokeText(s,x,y);ctx.globalAlpha=pul;ctx.fillStyle='#ffe14d';ctx.fillText(s,x,y);ctx.restore()})}
+// ===== 超奧義的演出：角色的極・奧義全畫面演出放大、加上金色放射光與「超」字 =====
+function fin3Fx(f){const c=colOf(f);flash('#fff6a8',.5,360);G.shake=Math.max(G.shake,22);
+ for(let j=0;j<3;j++)P({ring:1,x:f.x,y:f.y-70,c:j?c:'#ffe14d',l:34+j*8,rs:12+j*3,lw:10-j*2});emb(f.x,f.y-70,'#ffe14d',40,9,30,6,2);emb(f.x,f.y-70,c,26,7,26,5,1);
+ pp({x:f.x,y:f.y-200,vx:0,vy:-.4,l:80,m:80,txt:'超',c:'#ffe14d',text:1,big:1});snd(80,1,'sawtooth',.14,1400);fin2Tune(f)}
+function fin3Art(f){G.f3a={ci:chi(f.ch),side:sideOf(f),t0:performance.now()+550,dur:2200}}
+function fin3ArtDraw(){const A=G.f3a;if(!A||!p1||!p2)return;const now=performance.now();if(now<A.t0)return;const k=(now-A.t0)/A.dur;if(k>=1){G.f3a=null;return}
+ const o=A.side?p1:p2,a=Math.min(1,k*6,(1-k)*3)*(CALM?.45:1),fn=F2A[A.ci];ctx.save();
+ try{ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*.35;ctx.translate(o.x,o.y-70);ctx.rotate(now/700);for(let j=0;j<12;j++){ctx.rotate(Math.PI/6);ctx.fillStyle=j%2?'#ffe14d':'#fff6a8';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(W,-50);ctx.lineTo(W,50);ctx.lineTo(0,8);ctx.closePath();ctx.fill()}}finally{ctx.restore()}
+ if(fn){ctx.save();try{fn(Math.min(1,k*1.25),o.x,o.y,a)}finally{ctx.restore()}}
+ ctx.save();ctx.globalAlpha=a*Math.min(1,(1-k)*2);ctx.textAlign='center';ctx.font='900 '+(120+40*(1-Math.min(1,k*4)))+'px '+FONT;ctx.lineWidth=12;ctx.strokeStyle='#2a1000';ctx.lineJoin='round';ctx.strokeText('超',W/2,H*.42);ctx.fillStyle=vgrad(H*.42-110,130,['#fffbe0','#ffd21a','#ff8a1a']);ctx.fillText('超',W/2,H*.42);ctx.restore()}
+// 超奧義層（血條下方的 5 格）與連段中的進度「超 n/8」
+function supHud(){if(!p1||!p2||G.phase==='menu')return;[p1,p2].forEach((f,k)=>{if(!f.ch.mv.fin3)return;const n=f.so|0,used=f.s3,x0=k?W-40:40,y0=ART?(PADQ.matches?150:H-58):98,sd=k?-1:1;ctx.save();
+  ctx.font='italic 900 13px '+FONT;ctx.textAlign=k?'right':'left';ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.lineJoin='round';ctx.strokeText('超',x0,y0+5);ctx.fillStyle=used?'#777':'#ffe14d';ctx.fillText('超',x0,y0+5);
+  for(let j=0;j<SUPMAX;j++){const cx=x0+sd*(22+j*13),on=!used&&j<n;ctx.beginPath();ctx.moveTo(cx,y0-6);ctx.lineTo(cx+5,y0);ctx.lineTo(cx,y0+6);ctx.lineTo(cx-5,y0);ctx.closePath();ctx.fillStyle=on?(n>=SUPMAX?'#fff6a8':'#ffb020'):'#1a1a2a';ctx.fill();ctx.strokeStyle=on?'#fff':'#666';ctx.lineWidth=1.2;ctx.stroke()}
+  const c=f.chn|0;if(!used&&c>=2&&G.phase==='fight'){const v=Math.min(SUPNEED,c+n),ok=c>=SUPMIN;ctx.font='italic 900 15px '+FONT;const s='超 '+v+'/'+SUPNEED+(ok?'':'（至少 '+SUPMIN+' 招）'),yy=ART?272:224;ctx.strokeText(s,x0,yy);ctx.fillStyle=v>=SUPNEED-1?'#fff6a8':'#ffd27a';ctx.fillText(s,x0,yy)}
+  ctx.restore()})}

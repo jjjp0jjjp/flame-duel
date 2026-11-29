@@ -392,6 +392,36 @@ const ok = (name, cond, detail) => {
   ok('頭目第二階段會打出極・焰帝滅世並擊倒玩家', more10.boss, JSON.stringify(more10));
   ok('選角的奧義示範會自動打出奧義與極・奧義並回到選單', more10.demo, more10.demoN + ' 幀');
   ok('觸控：路線下一招的按鍵與方向會發光，沒有進度時熄滅', more10.pad && more10.padOff, JSON.stringify(more10));
+  const sup = await pg.evaluate(() => {
+    const H0 = human, out = {}, KM = { lp: ['lp'], lk: ['lk'], jab: ['f', 'lp'], lunge: ['f', 'hp'], dlk: ['d', 'lk'] };
+    const HZ0 = HZ, MU0 = MU, G0 = G.stage; HZ = 0; MU = { m: 0, r: 0 }; G.stage = 0;
+    const setup = (c, so) => { sel[0] = c; sel[1] = 4; startGame(2); G.vs = 0; while (G.phase !== 'fight') step(); p1.fu = 1; p1.so = so; p1.mt = 100; p1.x = 380; p2.x = 450 };
+    // 4 招取消連段（奧義路線先關掉，避免先接出奧義）
+    const combo = (seq = ['lk', 'lp', 'jab', 'lunge']) => { let idx = 0, last = null, wait = false, used = 0;
+      human = (k) => { const i = Object.assign({}, NI); if (k !== K1 || idx >= seq.length) return i; if (wait) { if (p1.atk && p1.atk !== last) { last = p1.atk; wait = false } else return i }
+        if (!(idx === 0 || (p1.atk === last && p1.hit && p1.t > p1.atk.su) || actable(p1))) return i; for (const x of KM[seq[idx]]) { if (x === 'f') i[p1.dir > 0 ? 'r' : 'l'] = 1; else i[x] = 1 } idx++; wait = true; return i };
+      for (let f = 0; f < 400; f++) { step(); if (p1.atk && p1.atk.key === 'fin3') used = 1 } human = H0; return used };
+    // 空放必殺疊層：遠距離按必殺 3 次 → 3 層；超必殺 +2；上限 5
+    setup(0, 0); p1.x = 150; p2.x = 800; human = (k) => { const i = Object.assign({}, NI); if (k === K1 && actable(p1)) { p1.mt = 100; i.sp = 1 } return i };
+    let n = 0; while (p1.so < 3 && n++ < 400) step(); const s3 = p1.so; for (let j = 0; j < 40; j++) step(); human = H0;
+    p1.st = 'idle'; p1.atk = null; p1.so = 4; p1.mt = 100; p1.start('ex'); out.stack = s3 === 3 && p1.so === SUPMAX;
+    // 每位角色：疊滿 5 層＋4 招連段 → 超奧義
+    const CANDS = [['lk', 'lp', 'jab', 'lunge'], ['lk', 'lp', 'dlk', 'jab'], ['lp', 'lk', 'dlk', 'jab']];
+    const bad = []; for (let c = 0; c < CH.length; c++) { if (!CANDS.some((sq) => { setup(c, SUPMAX); return combo(sq) })) bad.push(CH[c].n) } out.bad = bad.join('');
+    // 沒疊層：同樣 4 招不會發動；發動後層數歸零、同回合不能再用
+    setup(0, 0); out.none = combo() === 0;
+    setup(0, SUPMAX); combo(); out.consumed = p1.so === 0 && p1.s3 === 1; p1.so = SUPMAX; p1.x = 380; p2.x = 450; p2.st = 'idle'; p2.y = GY; p2.vy = 0; p2.kd = 0; out.once = combo() === 0;
+    // 超奧義打倒對手顯示專屬字樣
+    setup(0, SUPMAX); let set = 0; const seq = ['lk', 'lp', 'jab', 'lunge']; let idx = 0, last = null, wait = false;
+    human = (k) => { const i = Object.assign({}, NI); if (k !== K1 || idx >= seq.length) return i; if (wait) { if (p1.atk && p1.atk !== last) { last = p1.atk; wait = false } else return i }
+      if (!(idx === 0 || (p1.atk === last && p1.hit && p1.t > p1.atk.su) || actable(p1))) return i; for (const x of KM[seq[idx]]) { if (x === 'f') i[p1.dir > 0 ? 'r' : 'l'] = 1; else i[x] = 1 } idx++; wait = true; return i };
+    for (let f = 0; f < 500 && G.phase === 'fight'; f++) { if (!set && p1.atk && p1.atk.key === 'fin3') { p2.hp = 1; set = 1 } else if (!set) p2.hp = Math.max(p2.hp, 60); step() }
+    human = H0; out.ko = G.msg; toMenu(); HZ = HZ0; MU = MU0; G.stage = G0; return out;
+  });
+  ok('超奧義：空放必殺疊層（超必殺 +2、上限 5）', sup.stack, JSON.stringify(sup));
+  ok('超奧義：每位角色疊滿層後 4 招連段都會發動', sup.bad === '', sup.bad);
+  ok('超奧義：沒疊層時 4 招不夠；發動後層數歸零、同回合不能再用', sup.none && sup.consumed && sup.once, JSON.stringify(sup));
+  ok('超奧義打倒對手顯示「超奧義 K.O.」', sup.ko === '超奧義 K.O.', sup.ko);
   ok('每位角色都有專屬的極・奧義（名稱、演出、效果都不同）', !f2u.bad && f2u.uniq && f2u.art, f2u.bad);
   ok('極・奧義：對手被奧義打倒地後才按必殺也來得及', f2u.late === 1 && f2u.pressed === 1, JSON.stringify(f2u));
   ok('合體奧義：2 對 2 打出奧義時隊友夾擊並消耗援護', fin2.tag);

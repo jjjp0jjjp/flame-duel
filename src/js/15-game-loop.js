@@ -11,7 +11,7 @@ function endRound(why){
  G.phase='ko';G.pt=140;G.msg=why==='ko'?(w&&w.hp>=w.ch.hp*(w.hm||1)?'PERFECT!':'K.O.!'):'TIME UP';G.mt=G.mm=140;
  if(why==='ko'){G.hitstop=14;G.shake=16;sfx('ko')}
  // 奧義收尾：用連段奧義／極・奧義打倒對手，停頓更久並換成專屬字樣
- if(why==='ko'&&w&&w.atk&&w.atk.fin){G.msg=w.atk.fin===2?'極・奧義 K.O.':'奧義 K.O.';G.hitstop=36;if(!NOFX){finKoFx(w);achEv('finko',w)}}
+ if(why==='ko'&&w&&w.atk&&w.atk.fin){G.msg=w.atk.fin===3?'超奧義 K.O.':w.atk.fin===2?'極・奧義 K.O.':'奧義 K.O.';G.hitstop=36;if(!NOFX){finKoFx(w);achEv('finko',w)}}
 }
 function step(){
  if(G.phase==='menu'||G.pause||(RP&&RP.end))return;
@@ -32,11 +32,11 @@ function step(){
   const ps=sideOf(p.own);p.x+=p.vx;p.y+=p.vy||0;if(p.gr)p.vy+=p.gr;p.life--;projFx(p);if(p.vy&&p.y>=GY-14){p.life=0;projEnd(p);spark(p.x,GY-6,p.own.ch.col,8,1)}
   if(p.ret&&p.life===p.ret){p.vx=-p.vx;p.rb=1}if(p.rb&&Math.abs(p.x-p.own.x)<28)p.life=0;if(p.cool>0)p.cool--;if(p.hm){const tg=ps?p1:p2,dy=(tg.y-70)-p.y;p.vy=Math.max(-2.5,Math.min(2.5,(p.vy||0)+(dy>0?.12:-.12)))}
   const t=ps?p1:p2,r=p.big?28:14,bx=p.strike?[p.x-26,0,p.x+26,GY]:p.wl?[p.x-16,GY-110,p.x+16,GY]:[p.x-r,p.y-r,p.x+r,p.y+r];
-  if(p.life>0&&!(p.cool>0)&&t.st!=='ko'&&ov(bx,hurt(t))&&t.getHit(p.own,p.a,p.strike?p.own.x:p.x)){if(p.ph>1){p.ph--;p.cool=8}else{p.life=0;projEnd(p);if(p.big)ring(p.x,p.y,'#ffe14d')}}
+  if(p.life>0&&!(p.cool>0)&&t.st!=='ko'&&ov(bx,hurt(t))&&t.getHit(p.own,p.a,p.strike?p.own.x:p.x)){if(!p.cc){p.cc=1;chainHit(p.own,p.a,t)}if(p.ph>1){p.ph--;p.cool=8}else{p.life=0;projEnd(p);if(p.big)ring(p.x,p.y,'#ffe14d')}}
   for(const q of projs)if(q!==p&&sideOf(q.own)!==ps&&!p.strike&&!q.strike&&Math.abs(q.x-p.x)<24&&Math.abs(q.y-p.y)<40&&p.life>0&&q.life>0){if(!p.big&&!p.wl)p.life=0;if(!q.big&&!q.wl)q.life=0;spark(p.x,p.y,'#fff',16);ring(p.x,p.y,'#fff');snd(200,.15,'sawtooth',.05,60)}
   if(p.x<-40||p.x>W+40)p.life=0;
  }
- projs=projs.filter(p=>p.life>0);
+ projs=projs.filter(p=>p.life>0);supCheck();
  if((G.phase==='ko'||G.phase==='over')&&G.win>=0){const w=G.win?p2:p1;if(w.y>=GY&&(w.st==='idle'||w.st==='walk'||w.st==='block')){w.st='win';w.kt=0;w.vx=0}}
  if(!NOFX){for(const p of parts){if(!p.ring){p.x+=p.vx;p.y+=p.vy;p.vy+=p.text?0:(p.g===undefined?.25:p.g);p.vx*=(p.dr||.97);if(p.grow)p.s+=p.grow;if(p.vr)p.rot+=p.vr}p.l--}
  parts=parts.filter(p=>p.l>0);

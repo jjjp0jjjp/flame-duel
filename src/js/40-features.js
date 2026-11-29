@@ -35,7 +35,7 @@ function selUI(){
  [...g.children].forEach((b,i)=>{const a=sel[0]===i,c=sel[1]===i;b.classList.toggle('p1',a);b.classList.toggle('p2',c);b.classList.toggle('cur',sel[PT]===i);b.querySelector('.b1').style.display=a?'':'none';b.querySelector('.b2').style.display=c?'':'none'});
  [...$('ptabs').querySelectorAll('[data-p]')].forEach(b=>b.classList.toggle('on',+b.dataset.p===PT));
  const i=selUI.hv>=0?selUI.hv:sel[PT],ch=CH[i];
- $('pvinfo').innerHTML='<h3 style="color:'+ch.col+'">'+ch.n+'</h3><div>'+ch.ds+'</div>'+STAT.map(s=>'<div class="st"><span>'+s[0]+'</span><i><u style="width:'+Math.max(4,Math.min(100,Math.round(100*(ch[s[1]]-s[2])/(s[3]-s[2]))))+'%;background:'+ch.col+'"></u></i><span>'+ch[s[1]]+'</span></div>').join('')+'<div class="ps">被動：'+CHM[i].p+'</div><div class="mv" style="color:#ffd27a">連段奧義：'+routeText(i)+'</div><div class="mv" style="color:#ffe14d">極・奧義：'+ch.nm.fin2+'（奧義中按必殺、滿氣）</div><button class="pvdemo" onclick="demoMenu('+i+')">▶ 奧義示範</button><div class="mv">基本技：'+BKEYS.slice(0,4).map(k=>ch.nm[k]).join('・')+'</div><div class="mv">'+CHM[i].m.slice(0,3).map(x=>x[0]+' '+x[1].replace(/（.*）/,'')).join('　')+'</div>';
+ $('pvinfo').innerHTML='<h3 style="color:'+ch.col+'">'+ch.n+'</h3><div>'+ch.ds+'</div>'+STAT.map(s=>'<div class="st"><span>'+s[0]+'</span><i><u style="width:'+Math.max(4,Math.min(100,Math.round(100*(ch[s[1]]-s[2])/(s[3]-s[2]))))+'%;background:'+ch.col+'"></u></i><span>'+ch[s[1]]+'</span></div>').join('')+'<div class="ps">被動：'+CHM[i].p+'</div><div class="mv" style="color:#ffd27a">連段奧義：'+routeText(i)+'</div><div class="mv" style="color:#ffe14d">極・奧義：'+ch.nm.fin2+'（奧義中按必殺、滿氣）</div><div class="mv" style="color:#fff6a8">超奧義：'+ch.nm.fin3+'（必殺疊層＋長連段）</div><button class="pvdemo" onclick="demoMenu('+i+')">▶ 奧義示範</button><div class="mv">基本技：'+BKEYS.slice(0,4).map(k=>ch.nm[k]).join('・')+'</div><div class="mv">'+CHM[i].m.slice(0,3).map(x=>x[0]+' '+x[1].replace(/（.*）/,'')).join('　')+'</div>';
  styUI();
  $('vsline').innerHTML='<span style="color:'+CH[sel[0]].col+'">P1 '+CH[sel[0]].n+'</span>　VS　<span style="color:'+CH[sel[1]].col+'">'+CH[sel[1]].n+' P2</span>';
  [...$('dfseg').children].forEach(b=>b.classList.toggle('on',+b.dataset.v===G.diff));
@@ -87,7 +87,7 @@ const SPI={sp:0,sp2:1,sp3:2,asp:3,ex:4,sp4:5};
 const mvName=(f,k)=>(f.ch.nm&&f.ch.nm[k])||(k==='sp4'&&f.ch.sp4n?f.ch.sp4n.replace(/（.*）/,''):0)||MVN[k]||(SPI[k]!==undefined?CHM[chi(f.ch)].m[SPI[k]][1].replace(/（.*）/,''):k);
 const actable=f=>f.y>=GY&&(f.st==='idle'||f.st==='walk'||(f.st==='block'&&f.stun===0));
 function trainTick(){
- fmRec();if(p2.combo===0&&p1.st!=='atk'){p1.fu=0;p1.fn=0} // 訓練模式：每次連段結束就能再練一次奧義
+ fmRec();if(p2.combo===0&&p1.st!=='atk'){p1.fu=0;p1.fn=0;p1.s3=0} // 訓練模式：每次連段結束就能再練一次奧義
  if(G.phase!=='fight')return;
  if(TR.auto===1){TR.auto=2;demoStart()}else if(TR.auto===2&&!TR.demo){TR.auto=3;TR.autoEnd=90}else if(TR.auto===3&&--TR.autoEnd<=0){TR.auto=0;toMenu();return}
  if(TUT)tutTick();
@@ -271,7 +271,7 @@ function helpRender(){
 <b>確反：</b>在對手招式收招時打中他，傷害 +20%、硬直更長，畫面顯示「確反！」。<br>
 <b>受身：</b>被打飛落地前按任一攻擊鍵會翻滾起身；落地時按住 ↓ 可延後起身。投技、掃堂腿與超必殺是<b>強制倒地</b>，不能受身。<br>
 <b>撞牆：</b>把對手打飛撞到牆會反彈回來，可以追擊。<br>
-<b>連段奧義：</b>依序打中角色專屬的 3 招路線就會自動接出奧義；每招之間 2.5 秒內打中就算，不必連在同一套連段裡，中間打中別的招或被擋都不影響進度。每回合一次、不耗氣；自己被打中或超過時間才重算。畫面左上會顯示進度與下一招。路線見「角色」分頁。<br><b>極・奧義：</b>每位角色都有專屬的極・奧義。奧義打出來後按<b>必殺</b>（任何方向、需 100 氣；對手被打倒地後也還來得及），奧義最後一段打完就升級：專屬全畫面演出與效果、一定擊倒。氣夠時畫面會提示「必殺 → 極・奧義」。<br><b>合體奧義：</b>2 對 2 時打出奧義，若援護已就緒，場外隊友會從對手背後夾擊，附帶隊友奧義的屬性（消耗援護）。<br><b>奧義提示：</b>連段數下方的「奧義 ◆◆◇」是路線進度，下面的細條是剩餘時間，雙方都看得到；被打的一方可以趁最後一招前<b>爆氣</b>破解。血條旁的「奧」表示這回合還沒用過。<br><b>爆氣：</b>被連段時同時按<b>投技＋必殺</b>，震開對手並取消硬直；每回合只能一次（血條旁的紅色圓點）。<br>
+<b>連段奧義：</b>依序打中角色專屬的 3 招路線就會自動接出奧義；每招之間 2.5 秒內打中就算，不必連在同一套連段裡，中間打中別的招或被擋都不影響進度。每回合一次、不耗氣；自己被打中或超過時間才重算。畫面左上會顯示進度與下一招。路線見「角色」分頁。<br><b>超奧義：</b>使用必殺技（空放、被擋都算）累積<b>超奧義層</b>（超必殺 +2，最多 5 層，血條下方的「超 ◆◆◆◆◆」）。連段打中的招式數＋層數達到 8、而且至少打中 4 招，就自動接出超奧義（每回合一次、消耗全部層數）。不疊層就要打 8 招的長連段；疊滿 5 層只要 4 招。<br><b>極・奧義：</b>每位角色都有專屬的極・奧義。奧義打出來後按<b>必殺</b>（任何方向、需 100 氣；對手被打倒地後也還來得及），奧義最後一段打完就升級：專屬全畫面演出與效果、一定擊倒。氣夠時畫面會提示「必殺 → 極・奧義」。<br><b>合體奧義：</b>2 對 2 時打出奧義，若援護已就緒，場外隊友會從對手背後夾擊，附帶隊友奧義的屬性（消耗援護）。<br><b>奧義提示：</b>連段數下方的「奧義 ◆◆◇」是路線進度，下面的細條是剩餘時間，雙方都看得到；被打的一方可以趁最後一招前<b>爆氣</b>破解。血條旁的「奧」表示這回合還沒用過。<br><b>爆氣：</b>被連段時同時按<b>投技＋必殺</b>，震開對手並取消硬直；每回合只能一次（血條旁的紅色圓點）。<br>
 <b>防禦耐久：</b>血條下方的藍條。一直防禦會減少，歸零時<b>破防</b>，長時間硬直；不防禦一陣子會慢慢回復。<br>
 <b>迅移取消：</b>出招中同時按<b>輕拳＋重拳＋輕腳</b>（50 氣），立刻取消招式回到可行動；命中時使用，對手會多硬直一點，可延長連段或掩護失誤。<br>
 <b>簡易操作：</b>設定裡可讓 P1／P2 各自切換。命中後不按方向、連按任一攻擊鍵會自動接 輕→輕腳→重拳→必殺（必殺要 50 氣）；打中奧義路線的第一招後，連按會改成照路線出招，直接打出奧義，傷害 ×0.85。<br>
