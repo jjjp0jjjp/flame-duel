@@ -379,7 +379,7 @@ function draw(){
  fgDraw();wxFog();
  if(!CALM&&now0()<G.rcF){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(90,200,255,'+((G.rcF-now0())/180*.22)+')';ctx.fillRect(0,0,W,H);ctx.restore()}
  if(p1&&qHigh())postFx();
- if(p1){hud();routeHud()}
+ if(p1){finKoDraw();hud();routeHud()}
  if(p1&&G.mode===3&&G.phase!=='menu'){if(TUT)tutHud();else trainHud()}
  overlayDraw();
  const now=performance.now();

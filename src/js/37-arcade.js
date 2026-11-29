@@ -48,7 +48,7 @@ function arcMsg(el,al){
  const ov=G.phase==='over',sc=ov?.62:1,slide=Math.max(0,8-el)/8,msg=G.msg;
  ctx.save();ctx.globalAlpha=al;ctx.translate(W/2-slide*W*.6,ov?168:H/2-20);ctx.scale(sc,sc);
  ctx.fillStyle='rgba(0,0,0,.55)';ctx.beginPath();ctx.moveTo(-W,-62);ctx.lineTo(W,-62);ctx.lineTo(W,26);ctx.lineTo(-W,26);ctx.fill();ctx.fillStyle=GOLD;ctx.fillRect(-W,-62,W*2,3);ctx.fillRect(-W,23,W*2,3);
- ctx.transform(1,0,-.22,1,0,0);const big=msg.length<=8,sz=big?92:64;ctx.font='italic 900 '+sz+'px '+FONT;ctx.textAlign='center';ctx.lineJoin='round';
+ ctx.transform(1,0,-.22,1,0,0);const big=msg.length<=8,sz=big?92:msg.length>=10?56:64;ctx.font='italic 900 '+sz+'px '+FONT;ctx.textAlign='center';ctx.lineJoin='round';
  ctx.lineWidth=16;ctx.strokeStyle='#120400';ctx.strokeText(msg,0,0);ctx.lineWidth=7;ctx.strokeStyle='#fff3d0';ctx.strokeText(msg,0,0);
  ctx.fillStyle=vgrad(-sz*.8,sz*.85,['#fffbe0','#ffd21a','#ff8a1a','#c0200a']);ctx.fillText(msg,0,0);
  if(el<10){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=al*(1-el/10);ctx.fillStyle='#fff';ctx.fillText(msg,0,0)}
@@ -146,3 +146,10 @@ function routeHud(){if(G.phase!=='fight'||!p1||!p2)return;[p1,p2].forEach((f,k)=
   {const bw=R.length*16-4,bx=k?x-tw-8-(R.length-1)*16-6:x+tw+2,r=Math.max(0,f.rpt/(RPW*(f.prw||1)));ctx.globalAlpha=1;ctx.fillStyle='#000a';ctx.fillRect(bx,y+5,bw,4);ctx.fillStyle=r<.3?'#ff6b6b':'#ffd27a';ctx.fillRect(k?bx+bw*(1-r):bx,y+5,bw*r,4)}
   ctx.globalAlpha=1;if(G.mode===3&&!k){ctx.font='bold 13px '+FONT;const s='下一招：'+routeName(R[n]);ctx.strokeText(s,x,y+24);ctx.fillStyle='#fff';ctx.fillText(s,x,y+24)}
   ctx.restore()})}
+// 奧義 K.O.：全畫面閃光、角色色的大圓環與放射線、慢慢落下的花火
+function finKoFx(w){const c=colOf(w),o=w===p1?p2:p1;flash(c,.3,300);G.shake=Math.max(G.shake,22);G.fkoEnd=performance.now()+1400;G.fkoCol=c;
+ for(let j=0;j<3;j++)P({ring:1,x:o.x,y:o.y-70,c:j?c:'#ffffff',l:30+j*10,rs:9+j*3,lw:8-j*2});emb(o.x,o.y-70,c,40,9,34,6,2);emb(o.x,o.y-70,'#ffe14d',24,7,30,5,1);
+ snd(90,.9,'sawtooth',.14,600);snd(1500,.6,'triangle',.06,2200)}
+// 畫在最上層：放射狀光線（奧義 K.O. 期間）
+function finKoDraw(){const now=performance.now();if(!(now<G.fkoEnd)||CALM)return;const k=(G.fkoEnd-now)/1400,o=G.win===0?p2:p1;if(!o)return;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,k*2)*.14;ctx.translate(o.x,o.y-70);ctx.rotate(now/900);
+ for(let j=0;j<16;j++){ctx.rotate(Math.PI/8);ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(W,-40);ctx.lineTo(W,40);ctx.lineTo(0,6);ctx.closePath();if(j%2){ctx.fillStyle=G.fkoCol||'#ffd21a';ctx.fill()}}ctx.restore()}

@@ -256,8 +256,9 @@ const ok = (name, cond, detail) => {
     out.once = again === 0;
     const b = go(0, true); out.blocked = b.used === 0;
     // 困難的電腦在實戰中會打出奧義
+    const R0 = Math.random; let sd = 777; Math.random = () => (sd = (sd * 16807) % 2147483647) / 2147483647; // 固定亂數，結果不會因運氣而不穩
     NOFX = 1; let uses = 0; for (let m = 0; m < 6; m++) { sel[0] = m; sel[1] = (m + 5) % 16; G.diff = 2; startGame(1); G.vs = 0; human = (k) => (k === K1 ? aiInput(p1, p2) : NI); let n = 0; while (G.phase !== 'over' && n++ < 20000) { step(); if ((p1.atk && p1.atk.key === 'fin') || (p2.atk && p2.atk.key === 'fin')) { uses++; while ((p1.atk && p1.atk.key === 'fin') || (p2.atk && p2.atk.key === 'fin')) step() } } human = H0 }
-    NOFX = 0; G.diff = 0; toMenu(); out.ai = uses > 0; out.uses = uses;
+    Math.random = R0; NOFX = 0; G.diff = 0; toMenu(); out.ai = uses > 0; out.uses = uses;
     return out;
   });
   ok('連段奧義：照路線打中會接出奧義、同回合只能一次、被擋不會觸發', fin.trigger && fin.once && fin.blocked, JSON.stringify(fin));
@@ -292,6 +293,28 @@ const ok = (name, cond, detail) => {
     const d0 = go([], {}).fd, d1 = go(['fdm'], {}).fd; out.fdm = +(d1 / d0).toFixed(2);
     toMenu(); return out;
   });
+  const fmore = await pg.evaluate(() => {
+    const H0 = human, out = {};
+    // 簡易操作：只連按輕拳，靠近就按（每 2 幀按一次）
+    const bad = []; for (let c = 0; c < 16; c++) { G.smo = [1, 0]; sel[0] = c; sel[1] = 4; startGame(2); G.vs = 0; while (G.phase !== 'fight') step(); p1.x = 380; p2.x = 450; let used = 0;
+      human = (k) => { const i = Object.assign({}, NI); if (k !== K1) return i; if (actable(p1) && Math.abs(p2.x - p1.x) > 70) { i[p1.dir > 0 ? 'r' : 'l'] = 1; return i } if (G.frame % 2) i.lp = 1; return i };
+      for (let f = 0; f < 400 && !used; f++) { step(); if (p1.atk && p1.atk.key === 'fin') used = 1 } if (!used) bad.push(CH[c].n) }
+    out.simple = bad.join(''); human = H0;
+    // 奧義 K.O.／極・奧義 K.O.
+    const ko = (f2) => { sel[0] = 0; sel[1] = 4; startGame(2); G.vs = 0; while (G.phase !== 'fight') step(); p1.x = 380; p2.x = 450; p1.mt = 100; const seq = ROUTE[0];
+      human = (k) => { const i = Object.assign({}, NI); if (k !== K1) return i; if (p1.atk && p1.atk.key === 'fin' && f2) { i.sp = 1; return i } if (!actable(p1)) return i; if (Math.abs(p2.x - p1.x) > 62) { i[p1.dir > 0 ? 'r' : 'l'] = 1; return i } return Object.assign(i, routeInput(seq[Math.min(p1.rp | 0, 2)], p1)) };
+      // 路線前兩招不能先打倒：鎖住體力直到奧義出手
+      let set = 0; for (let f = 0; f < 400 && G.phase === 'fight'; f++) { if (!set && p1.atk && p1.atk.key === (f2 ? 'fin2' : 'fin')) { p2.hp = 1; set = 1 } else if (!set) p2.hp = Math.max(p2.hp, 40); step() }
+      human = H0; return G.msg };
+    out.ko1 = ko(0); out.ko2 = ko(1);
+    // 訓練模式：奧義示範會自動打出奧義與極・奧義，結束後交還操作
+    sel[0] = 5; sel[1] = 4; startGame(3); G.vs = 0; while (G.phase !== 'fight') step(); demoStart(); let s1 = 0, s2 = 0, n = 0;
+    while (TR.demo && n++ < 700) { step(); if (p1.atk && p1.atk.key === 'fin') s1 = 1; if (p1.atk && p1.atk.key === 'fin2') s2 = 1 }
+    out.demo = s1 && s2 && !TR.demo && n < 700; out.demoN = n; toMenu(); return out;
+  });
+  ok('簡易操作：16 位角色只連按輕拳也能打出連段奧義', fmore.simple === '', fmore.simple);
+  ok('用奧義／極・奧義打倒對手顯示專屬字樣', fmore.ko1 === '奧義 K.O.' && fmore.ko2 === '極・奧義 K.O.', fmore.ko1 + '／' + fmore.ko2);
+  ok('訓練模式：奧義示範自動打出奧義與極・奧義，結束後交還操作', fmore.demo, fmore.demoN + ' 幀');
   ok('爬塔奧義強化卡：奧義連發、極意（50 氣）、連綿（2 秒）、奧義強化（+30%）', fperk.base2 === 1 && fperk.fn2 === 2 && fperk.f2c === 1 && fperk.f2no === 0 && fperk.rpw === 1 && fperk.rpw0 === 0 && fperk.fdm > 1.25 && fperk.fdm < 1.35, JSON.stringify(fperk));
   const fin2 = await pg.evaluate(() => {
     const out = {}, H0 = human;
@@ -311,13 +334,14 @@ const ok = (name, cond, detail) => {
     const p = go(3, 0); out.prog = p.prog.join(',');
     const t = go(0, 0, 1); out.tag = t.ast === 1 && t.ac > 380;
     // 困難電腦看到路線只差一招時會爆氣
+    const R1 = Math.random; let sd2 = 4242; Math.random = () => (sd2 = (sd2 * 16807) % 2147483647) / 2147483647;
     sel[0] = 0; sel[1] = 4; G.diff = 2; startGame(1); G.vs = 0; while (G.phase !== 'fight') step(); let br = 0, fins = 0;
     for (let n = 0; n < 12; n++) { p1.x = 380; p2.x = 450; p1.st = p2.st = 'idle'; p1.atk = p2.atk = null; p1.stun = p2.stun = 0; p1.fu = 0; p2.bu = 1; p1.hp = p1.ch.hp; p2.hp = p2.ch.hp; projs = []; p2.ai.bdr = 0; p2.ai.bd = 0;
       const seq = ROUTE[0]; let idx = 0, last = null, wait = false, b = 0;
       human = (k) => { if (k !== K1) return aiInput(p2, p1); const i = Object.assign({}, NI); if (idx >= seq.length) return i; if (wait) { if (p1.atk && p1.atk !== last) { last = p1.atk; wait = false } else return i }
         if (!(idx === 0 || (p1.atk === last && p1.hit && p1.t > p1.atk.su) || actable(p1))) return i; Object.assign(i, routeInput(seq[idx], p1)); idx++; wait = true; return i };
       for (let f = 0; f < 120; f++) { step(); if (p2.atk && p2.atk.key === 'burst') b = 1; if (p1.atk && p1.atk.key === 'fin') { fins++; break } } br += b }
-    human = H0; G.diff = 0; out.burst = br;
+    Math.random = R1; human = H0; G.diff = 0; out.burst = br;
     G.tag = null; toMenu(); return out;
   });
   ok('極・奧義：16 位角色奧義途中按必殺都會升級並擊倒、消耗 100 氣；氣不夠不會升級', fin2.all && fin2.cost && fin2.nomt, JSON.stringify(fin2));

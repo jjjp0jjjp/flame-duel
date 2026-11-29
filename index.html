@@ -99,7 +99,7 @@ input[type=range]{width:90px;padding:0}
 <canvas id="c" width="960" height="540"></canvas>
 <div id="rot">↻ 把手機橫放，畫面會更大</div>
 <div id="obar" style="display:none;gap:8px;justify-content:center;padding:6px"><button id="ob-rp">複製重播連結</button><button id="ob-mn">回選單</button></div>
-<div id="tbar"><button id="tb-hb"></button><button id="tb-dm"></button><button id="tb-rec"></button><button id="tb-tr"></button><button id="tb-rs">重置位置</button></div>
+<div id="tbar"><button id="tb-hb"></button><button id="tb-dm"></button><button id="tb-rec"></button><button id="tb-tr"></button><button id="tb-rs">重置位置</button><button id="tb-demo">奧義示範</button></div>
 <div id="pad"><div id="stick"><div id="knob"></div></div>
 <div class="a"><button data-k="T0a">輕拳</button><button data-k="T0b">重拳</button><button data-k="T0s">必殺</button><button data-k="T0e,T0a" class="q">升龍</button><button data-k="T0x">輕腳</button><button data-k="T0y">重腳</button><button data-k="T0t">投</button><button data-k="T0e,T0s" class="q">超必</button><button data-k="T0t,T0s" class="q">爆氣</button><button data-k="T0a,T0b,T0x" class="q">迅移</button><button id="ptag" data-k="T0t,T0x" class="q" style="display:none">換人</button><button id="pass" data-k="T0t,T0y" class="q" style="display:none">援護</button></div></div>
 <div id="menu">
@@ -891,6 +891,8 @@ constructor(ch,side){this.ch=ch;this.side=side;this.wins=0;this.ai={t:0,mv:0,blk
 reset(){this.x=this.side?W/2+170:W/2-170;this.y=GY;this.vx=0;this.vy=0;this.dir=this.side?-1:1;this.hp=this.ch.hp*(this.hm||1);this.lag=this.hp;this.mt=this.pmt||0;this.st='idle';this.t=0;this.atk=null;this.hit=false;this.stun=0;this.combo=0;this.cd=0;this.walk=0;this.flash=0;this.kt=0;this.kd=0;this.dt=0;this.dd=0;this.dcd=0;this.dcm=1;this.fu=0;this.fn=0;this.f2q=0;this.rp=0;this.rpt=0;this.inv=0;this.buf=null;this.cl=[];this.db=null;this.jb=0;this.jh=0;this.ph=null;this.bu=this.pbu||1;this.gd=100;this.gbt=99}
 pick(i,g){
  const fw=this.dir>0?i.r:i.l,bk=this.dir>0?i.l:i.r,dn=i.d;
+ // 簡易操作：路線已打中第一招時，連按攻擊鍵自動出路線的下一招（奧義也能輕鬆打出）
+ if(this.sm&&g&&!dn&&!fw&&!bk&&(i.lp||i.hp||i.lk||i.hk)&&!this.fu&&this.rp>0&&this.rpt>0&&(this.st!=='atk'||this.hit)){const R=ROUTE[chi(this.ch)];if(R&&this.rp<R.length)return R[this.rp]}
  if(this.sm&&g&&this.st==='atk'&&this.atk&&!dn&&!fw&&!bk&&(i.lp||i.hp||i.lk||i.hk)){const nx=SMC[this.atk.key];if(nx&&(nx!=='sp'||this.mt>=50))return nx}
  if(i.sp)return dn?'ex':(!g&&this.ch.asp)?'asp':fw?'sp2':bk?'sp3':'sp';
  if(i.th&&g)return dn&&this.ch.sp4?'sp4':bk?'th2':'th';
@@ -1133,6 +1135,8 @@ function endRound(why){
  G.win=w?(w===p1?0:1):-1;if(w)w.wins++;else{p1.wins++;p2.wins++}if(w&&!NOFX)achEv('round',w);
  G.phase='ko';G.pt=140;G.msg=why==='ko'?(w&&w.hp>=w.ch.hp*(w.hm||1)?'PERFECT!':'K.O.!'):'TIME UP';G.mt=G.mm=140;
  if(why==='ko'){G.hitstop=14;G.shake=16;sfx('ko')}
+ // 奧義收尾：用連段奧義／極・奧義打倒對手，停頓更久並換成專屬字樣
+ if(why==='ko'&&w&&w.atk&&w.atk.fin){G.msg=w.atk.fin===2?'極・奧義 K.O.':'奧義 K.O.';G.hitstop=36;if(!NOFX){finKoFx(w);achEv('finko',w)}}
 }
 function step(){
  if(G.phase==='menu'||G.pause||(RP&&RP.end))return;
@@ -1560,7 +1564,7 @@ function draw(){
  fgDraw();wxFog();
  if(!CALM&&now0()<G.rcF){ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(90,200,255,'+((G.rcF-now0())/180*.22)+')';ctx.fillRect(0,0,W,H);ctx.restore()}
  if(p1&&qHigh())postFx();
- if(p1){hud();routeHud()}
+ if(p1){finKoDraw();hud();routeHud()}
  if(p1&&G.mode===3&&G.phase!=='menu'){if(TUT)tutHud();else trainHud()}
  overlayDraw();
  const now=performance.now();
@@ -2655,7 +2659,7 @@ function arcMsg(el,al){
  const ov=G.phase==='over',sc=ov?.62:1,slide=Math.max(0,8-el)/8,msg=G.msg;
  ctx.save();ctx.globalAlpha=al;ctx.translate(W/2-slide*W*.6,ov?168:H/2-20);ctx.scale(sc,sc);
  ctx.fillStyle='rgba(0,0,0,.55)';ctx.beginPath();ctx.moveTo(-W,-62);ctx.lineTo(W,-62);ctx.lineTo(W,26);ctx.lineTo(-W,26);ctx.fill();ctx.fillStyle=GOLD;ctx.fillRect(-W,-62,W*2,3);ctx.fillRect(-W,23,W*2,3);
- ctx.transform(1,0,-.22,1,0,0);const big=msg.length<=8,sz=big?92:64;ctx.font='italic 900 '+sz+'px '+FONT;ctx.textAlign='center';ctx.lineJoin='round';
+ ctx.transform(1,0,-.22,1,0,0);const big=msg.length<=8,sz=big?92:msg.length>=10?56:64;ctx.font='italic 900 '+sz+'px '+FONT;ctx.textAlign='center';ctx.lineJoin='round';
  ctx.lineWidth=16;ctx.strokeStyle='#120400';ctx.strokeText(msg,0,0);ctx.lineWidth=7;ctx.strokeStyle='#fff3d0';ctx.strokeText(msg,0,0);
  ctx.fillStyle=vgrad(-sz*.8,sz*.85,['#fffbe0','#ffd21a','#ff8a1a','#c0200a']);ctx.fillText(msg,0,0);
  if(el<10){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=al*(1-el/10);ctx.fillStyle='#fff';ctx.fillText(msg,0,0)}
@@ -2753,6 +2757,13 @@ function routeHud(){if(G.phase!=='fight'||!p1||!p2)return;[p1,p2].forEach((f,k)=
   {const bw=R.length*16-4,bx=k?x-tw-8-(R.length-1)*16-6:x+tw+2,r=Math.max(0,f.rpt/(RPW*(f.prw||1)));ctx.globalAlpha=1;ctx.fillStyle='#000a';ctx.fillRect(bx,y+5,bw,4);ctx.fillStyle=r<.3?'#ff6b6b':'#ffd27a';ctx.fillRect(k?bx+bw*(1-r):bx,y+5,bw*r,4)}
   ctx.globalAlpha=1;if(G.mode===3&&!k){ctx.font='bold 13px '+FONT;const s='下一招：'+routeName(R[n]);ctx.strokeText(s,x,y+24);ctx.fillStyle='#fff';ctx.fillText(s,x,y+24)}
   ctx.restore()})}
+// 奧義 K.O.：全畫面閃光、角色色的大圓環與放射線、慢慢落下的花火
+function finKoFx(w){const c=colOf(w),o=w===p1?p2:p1;flash(c,.3,300);G.shake=Math.max(G.shake,22);G.fkoEnd=performance.now()+1400;G.fkoCol=c;
+ for(let j=0;j<3;j++)P({ring:1,x:o.x,y:o.y-70,c:j?c:'#ffffff',l:30+j*10,rs:9+j*3,lw:8-j*2});emb(o.x,o.y-70,c,40,9,34,6,2);emb(o.x,o.y-70,'#ffe14d',24,7,30,5,1);
+ snd(90,.9,'sawtooth',.14,600);snd(1500,.6,'triangle',.06,2200)}
+// 畫在最上層：放射狀光線（奧義 K.O. 期間）
+function finKoDraw(){const now=performance.now();if(!(now<G.fkoEnd)||CALM)return;const k=(G.fkoEnd-now)/1400,o=G.win===0?p2:p1;if(!o)return;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,k*2)*.14;ctx.translate(o.x,o.y-70);ctx.rotate(now/900);
+ for(let j=0;j<16;j++){ctx.rotate(Math.PI/8);ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(W,-40);ctx.lineTo(W,40);ctx.lineTo(0,6);ctx.closePath();if(j%2){ctx.fillStyle=G.fkoCol||'#ffd21a';ctx.fill()}}ctx.restore()}
 // ===== 街機劇情：開打前的對話、通關後的角色結局（原創內容） =====
 // 開場白：依角色順序（烈 鋼 影 雷 岩 霜 嵐 月 拳 蠍 蝶 機 刃 巫 獸 羽）
 const INTRO=['我的火焰還在燒，你準備好了嗎？','站穩了，這一拳不會留情。','你看得見我，就算你贏。','感覺到空氣裡的電了嗎？','來吧，被我抓住就結束了。','冷靜一點，你會輸得比較好看。','跟得上我的腳步，再來說話。','棍長三尺，你進不來的。','鈴聲響了，第一回合！','別緊張，毒只會讓你慢慢想通。','這支舞，你只能看，不能碰。','系統啟動。目標：鎖定。','拔刀之前，勝負已分。','你的魂魄……很亮呢。','吼——！別想跑！','這一箭，已經瞄準你的破綻了。'];
@@ -2948,7 +2959,8 @@ const ACH=[
  ['fin','連段奧義','照路線打出一次連段奧義'],
  ['fin2','極・奧義','奧義後按必殺升級成極・奧義'],
  ['tagfin','合體奧義','在 2 對 2 換人戰打出合體奧義'],
- ['finall','奧義全集','用全部 16 位角色各打出一次連段奧義']];
+ ['finall','奧義全集','用全部 16 位角色各打出一次連段奧義'],
+ ['finko','奧義收尾','用連段奧義或極・奧義打倒對手']];
 let ACS={};try{ACS=JSON.parse(localStorage.getItem('fd_ach')||'{}')||{}}catch(e){ACS={}}
 ACS.u=ACS.u||{};ACS.n=ACS.n||{};ACS.w=ACS.w||[];ACS.f=ACS.f||[];
 const achSave=()=>{try{localStorage.setItem('fd_ach',JSON.stringify(ACS))}catch(e){}};
@@ -2957,7 +2969,7 @@ const achMe=f=>!RP&&!NET.watch&&G.mode!==3&&!TUT&&(G.mode===4?f===(NET.slot?p2:p
 // 事件：match（整場結束）、round（回合結束）、combo、parry、rc、arc、surv、tower、daily
 function achEv(t,x){
  if(t==='parry'||t==='rc'){if(!achMe(x))return;ACS.n[t]=(ACS.n[t]||0)+1;achSave();if(t==='parry'&&ACS.n.parry>=10)achGet('parry10');if(t==='rc'&&ACS.n.rc>=20)achGet('rc20');return}
- if(t==='fin'||t==='fin2'||t==='tagfin'){if(!achMe(x))return;achGet(t);if(t==='fin'){const L=ACS.f||(ACS.f=[]),c=CH.indexOf(x.ch);if(c>=0&&!L.includes(c)){L.push(c);achSave()}if(L.length>=CH.length)achGet('finall')}return}
+ if(t==='fin'||t==='fin2'||t==='tagfin'||t==='finko'){if(!achMe(x))return;achGet(t);if(t==='fin'){const L=ACS.f||(ACS.f=[]),c=CH.indexOf(x.ch);if(c>=0&&!L.includes(c)){L.push(c);achSave()}if(L.length>=CH.length)achGet('finall')}return}
  if(t==='combo'){if(achMe(x.src)&&x.n>=10)achGet('combo10');return}
  if(t==='round'){const w=x;if(!w||!achMe(w))return;if(w.hp>=w.ch.hp*(w.hm||1))achGet('perfect');if(w.atk&&w.atk.ex&&(p1.st==='ko'||p2.st==='ko'))achGet('exko');return}
  if(t==='match'){const w=x;if(!w||!achMe(w))return;achGet('win');if(G.mode===4)achGet('online');if(w.sty)achGet('style');if(G.mu)achGet('mut');
@@ -3036,6 +3048,7 @@ const TR={dm:0,rec:0,buf:[],pi:0,rb:0,ra:null,ps:0,tr:-1,seq:[],ok:0,okT:0};
 let FD=null,TUT=null;
 function dummyIn(a){
  if(TR.rec){if(TR.buf.length<900)TR.buf.push(a);else trRec();return[NI,a]}
+ if(TR.demo)return[demoIn(),Object.assign({},NI)];
  const b=Object.assign({},NI),m=TR.dm,to=p1.x>p2.x?'r':'l';
  if(TUT&&TUT.L[TUT.i]&&TUT.L[TUT.i][2]==='atk'){if(Math.abs(p1.x-p2.x)>85)b[to]=1;else if(p2.st!=="atk"&&p2.st!=="hit"&&G.frame%45===0)b.hp=1;return[a,b]}
  if(m===1)b.d=1;
@@ -3045,6 +3058,13 @@ function dummyIn(a){
  else if(m===5&&TR.buf.length){b.l=0;Object.assign(b,TR.buf[TR.pi++%TR.buf.length])}
  return[a,b];
 }
+// 奧義示範：自動走近、照路線出招（收招後再出）、奧義途中按必殺升級極・奧義；對手倒地起身後結束，最多 10 秒
+function demoIn(){const i=Object.assign({},NI),R=ROUTE[chi(p1.ch)],end=()=>{TR.demo=0;TR.dd=0;tbar()};if(!R||++TR.demo>600){end();return i}
+ if(p1.atk&&p1.atk.key==='fin'){i.sp=1;return i}if(p1.atk&&p1.atk.key==='fin2'){TR.dd=1;return i}
+ if(TR.dd){if(actable(p1)&&p2.st==='idle')end();return i}
+ if(!actable(p1))return i;if(Math.abs(p2.x-p1.x)>62){i[p1.dir>0?'r':'l']=1;return i}
+ return Object.assign(i,routeInput(R[Math.min(p1.rp|0,R.length-1)],p1))}
+function demoStart(){if(TR.rec||!ROUTE[chi(p1.ch)])return;trReset();TR.tr=-1;TR.demo=1;TR.dd=0}
 function trRec(){if(TR.rec){TR.rec=0;if(TR.buf.length){TR.dm=5;TR.pi=0}}else{TR.rec=1;TR.buf=[];trReset()}tbar()}
 function trReset(){p1.reset();p2.reset();projs=[];FD=null;G.cam={z:1,cx:W/2}}
 const MVN={lp:'輕拳',hp:'重拳',lk:'輕腳',hk:'重腳',jab:'前手刺拳',lunge:'突進肘擊',push:'推踢',spin:'迴旋踢',flip:'後空翻踢',upper:'升龍拳',sweep:'掃堂腿',th:'投技',th2:'背摔',ap:'空拳',ak:'飛踢',dive:'俯衝踢',ctr:'反擊'};
@@ -3099,7 +3119,7 @@ function trHit(a,combo){
 }
 function trialNext(){TR.tr++;if(TR.tr>=trialList().length)TR.tr=-1;TR.seq=[];TR.ok=0;if(TR.tr>=0)trReset();tbar()}
 function tbar(){const on=G.mode===3&&G.phase!=='menu'&&!TUT;$('tbar').style.display=on?'flex':'none';if(!on)return;
- $('tb-hb').textContent='判定框：'+(G.hb?'開':'關');$('tb-dm').textContent='木樁：'+DUM[TR.dm];$('tb-rec').textContent=TR.rec?'■ 停止錄製':'● 錄製木樁';$('tb-tr').textContent='連段挑戰：'+(TR.tr<0?'關':(TR.tr+1)+'／'+trialList().length)}
+ $('tb-hb').textContent='判定框：'+(G.hb?'開':'關');$('tb-dm').textContent='木樁：'+DUM[TR.dm];$('tb-rec').textContent=TR.rec?'■ 停止錄製':'● 錄製木樁';$('tb-tr').textContent='連段挑戰：'+(TR.tr<0?'關':(TR.tr+1)+'／'+trialList().length);$('tb-demo').textContent=TR.demo?'示範中…':'奧義示範'}
 function trainHud(){
  ctx.save();ctx.textAlign='left';ctx.font='14px '+FONT;
  const L=[];
@@ -3148,7 +3168,7 @@ function tutHud(){ctx.save();ctx.textAlign='center';ctx.fillStyle='rgba(0,0,0,.6
 $('b5').onclick=()=>{snd(500,.1);tutStart()};
 try{if(!localStorage.getItem('fd_tut'))$('b5').classList.add('hot')}catch(e){}
 const tbClick=(id,f)=>{const b=$(id);b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=()=>{f();tbar()}};
-tbClick('tb-hb',()=>{G.hb=!G.hb});tbClick('tb-dm',()=>{if(TR.rec)return;TR.dm=(TR.dm+1)%(TR.buf.length?6:5);TR.pi=0});tbClick('tb-rec',trRec);tbClick('tb-tr',trialNext);tbClick('tb-rs',trReset);
+tbClick('tb-hb',()=>{G.hb=!G.hb});tbClick('tb-dm',()=>{if(TR.rec)return;TR.dm=(TR.dm+1)%(TR.buf.length?6:5);TR.pi=0});tbClick('tb-rec',trRec);tbClick('tb-tr',trialNext);tbClick('tb-rs',trReset);tbClick('tb-demo',demoStart);
 // ===== 設定：改鍵、音量、說明分頁、判定框 =====
 const ACT=['左','右','跳','蹲／防','輕拳','重拳','輕腳','重腳','必殺','投技'];
 const isV=c=>/^[PT]\d[a-z]$/.test(c);
@@ -3230,7 +3250,7 @@ function helpRender(){
 <b>連段奧義：</b>依序打中角色專屬的 3 招路線，每招之間 1 秒內打中就算（不必取消，收招後再出也行），最後一招打中就自動接出奧義；每回合一次、不耗氣。被擋、打中別的招或超過 1 秒就重算。路線見「角色」分頁。<br><b>極・奧義：</b>奧義打出來後按<b>必殺</b>（任何方向、需 100 氣），奧義最後一段打完就升級成極・奧義（超必殺演出、一定擊倒）。<br><b>合體奧義：</b>2 對 2 時打出奧義，若援護已就緒，場外隊友會從對手背後夾擊，附帶隊友奧義的屬性（消耗援護）。<br><b>奧義提示：</b>連段數下方的「奧義 ◆◆◇」是路線進度，下面的細條是剩餘時間，雙方都看得到；被打的一方可以趁最後一招前<b>爆氣</b>破解。血條旁的「奧」表示這回合還沒用過。<br><b>爆氣：</b>被連段時同時按<b>投技＋必殺</b>，震開對手並取消硬直；每回合只能一次（血條旁的紅色圓點）。<br>
 <b>防禦耐久：</b>血條下方的藍條。一直防禦會減少，歸零時<b>破防</b>，長時間硬直；不防禦一陣子會慢慢回復。<br>
 <b>迅移取消：</b>出招中同時按<b>輕拳＋重拳＋輕腳</b>（50 氣），立刻取消招式回到可行動；命中時使用，對手會多硬直一點，可延長連段或掩護失誤。<br>
-<b>簡易操作：</b>設定裡可讓 P1／P2 各自切換。命中後不按方向、連按任一攻擊鍵會自動接 輕→輕腳→重拳→必殺（必殺要 50 氣），傷害 ×0.85。<br>
+<b>簡易操作：</b>設定裡可讓 P1／P2 各自切換。命中後不按方向、連按任一攻擊鍵會自動接 輕→輕腳→重拳→必殺（必殺要 50 氣）；打中奧義路線的第一招後，連按會改成照路線出招，直接打出奧義，傷害 ×0.85。<br>
 <b>場景機關：</b>選單「機關」開啟後：夜城屋頂定時颳強風，把兩人往同一邊推（畫面會先預告方向）；黃昏港的木箱牆第一次被撞（血量 60% 以下）會碎裂、多受傷害；極光雪原被擊退會滑更遠；火山口定時噴發，地面發光的位置要閃開；竹林道場定時鐘響，雙方各加 15 氣；地下鐵月台的兩端會定時通電（先有警示燈），別被逼到角落；天空神殿的地面會浮現符文，先在上面站滿約 0.7 秒的人得到 5 秒傷害 +25% 與 25 氣。<br>
 <b>突變規則：</b>選單「規則」可複選：低重力、狂熱（氣快速回復、衝刺無冷卻）、劇毒擂台、玻璃大砲（傷害 ×1.7）、吸血擂台、持久戰（傷害 ×0.6、99 秒）、逆轉（輸掉回合的一方下回合開場 50 氣、傷害 +10%）、天氣多變（每回合輪流雨天地滑、強風、濃霧）；選「🎲 隨機」每場抽 1～2 條。連線時以房主的設定為準。<br>
 <b>角色流派：</b>選角時在角色資訊下方切換「標準」或該角色的流派（每位角色一種，P1／P2 各自選）。流派會改動部分招式、體力、速度、傷害或集氣速度，說明會顯示在按鈕下方。街機與生存的對手流派隨機。<br>

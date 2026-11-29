@@ -62,6 +62,7 @@ const TR={dm:0,rec:0,buf:[],pi:0,rb:0,ra:null,ps:0,tr:-1,seq:[],ok:0,okT:0};
 let FD=null,TUT=null;
 function dummyIn(a){
  if(TR.rec){if(TR.buf.length<900)TR.buf.push(a);else trRec();return[NI,a]}
+ if(TR.demo)return[demoIn(),Object.assign({},NI)];
  const b=Object.assign({},NI),m=TR.dm,to=p1.x>p2.x?'r':'l';
  if(TUT&&TUT.L[TUT.i]&&TUT.L[TUT.i][2]==='atk'){if(Math.abs(p1.x-p2.x)>85)b[to]=1;else if(p2.st!=="atk"&&p2.st!=="hit"&&G.frame%45===0)b.hp=1;return[a,b]}
  if(m===1)b.d=1;
@@ -71,6 +72,13 @@ function dummyIn(a){
  else if(m===5&&TR.buf.length){b.l=0;Object.assign(b,TR.buf[TR.pi++%TR.buf.length])}
  return[a,b];
 }
+// 奧義示範：自動走近、照路線出招（收招後再出）、奧義途中按必殺升級極・奧義；對手倒地起身後結束，最多 10 秒
+function demoIn(){const i=Object.assign({},NI),R=ROUTE[chi(p1.ch)],end=()=>{TR.demo=0;TR.dd=0;tbar()};if(!R||++TR.demo>600){end();return i}
+ if(p1.atk&&p1.atk.key==='fin'){i.sp=1;return i}if(p1.atk&&p1.atk.key==='fin2'){TR.dd=1;return i}
+ if(TR.dd){if(actable(p1)&&p2.st==='idle')end();return i}
+ if(!actable(p1))return i;if(Math.abs(p2.x-p1.x)>62){i[p1.dir>0?'r':'l']=1;return i}
+ return Object.assign(i,routeInput(R[Math.min(p1.rp|0,R.length-1)],p1))}
+function demoStart(){if(TR.rec||!ROUTE[chi(p1.ch)])return;trReset();TR.tr=-1;TR.demo=1;TR.dd=0}
 function trRec(){if(TR.rec){TR.rec=0;if(TR.buf.length){TR.dm=5;TR.pi=0}}else{TR.rec=1;TR.buf=[];trReset()}tbar()}
 function trReset(){p1.reset();p2.reset();projs=[];FD=null;G.cam={z:1,cx:W/2}}
 const MVN={lp:'輕拳',hp:'重拳',lk:'輕腳',hk:'重腳',jab:'前手刺拳',lunge:'突進肘擊',push:'推踢',spin:'迴旋踢',flip:'後空翻踢',upper:'升龍拳',sweep:'掃堂腿',th:'投技',th2:'背摔',ap:'空拳',ak:'飛踢',dive:'俯衝踢',ctr:'反擊'};
@@ -125,7 +133,7 @@ function trHit(a,combo){
 }
 function trialNext(){TR.tr++;if(TR.tr>=trialList().length)TR.tr=-1;TR.seq=[];TR.ok=0;if(TR.tr>=0)trReset();tbar()}
 function tbar(){const on=G.mode===3&&G.phase!=='menu'&&!TUT;$('tbar').style.display=on?'flex':'none';if(!on)return;
- $('tb-hb').textContent='判定框：'+(G.hb?'開':'關');$('tb-dm').textContent='木樁：'+DUM[TR.dm];$('tb-rec').textContent=TR.rec?'■ 停止錄製':'● 錄製木樁';$('tb-tr').textContent='連段挑戰：'+(TR.tr<0?'關':(TR.tr+1)+'／'+trialList().length)}
+ $('tb-hb').textContent='判定框：'+(G.hb?'開':'關');$('tb-dm').textContent='木樁：'+DUM[TR.dm];$('tb-rec').textContent=TR.rec?'■ 停止錄製':'● 錄製木樁';$('tb-tr').textContent='連段挑戰：'+(TR.tr<0?'關':(TR.tr+1)+'／'+trialList().length);$('tb-demo').textContent=TR.demo?'示範中…':'奧義示範'}
 function trainHud(){
  ctx.save();ctx.textAlign='left';ctx.font='14px '+FONT;
  const L=[];
@@ -174,7 +182,7 @@ function tutHud(){ctx.save();ctx.textAlign='center';ctx.fillStyle='rgba(0,0,0,.6
 $('b5').onclick=()=>{snd(500,.1);tutStart()};
 try{if(!localStorage.getItem('fd_tut'))$('b5').classList.add('hot')}catch(e){}
 const tbClick=(id,f)=>{const b=$(id);b.addEventListener('mousedown',e=>e.preventDefault());b.onclick=()=>{f();tbar()}};
-tbClick('tb-hb',()=>{G.hb=!G.hb});tbClick('tb-dm',()=>{if(TR.rec)return;TR.dm=(TR.dm+1)%(TR.buf.length?6:5);TR.pi=0});tbClick('tb-rec',trRec);tbClick('tb-tr',trialNext);tbClick('tb-rs',trReset);
+tbClick('tb-hb',()=>{G.hb=!G.hb});tbClick('tb-dm',()=>{if(TR.rec)return;TR.dm=(TR.dm+1)%(TR.buf.length?6:5);TR.pi=0});tbClick('tb-rec',trRec);tbClick('tb-tr',trialNext);tbClick('tb-rs',trReset);tbClick('tb-demo',demoStart);
 // ===== 設定：改鍵、音量、說明分頁、判定框 =====
 const ACT=['左','右','跳','蹲／防','輕拳','重拳','輕腳','重腳','必殺','投技'];
 const isV=c=>/^[PT]\d[a-z]$/.test(c);
@@ -256,7 +264,7 @@ function helpRender(){
 <b>連段奧義：</b>依序打中角色專屬的 3 招路線，每招之間 1 秒內打中就算（不必取消，收招後再出也行），最後一招打中就自動接出奧義；每回合一次、不耗氣。被擋、打中別的招或超過 1 秒就重算。路線見「角色」分頁。<br><b>極・奧義：</b>奧義打出來後按<b>必殺</b>（任何方向、需 100 氣），奧義最後一段打完就升級成極・奧義（超必殺演出、一定擊倒）。<br><b>合體奧義：</b>2 對 2 時打出奧義，若援護已就緒，場外隊友會從對手背後夾擊，附帶隊友奧義的屬性（消耗援護）。<br><b>奧義提示：</b>連段數下方的「奧義 ◆◆◇」是路線進度，下面的細條是剩餘時間，雙方都看得到；被打的一方可以趁最後一招前<b>爆氣</b>破解。血條旁的「奧」表示這回合還沒用過。<br><b>爆氣：</b>被連段時同時按<b>投技＋必殺</b>，震開對手並取消硬直；每回合只能一次（血條旁的紅色圓點）。<br>
 <b>防禦耐久：</b>血條下方的藍條。一直防禦會減少，歸零時<b>破防</b>，長時間硬直；不防禦一陣子會慢慢回復。<br>
 <b>迅移取消：</b>出招中同時按<b>輕拳＋重拳＋輕腳</b>（50 氣），立刻取消招式回到可行動；命中時使用，對手會多硬直一點，可延長連段或掩護失誤。<br>
-<b>簡易操作：</b>設定裡可讓 P1／P2 各自切換。命中後不按方向、連按任一攻擊鍵會自動接 輕→輕腳→重拳→必殺（必殺要 50 氣），傷害 ×0.85。<br>
+<b>簡易操作：</b>設定裡可讓 P1／P2 各自切換。命中後不按方向、連按任一攻擊鍵會自動接 輕→輕腳→重拳→必殺（必殺要 50 氣）；打中奧義路線的第一招後，連按會改成照路線出招，直接打出奧義，傷害 ×0.85。<br>
 <b>場景機關：</b>選單「機關」開啟後：夜城屋頂定時颳強風，把兩人往同一邊推（畫面會先預告方向）；黃昏港的木箱牆第一次被撞（血量 60% 以下）會碎裂、多受傷害；極光雪原被擊退會滑更遠；火山口定時噴發，地面發光的位置要閃開；竹林道場定時鐘響，雙方各加 15 氣；地下鐵月台的兩端會定時通電（先有警示燈），別被逼到角落；天空神殿的地面會浮現符文，先在上面站滿約 0.7 秒的人得到 5 秒傷害 +25% 與 25 氣。<br>
 <b>突變規則：</b>選單「規則」可複選：低重力、狂熱（氣快速回復、衝刺無冷卻）、劇毒擂台、玻璃大砲（傷害 ×1.7）、吸血擂台、持久戰（傷害 ×0.6、99 秒）、逆轉（輸掉回合的一方下回合開場 50 氣、傷害 +10%）、天氣多變（每回合輪流雨天地滑、強風、濃霧）；選「🎲 隨機」每場抽 1～2 條。連線時以房主的設定為準。<br>
 <b>角色流派：</b>選角時在角色資訊下方切換「標準」或該角色的流派（每位角色一種，P1／P2 各自選）。流派會改動部分招式、體力、速度、傷害或集氣速度，說明會顯示在按鈕下方。街機與生存的對手流派隨機。<br>

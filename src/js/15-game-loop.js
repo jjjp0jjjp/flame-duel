@@ -10,6 +10,8 @@ function endRound(why){
  G.win=w?(w===p1?0:1):-1;if(w)w.wins++;else{p1.wins++;p2.wins++}if(w&&!NOFX)achEv('round',w);
  G.phase='ko';G.pt=140;G.msg=why==='ko'?(w&&w.hp>=w.ch.hp*(w.hm||1)?'PERFECT!':'K.O.!'):'TIME UP';G.mt=G.mm=140;
  if(why==='ko'){G.hitstop=14;G.shake=16;sfx('ko')}
+ // 奧義收尾：用連段奧義／極・奧義打倒對手，停頓更久並換成專屬字樣
+ if(why==='ko'&&w&&w.atk&&w.atk.fin){G.msg=w.atk.fin===2?'極・奧義 K.O.':'奧義 K.O.';G.hitstop=36;if(!NOFX){finKoFx(w);achEv('finko',w)}}
 }
 function step(){
  if(G.phase==='menu'||G.pause||(RP&&RP.end))return;
