@@ -33,7 +33,7 @@ const CH=[
  mv:{lk:{su:4},hk:{su:8,d:14}},
  sp3:{d:18,su:5,ac:8,rc:26,r:70,h:-112,st:32,kb:3,launch:1,inv:1,lift:-14,cost:50},
  asp:{type:'proj',d:12,su:6,ac:1,rc:14,spd:8,vy:5,cost:50}},
-{n:'鋼',ds:'剛猛・衝擊拳',col:'#4d9bff',col2:'#c4dcff',spd:3.5,jmp:14,hp:105,w:1.25,
+{n:'鋼',ds:'剛猛・衝擊拳',col:'#4d9bff',col2:'#c4dcff',spd:3.5,jmp:14,hp:107,w:1.25,
  sp:{d:16,su:9,ac:8,rc:22,vx:7,r:84,h:-72,st:26,kb:13,launch:1,cost:50},
  ex:{d:36,su:14,ac:20,rc:30,vx:13,r:98,h:-72,st:32,kb:16,launch:1,ex:1,cost:100,name:'崩山拳'},
  sp2:{type:'proj',d:14,su:14,ac:1,rc:24,spd:6,low:1,knock:1,cost:50},
