@@ -3037,7 +3037,7 @@ let FD=null,TUT=null;
 function dummyIn(a){
  if(TR.rec){if(TR.buf.length<900)TR.buf.push(a);else trRec();return[NI,a]}
  const b=Object.assign({},NI),m=TR.dm,to=p1.x>p2.x?'r':'l';
- if(TUT&&TUT.i===TUT.L.length-2){if(Math.abs(p1.x-p2.x)>85)b[to]=1;else if(p2.st!=="atk"&&p2.st!=="hit"&&G.frame%45===0)b.hp=1;return[a,b]}
+ if(TUT&&TUT.L[TUT.i]&&TUT.L[TUT.i][2]==='atk'){if(Math.abs(p1.x-p2.x)>85)b[to]=1;else if(p2.st!=="atk"&&p2.st!=="hit"&&G.frame%45===0)b.hp=1;return[a,b]}
  if(m===1)b.d=1;
  else if(m===2){if(p1.atk&&p1.atk!==TR.ra){TR.ra=p1.atk;TR.rb=Math.random()<.5}if(!p1.atk)TR.ra=null;if(TR.rb&&p1.atk)b.d=1}
  else if(m===3){if(p2.y>=GY&&G.frame%45===0)b.u=1}
@@ -3116,7 +3116,7 @@ function trainHud(){
  ctx.restore();
 }
 // ===== 新手教學 =====
-function tutStart(){TUT={i:0,c:0,hits:[],blk:0,L:[
+function tutStart(){TR.dm=0;TR.tr=-1;TR.rec=0;TUT={i:0,c:0,hits:[],blk:0,L:[
  [()=>'用 '+KN(0,0)+'／'+KN(0,1)+' 左右走動',()=>p1.st==='walk'&&++TUT.c>40],
  [()=>'按 '+KN(0,2)+' 跳躍',()=>p1.y<GY-25],
  [()=>'快速連按兩下 '+KN(0,1)+'（或 '+KN(0,0)+'）衝刺',()=>p1.st==='dash'],
@@ -3124,8 +3124,9 @@ function tutStart(){TUT={i:0,c:0,hits:[],blk:0,L:[
  [()=>'按 '+KN(0,7)+' 重腳打中木樁',()=>TUT.hits.includes('hk')],
  [()=>'按 '+KN(0,8)+' 放必殺技（需要 50 氣）',()=>p1.atk&&SPI[p1.atk.key]!==undefined&&p1.atk.key!=='ex'],
  [()=>'連段：'+KN(0,4)+' 輕拳打中後，馬上按 '+KN(0,5)+' 重拳',()=>{const h=TUT.hits;return p2.combo>=2&&h.lastIndexOf('hp')>0&&h[h.lastIndexOf('hp')-1]==='lp'}],
- [()=>'木樁會出拳：按住 '+KN(0,3)+' 蹲下防禦，擋下 3 次（'+TUT.blk+'／3）',()=>TUT.blk>=3],
- [()=>'超必殺：按住 '+KN(0,3)+' 再按 '+KN(0,8)+'（需要 100 氣）',()=>p1.atk&&p1.atk.key==='ex']]};
+ [()=>'木樁會出拳：按住 '+KN(0,3)+' 蹲下防禦，擋下 3 次（'+TUT.blk+'／3）',()=>TUT.blk>=3,'atk'],
+ [()=>'超必殺：按住 '+KN(0,3)+' 再按 '+KN(0,8)+'（需要 100 氣）',()=>p1.atk&&p1.atk.key==='ex'],
+ [()=>{const R=ROUTE[chi(p1.ch)]||[];return'連段奧義：依序打中 '+R.map(routeName).join(' → ')+'（每招 1 秒內）'},()=>p1.atk&&p1.atk.key==='fin']]};
  startGame(3);G.vs=0;tbar()}
 function tutTick(){const s=TUT.L[TUT.i];if(s&&s[1]()){TUT.i++;TUT.c=0;TUT.hits=[];sfx('round');if(TUT.i>=TUT.L.length){try{localStorage.setItem('fd_tut','1')}catch(e){}TUT.done=180}}}
 function tutHud(){ctx.save();ctx.textAlign='center';ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(W/2-330,92,660,64);

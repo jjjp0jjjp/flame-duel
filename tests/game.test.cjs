@@ -487,9 +487,14 @@ const ok = (name, cond, detail) => {
     near(); tap('KeyU', 30); near(); tap('KeyK', 40); tap('KeyO', 60);
     for (let t = 0; t < 5 && TUT.i === 6; t++) { p1.x = 400; p2.x = 470; tap('KeyU', 6); tap('KeyI', 40) }
     S(400, ['KeyS']); S(1, ['KeyS', 'KeyO']); S(30);
+    // 第 10 步：照路線打出連段奧義（收招後再出下一招）
+    { for (let f = 0; f < 300 && !(p2.st === 'idle' && actable(p1)); f++) step();
+      const H0 = human, seq = ROUTE[chi(p1.ch)]; let idx = 0; p1.x = 400; p2.x = 470;
+      human = (k) => { const i = Object.assign({}, NI); if (k !== K1 || !actable(p1)) return i; if (Math.abs(p2.x - p1.x) > 62) { i[p1.dir > 0 ? 'r' : 'l'] = 1; return i } idx = p1.rp | 0; Object.assign(i, routeInput(seq[Math.min(idx, seq.length - 1)], p1)); return i };
+      let ff = 0; for (; ff < 300 && TUT && TUT.i === 9; ff++) step(); human = H0; if (TUT && TUT.i === 9) return '9/10 ' + JSON.stringify([p1.ch.n, idx, p1.rp, Math.round(p2.x - p1.x), TUT.hits]) }
     return TUT ? TUT.i + '/' + TUT.L.length : 'done';
   });
-  ok('新手教學可以完成', tut === '9/9', tut);
+  ok('新手教學可以完成', tut === '10/10', tut);
   ok('測試過程沒有錯誤', errs.length === 0, errs.slice(0, 3).join(' | '));
   await b.close();
   console.log(fails ? fails + ' 項失敗' : '全部通過');
