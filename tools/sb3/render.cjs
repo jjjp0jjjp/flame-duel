@@ -1,5 +1,5 @@
 // 用原版的繪圖程式（drawF、場景背景）把畫面渲染成圖片，給 Scratch 當造型
-//   角色：每個動作取幾個關鍵影格（待機、走路 6 格、跳、防禦、受擊、倒地、K.O.、衝刺、勝利、開場，每招起手 2 格＋出招 1～3 格）
+//   角色：每個動作取幾個關鍵影格（待機、走路 4 格、跳、防禦、受擊、倒地 2 格、K.O. 2 格、衝刺、勝利、開場，每招起手 1 格＋出招 1～3 格）
 //   全部面向右邊；Scratch 用「左右翻轉」處理面向左
 'use strict';
 
@@ -29,13 +29,13 @@ async function renderChar(page, li, R, keys) {
     };
     const save = { frame: G.frame, phase: G.phase, pt: G.pt, hs: G.hitstop }; G.frame = 0; G.phase = 'fight'; G.hitstop = 0;
     let f = mk(); f.st = 'idle'; shot('idle', f);
-    for (let k = 0; k < 6; k++) { f = mk(); f.st = 'walk'; f.walk = k * Math.PI / 3; shot('walk' + k, f) }
+    for (let k = 0; k < 4; k++) { f = mk(); f.st = 'walk'; f.walk = k * Math.PI / 2; shot('walk' + k, f) }
     f = mk(); f.y = GY - 60; f.st = 'idle'; shot('air', f);
     f = mk(); f.st = 'block'; f.bc = 0; shot('block', f);
     f = mk(); f.st = 'block'; f.bc = 1; shot('blockl', f);
     f = mk(); f.st = 'hit'; shot('hit', f);
-    for (let k = 0; k < 4; k++) { f = mk(); f.st = 'ko'; f.kt = k * 5; shot('ko' + k, f) }
-    for (let k = 0; k < 3; k++) { f = mk(); f.st = 'down'; f.dt = [16, 10, 5][k]; shot('down' + k, f) }
+    for (let k = 0; k < 2; k++) { f = mk(); f.st = 'ko'; f.kt = k * 15; shot('ko' + k, f) }
+    for (let k = 0; k < 2; k++) { f = mk(); f.st = 'down'; f.dt = [16, 6][k]; shot('down' + k, f) }
     f = mk(); f.st = 'dash'; f.dd = 1; shot('dashf', f);
     f = mk(); f.st = 'dash'; f.dd = -1; shot('dashb', f);
     f = mk(); f.st = 'win'; shot('win', f);
@@ -47,7 +47,7 @@ async function renderChar(page, li, R, keys) {
       const a = m === 'ctr' ? Object.assign({ key: 'ctr' }, CTR) : Object.assign({ key: m }, base, ov);
       const air = (MV[m] && MV[m].air) || m === 'asp';
       const many = (a.anim && ANIM[a.anim]) || (a.hits > 1) || a.ac >= 10;
-      const ts = [['s1', Math.max(1, Math.round(a.su * .5))], ['s2', a.su], ['a1', a.su + 1]];
+      const ts = [['s', a.su], ['a1', a.su + 1]];
       if (many) ts.push(['a2', a.su + Math.round(a.ac / 2)], ['a3', a.su + a.ac]);
       for (const [nm, t] of ts) { f = mk(); f.st = 'atk'; f.atk = a; f.t = t; if (air) f.y = GY - 60; shot(m + '_' + nm, f) }
     }

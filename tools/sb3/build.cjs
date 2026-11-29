@@ -8,21 +8,24 @@ const path = require('path');
 const { Program, build } = require('./sjs.cjs');
 const { Assets, project, pack } = require('./lib.cjs');
 const { exportData } = require('./export.cjs');
+const { getAssets } = require('./assets.cjs');
+// 選角游標：外框＋角落的 1P／2P 標籤；鎖定時加半透明底色
+const cursor = (c, t, lock) => `<svg xmlns="http://www.w3.org/2000/svg" width="46" height="46"><rect x="2" y="2" width="42" height="42" rx="4" fill="${lock ? c : 'none'}" fill-opacity=".3" stroke="${c}" stroke-width="3"/><rect x="${t === '1P' ? 2 : 26}" y="2" width="18" height="11" rx="2" fill="${c}"/><text x="${t === '1P' ? 11 : 35}" y="11" font-family="Sans Serif" font-size="9" font-weight="bold" fill="#fff" text-anchor="middle">${t}</text></svg>`;
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SRC = ['fighter.js', 'game.js', 'ai.js', 'hazards.js', 'boss.js', 'rules.js', 'stubs.js', 'main.js'];
+const SRC = ['fighter.js', 'game.js', 'ai.js', 'hazards.js', 'boss.js', 'rules.js', 'tag.js', 'modes.js', 'menu.js', 'view-stage.js', 'stubs.js', 'main.js'];
 
-async function make(out) {
+async function make(out, noArt) {
   const D = await exportData(ROOT);
   const P = new Program();
   const NK = D.KEYS.length, NCH = D.CH.length;
   // 常數
   for (const [k, v] of Object.entries({ W: D.W, H: D.H, GY: D.GY, DCD: D.DCD, DCDC: D.DCDC, RPW: D.RPW, SRW: D.SRW, NK, RL: 3, SRL: 7, QUAKE_A: D.quakeA, NCH: D.CH.length - 1 })) P.const(k, v);
   // 結構：F＝角色欄位（4 格：P1、P2、隊伍戰的兩位後援）、M＝招式、C＝角色資料、I＝輸入、P＝飛行道具
-  P.struct('F', ['f', 'o', 'src', 'w', 'me', 'op', 'tg', 'p1', 'p2', 'TR1', 'TR2', 'r', 'l', 'own', 'sa', 'sb'], 4, { ch: 'C', atk: 'M', pha: 'M' });
+  P.struct('F', ['f', 'o', 'src', 'w', 'me', 'op', 'tg', 'p1', 'p2', 'TR1', 'TR2', 'r', 'l', 'own', 'sa', 'sb', 'fa', 'fb', 'first', 'second', 'nf'], 4, { ch: 'C', atk: 'M', pha: 'M' });
   P.struct('M', ['a', 'wa', 'cd', 'oa', 'at'], D.moves.length - 1, { ctrId: 'M' });
   P.struct('C', ['ch'], NCH);
-  P.struct('I', ['i'], 3);
+  P.struct('I', ['i'], 4);
   P.struct('P', ['p', 'q'], 0, { own: 'F', a: 'M', mv: 'M' });
   // 清單：招式鍵、招式編號表、路線
   P.list('KEYS', D.KEYS);
@@ -50,11 +53,65 @@ async function make(out) {
   }));
   P.list('CM_ok', CM.ok); P.list('CM_cost', CM.cost); P.list('CM_suL', CM.su); P.list('CM_acL', CM.ac);
   P.list('CHPT', D.CHPT);
+  P.const('ASTA', D.astA); P.list('TAGF', D.tagF);
+  P.list('AIPK', ['def', 'rush', 'counter', 'zone', 'grab', 'rand']);
+  P.list('PERK_K', Object.keys(D.PERKS)); P.list('PERK_ONCE', Object.values(D.PERKS).map((p) => p.once ? 1 : 0));
   // 流派：傷害、集氣、速度、體力倍率（招式變化已經在招式表裡）
   for (const k of ['dm', 'mg', 'spd', 'hp']) P.list('STY_' + k, D.CH.map((c, i) => (D.STY[i] && D.STY[i][k]) || 1));
   for (const f of SRC) P.add('Stage', fs.readFileSync(path.join(__dirname, 'src', f), 'utf8'), f);
-  const ts = build(P), A = new Assets();
-  const proj = project(ts, {}, A);
+  // ---- 美術與各角色（sprite）的程式
+  const ART = noArt ? null : await getAssets(ROOT, D);
+  const A = new Assets(), props = {};
+  const KEYS2 = [...D.KEYS, 'ctr'];
+  P.list('KEYS2', KEYS2); P.const('NK2', KEYS2.length);
+  const MSGS = ART ? ART.msgs : ['FIGHT!'];
+  P.list('MSGS', MSGS);
+  P.list('POPW', ART ? ART.POPW.map((x) => x[0]) : []);
+  P.list('SUPN', ART ? Object.keys(ART.supName) : []);
+  // 每位角色每個招式鍵有幾格出招影格（0＝沒有，用待機）
+  P.list('FRN', D.CH.flatMap((c, li) => KEYS2.map((k) => { if (!ART) return 0; const L = ART.chars[li]; return L.some((x) => x.name === k + '_a3') ? 3 : L.some((x) => x.name === k + '_a1') ? 1 : 0 })));
+  // 文字寬度（原版像素）：名字分段、數字
+  const TW = (n) => { const x = ART && ART.text.find((t) => t.name === n); return x ? x.tw : 0 };
+  P.list('PREW', [0, 1, 2, 3].map((p) => TW('pre' + p))); P.list('CNW', D.CH.map((c, li) => TW('cn' + li))); P.list('STYW', D.CH.map((c, li) => TW('sty' + li)));
+  const TAGK = ['sm', 'rush', 'counter', 'zone', 'grab']; P.list('TAGK', TAGK); P.list('TAGW', TAGK.map((k) => TW('tag_' + k)));
+  for (const [L, pre] of [['TDW', 'td'], ['CGW', 'cg'], ['CSW', 'cs']]) P.list(L, [...Array(10).keys()].map((n) => TW(pre + n)));
+  P.const('HITSW', TW('hits')); P.const('DMGLW', TW('dmgl')); P.const('INFW', TW('tminf'));
+  const sprites = fs.readFileSync(path.join(__dirname, 'src', 'view-sprites.js'), 'utf8').split(/^\/\/ @sprite /m).slice(1);
+  const order = [];
+  for (const sec of sprites) { const name = sec.slice(0, sec.indexOf('\n')).trim(); order.push(name); P.add(name, sec.slice(sec.indexOf('\n') + 1), 'view-sprites.js:' + name) }
+  if (ART) {
+    const C = (list, scale = .5, pre = '') => list.map((x) => A.wrap(pre + x.name, x.png, x.w, x.h, x.cx, x.cy, scale, x.fmt));
+    const charCost = [], FK = [], FV = [];
+    // 角色動作：預設用 PNG 點陣造型（載入快）；BITMAP=0 改包成 SVG（只有顯示過的造型才佔記憶體，但載入慢很多）
+    const bmp = process.env.BITMAP !== '0';
+    ART.chars.forEach((L, li) => { for (const x of L) { if (x.png) charCost.push(bmp ? A.png(li + '_' + x.name, Buffer.from(x.png, 'base64'), x.cx, x.cy, 2) : A.wrap(li + '_' + x.name, x.png, x.w, x.h, x.cx, x.cy, .5)); else { FK.push(li + '_' + x.name); FV.push(li + '_' + x.same) } } });
+    P.list('FRA_K', FK); P.list('FRA_V', FV);
+    const dark = A.svg('dark', '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="#000"/></svg>', 240, 180);
+    const shadow = A.svg('shadow', '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="7"><ellipse cx="15" cy="3.5" rx="15" ry="3.5" fill="#000"/></svg>', 15, 3.5);
+    const quake = A.svg('quake', '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30"><path d="M2 30 L12 6 L20 16 L28 2 L38 30 Z" fill="#7f8cab" stroke="#10162a" stroke-width="2"/></svg>', 20, 30);
+    Object.assign(props, {
+      背景: { costumes: C(ART.bg), layerOrder: 1 },
+      影子: { costumes: [shadow], layerOrder: 2 },
+      角色: { costumes: charCost, layerOrder: 3 },
+      飛行道具: { costumes: [...C(ART.proj), quake, ...ART.chars.map((L, li) => { let x = L.find((t) => t.name === 'dashf'); if (!x.png) x = L.find((t) => t.name === x.same); return A.wrap(li + '_dashf', x.png, x.w, x.h, x.cx, x.cy, .5) })], layerOrder: 4 },
+      彈出字: { costumes: C(ART.text.filter((x) => /^(pop|dmg)/.test(x.name))), layerOrder: 5 },
+      介面: { costumes: C([...ART.hud, ...ART.pbox, ...ART.text.filter((x) => /^(pre|cn|sty|tag_|cg|cs|hits|dmgl)/.test(x.name))]), layerOrder: 6 },
+      計時: { costumes: C(ART.text.filter((x) => /^(td|tminf)/.test(x.name))), layerOrder: 7 },
+      字樣: { costumes: C(ART.msg), layerOrder: 7 },
+      演出: { costumes: [dark, ...C(ART.cine), ...C(ART.text.filter((x) => /^(sn|sub)/.test(x.name)))], layerOrder: 8 },
+      出場: { costumes: [dark, ...C(ART.vs, 1), ...C(ART.text.filter((x) => x.name === 'vslogo'))], layerOrder: 9 },
+      選單: { costumes: [A.svg('dim', '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><defs><radialGradient id="g" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#2a1640"/><stop offset="1" stop-color="#07070f"/></radialGradient></defs><rect width="480" height="360" fill="url(#g)"/></svg>', 240, 180),
+        A.svg('dim2', '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="#07070f" fill-opacity=".8"/></svg>', 240, 180),
+        A.svg('cur1', cursor('#ff4d6d', '1P', 0), 23, 23), A.svg('cur1L', cursor('#ff4d6d', '1P', 1), 23, 23), A.svg('cur2', cursor('#4d8bff', '2P', 0), 23, 23), A.svg('cur2L', cursor('#4d8bff', '2P', 1), 23, 23),
+        A.svg('srow', '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="14"><path d="M1 1 L11 7 L1 13 Z" fill="#ffe14d"/></svg>', 6, 7),
+        A.svg('scol', '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="4"><rect width="30" height="4" rx="2" fill="#ffe14d"/></svg>', 15, 2),
+        ...C(ART.ui, 1), ...C(ART.bars, 1), ...C(ART.perks, 1), ...C(ART.head, 1)], layerOrder: 20, visible: false },
+    });
+  }
+  if (!ART) { P.list('FRA_K', []); P.list('FRA_V', []) }
+  const ts = build(P);
+  props.Stage = { costumes: [A.svg('黑', '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="#000"/></svg>', 240, 180)] };
+  const proj = project(ts, props, A);
   const buf = pack(proj, A);
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, buf);
@@ -63,4 +120,4 @@ async function make(out) {
   return { D, out };
 }
 module.exports = { make };
-if (require.main === module) make(path.resolve(process.argv[2] || path.join(ROOT, 'scratch', 'flame-duel-full.sb3'))).catch((e) => { console.error(e.message); process.exit(1) });
+if (require.main === module) make(path.resolve(process.argv[2] || path.join(ROOT, 'scratch', 'flame-duel-full.sb3')), process.env.NOART === '1').catch((e) => { console.error(e.message); process.exit(1) });

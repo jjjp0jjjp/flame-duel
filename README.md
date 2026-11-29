@@ -107,7 +107,8 @@
 | `pages/_worker.template.js` | Pages 進階模式 worker：送出頁面、把 `/api/ws` 轉給 `ROOMS` |
 | `pages/build.mjs` | 把 `index.html` 壓縮嵌入，產生 `dist/_worker.js` |
 | `tests/` | 遊戲本體測試、本機模擬伺服器 + Playwright 雙視窗連線測試 |
-| `scratch/flame-duel.sb3` | Scratch 3 簡化移植版（產生的檔案，由 `tools/sb3.mjs` 產生） |
+| `scratch/flame-duel.sb3` | Scratch 3 完整移植版（產生的檔案，由 `tools/sb3/build.cjs` 產生） |
+| `tools/sb3/` | Scratch 版：JS→積木編譯器、逐行移植的戰鬥程式、美術渲染、逐格比對工具 |
 
 ## 開發
 
@@ -138,21 +139,26 @@ node tools/fin.cjs                             # 每位角色路線、連段奧�
 
 ## Scratch 版（.sb3）
 
-`scratch/flame-duel.sb3` 是給 Scratch 3 用的簡化移植版，可以在 Scratch 網站的「檔案 → 從你的電腦挑選」或 Scratch 3 離線版開啟，積木都看得到、可以改。
+`scratch/flame-duel.sb3` 是給 Scratch 3 用的完整移植版（約 13 MB），可以在 Scratch 網站的「檔案 → 從你的電腦挑選」或 Scratch 3 離線版開啟，所有積木都看得到、可以改。
 
-- 內容：烈對鋼一場三戰兩勝（60 秒一回合），單人對電腦（按 1）或雙人同鍵盤（按 2）。
-- 操作：P1 烈 A／D 移動、W 跳、J 拳、K 腳、L 必殺（火球，花 30 氣）；P2 鋼 ←／→、↑、1 拳、2 腳、3 必殺；按住「後」防禦。
-- 連段奧義：拳 → 腳 → 拳 依序打中（每下之間 1.5 秒內）就發動，額外 20 傷害，每回合一次。
-- 有的：原創向量美術（11 個動作造型／角色、夜景舞台）、合成音效、畫筆畫的體力條／氣條／勝場、電腦對手、受擊硬直、防禦、跳躍、火球、K.O.／時間到／平手。
-- 沒有的（Scratch 做不來或太大）：其他 18 位角色、指令技、極・奧義、超奧義、連線、回滾、各種模式與系統。
+- **戰鬥和原版一模一樣**：20 位角色＋頭目焰帝、全部招式（指令技、必殺、超必殺、反擊技、投技）、連段奧義／極・奧義／超奧義、精準招架、迅移取消、爆氣、防禦崩潰、受身、撞牆、上下段、流派、場景機關、突變規則、電腦 AI（含性格、三種難度）。
+- **畫面用原版的繪圖程式渲染**：角色每個動作的關鍵影格、場景背景、血條／氣槽等 HUD、回合字樣、超必殺演出、出場畫面，選單元件直接截原版的選單。
+- **模式**：單人 vs 電腦、雙人對戰、街機、3 對 3 隊伍戰、生存、每日挑戰（以日期為種子）、爬塔（強化卡）、頭目戰、2 對 2 換人戰、訓練。
+- **操作**：P1 A／D 移動、W 跳、S 蹲（下段防禦）、U／I 拳、J／K 腳、O 必殺、L 投技；P2 方向鍵、Z／X 拳、V／B 腳、C 必殺、N 投技（也可用數字鍵 4 5 1 2 6 3）。選單用 W A S D＋J，或滑鼠點；P 暫停。
+- **還沒做的**：大部分粒子特效與受擊火花、音效與音樂、極・奧義／超奧義的全畫面美術、街機劇情對話、訓練模式的判定框／幀數條／連段挑戰、新手教學（目前同訓練模式）、重播、成就。連線對戰在 Scratch 做不到（雲端變數每秒只能更新約 10 次）。
+
+做法：`tools/sb3/sjs.cjs` 是一個「受限 JavaScript → Scratch 積木」的編譯器（函式變成「執行時不重新整理畫面」的自訂積木），戰鬥程式（`tools/sb3/src/`）是逐行移植原版的；美術由 `tools/sb3/render*.js`、`ui.cjs` 在瀏覽器裡用原版程式渲染、再用 Pillow 減成 128 色。
 
 ```bash
-node tools/sb3.mjs                                  # 產生 scratch/flame-duel.sb3（積木由程式組出來，改移植版請改這支）
-npm i --no-save scratch-vm scratch-storage           # 只需要一次
-node tools/sb3-check.cjs                            # 用 Scratch 官方引擎無畫面實際跑：標題、開打、互打、火球、連段奧義、三戰兩勝
+npm i --no-save acorn scratch-vm scratch-storage jszip   # 只需要一次（另外需要 Python 的 Pillow）
+node tools/sb3/build.cjs scratch/flame-duel.sb3         # 產生（美術有快取，第一次約 1 分鐘）
+node tools/sb3/test-sjs.cjs                             # 編譯器語意測試（40 項）
+NOART=1 node tools/sb3/build.cjs /tmp/fd.sb3            # 不含美術的版本（測試用，很快）
+node tools/sb3/diff.cjs /tmp/fd.sb3 3000 20             # 同一組輸入餵原版和 Scratch 版逐格比對（雙人）
+AI=1 node tools/sb3/diff.cjs /tmp/fd.sb3 3000 20        # 對電腦（AI 亂數換成可重現的產生器）
 ```
 
-時間以 Scratch 預設的每秒 30 格計算；在 TurboWarp 之類開了 60 FPS 的環境，連段的時間窗會變成一半。
+逐格比對會檢查每一步雙方的位置、速度、體力、氣、狀態、招式、硬直、奧義進度；目前雙人與對電腦各 20 組、每組 3000 步（50 秒）完全一致，涵蓋連段奧義、極・奧義、超奧義、投技、爆氣與 K.O.。
 
 ## 部署
 

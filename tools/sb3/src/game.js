@@ -8,19 +8,19 @@ let TQ = list([]);
 // 按鍵前一幀的狀態（原版 pv1、pv2）
 let V_lp = list([0, 0]), V_hp = list([0, 0]), V_lk = list([0, 0]), V_hk = list([0, 0]), V_sp = list([0, 0]), V_th = list([0, 0]), V_lx = list([0, 0]), V_rx = list([0, 0]), V_tt = list([0, 0]), V_ts = list([0, 0]);
 // 飛行道具（原版 projs 陣列）：每個欄位一個清單，依加入順序
-let PROJN = 0, P_id = list([]), P_mv = list([]), P_strike = list([]), P_low = list([]), P_gr = list([]), P_x = list([]), P_y = list([]), P_vx = list([]), P_vy = list([]), P_own = list([]), P_big = list([]),
+let PROJN = 0, P_ci = list([]), P_id = list([]), P_mv = list([]), P_strike = list([]), P_low = list([]), P_gr = list([]), P_x = list([]), P_y = list([]), P_vx = list([]), P_vy = list([]), P_own = list([]), P_big = list([]),
   P_ret = list([]), P_hm = list([]), P_wl = list([]), P_ph = list([]), P_a = list([]), P_life = list([]), P_wait = list([]), P_cool = list([]), P_rb = list([]), P_q = list([]);
 
 function projAdd(mv, strike, low, gr, x, y, vx, vy, own, big, ret, hm, wl, ph, pa, life, wait, q) {
-  PROJN++; P_id.push(PROJN); P_mv.push(mv); P_strike.push(strike); P_low.push(low); P_gr.push(gr); P_x.push(x); P_y.push(y); P_vx.push(vx); P_vy.push(vy); P_own.push(own); P_big.push(big);
+  PROJN++; P_id.push(PROJN); P_ci.push(0); P_mv.push(mv); P_strike.push(strike); P_low.push(low); P_gr.push(gr); P_x.push(x); P_y.push(y); P_vx.push(vx); P_vy.push(vy); P_own.push(own); P_big.push(big);
   P_ret.push(ret); P_hm.push(hm); P_wl.push(wl); P_ph.push(ph); P_a.push(pa); P_life.push(life); P_wait.push(wait); P_cool.push(0); P_rb.push(0); P_q.push(q);
 }
 function projDel(j) {
-  P_id.del(j); P_mv.del(j); P_strike.del(j); P_low.del(j); P_gr.del(j); P_x.del(j); P_y.del(j); P_vx.del(j); P_vy.del(j); P_own.del(j); P_big.del(j);
+  P_ci.del(j); P_id.del(j); P_mv.del(j); P_strike.del(j); P_low.del(j); P_gr.del(j); P_x.del(j); P_y.del(j); P_vx.del(j); P_vy.del(j); P_own.del(j); P_big.del(j);
   P_ret.del(j); P_hm.del(j); P_wl.del(j); P_ph.del(j); P_a.del(j); P_life.del(j); P_wait.del(j); P_cool.del(j); P_rb.del(j); P_q.del(j);
 }
 function projClear() {
-  P_id.clear(); P_mv.clear(); P_strike.clear(); P_low.clear(); P_gr.clear(); P_x.clear(); P_y.clear(); P_vx.clear(); P_vy.clear(); P_own.clear(); P_big.clear();
+  P_ci.clear(); P_id.clear(); P_mv.clear(); P_strike.clear(); P_low.clear(); P_gr.clear(); P_x.clear(); P_y.clear(); P_vx.clear(); P_vy.clear(); P_own.clear(); P_big.clear();
   P_ret.clear(); P_hm.clear(); P_wl.clear(); P_ph.clear(); P_a.clear(); P_life.clear(); P_wait.clear(); P_cool.clear(); P_rb.clear(); P_q.clear();
 }
 function projFilter() { let j = P_x.length; while (j >= 1) { if (P_life[j] <= 0) projDel(j); j-- } }
@@ -106,7 +106,7 @@ let I_on2 = 1;
 function readInputs(hs) {
   I_on2 = 1;
   if (TEST) { testIn(1); if (G_mode == 1) { if (hs) I_on2 = 0; else aiInput(p2, p1, 2) } else testIn(2); return }
-  keysP1(1);
+  if (DEMO) aiInput(p1, p2, 1); else keysP1(1);
   if (G_mode == 1) { if (hs) I_on2 = 0; else aiInput(p2, p1, 2) }
   else if (G_mode == 2) keysP2(2);
   else dummyIn(1, 2);

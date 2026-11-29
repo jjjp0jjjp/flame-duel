@@ -44,7 +44,7 @@ function comboInputs(seed, n, R, SR) {
   return [A.slice(0, n), B];
 }
 const KEYS = ['l', 'r', 'u', 'd', 'dash', 'lp', 'hp', 'lk', 'hk', 'sp', 'th'];
-const FIELDS = ['x', 'y', 'hp', 'mt', 'st', 't', 'k', 'stun', 'vx', 'vy', 'rp', 'sr', 'fu', 's3'];
+const FIELDS = ['x', 'y', 'hp', 'mt', 'st', 't', 'k', 'stun', 'vx', 'vy', 'rp', 'sr', 'fu', 's3', 'buf', 'hit', 'db'];
 
 async function original(pg, c1, c2, A, B, N, mu, mode, lv) {
   return pg.evaluate(({ c1, c2, A, B, N, mu, mode, lv }) => {
@@ -55,7 +55,7 @@ async function original(pg, c1, c2, A, B, N, mu, mode, lv) {
     aiInput = AI;
     startGame(mode);
     let k = 0; inputs = (hs) => { const r = [A[k], mode === 1 ? (hs ? null : AI(p2, p1)) : B[k]]; k++; return r };
-    const out = [], f = (p) => [p.x, p.y, p.hp, p.mt, p.st, p.t, p.atk ? p.atk.key : '', p.stun, p.vx, p.vy, p.rp | 0, p.sr | 0, p.fu | 0, p.s3 | 0];
+    const out = [], f = (p) => [p.x, p.y, p.hp, p.mt, p.st, p.t, p.atk ? p.atk.key : '', p.stun, p.vx, p.vy, p.rp | 0, p.sr | 0, p.fu | 0, p.s3 | 0, p.buf ? p.buf.m + p.buf.t : '', p.hit ? 1 : 0, p.db ? p.db.d + ':' + p.db.t : ''];
     for (let s = 0; s < N; s++) { step(); out.push([...f(p1), ...f(p2), G.phase, G.time, G.hitstop, projs.length, k]) }
     return out;
   }, { c1, c2, A, B, N, mu, mode, lv });
@@ -74,7 +74,7 @@ async function scratch(buf, c1, c2, A, B, N, mu, mode, lv) {
   const out = [];
   for (let s = 0; s < N; s++) {
     r.step(1);
-    const f = (j) => { const a = +Lr('F_atk')[j - 1]; return [Lr('F_x')[j - 1], Lr('F_y')[j - 1], Lr('F_hp')[j - 1], Lr('F_mt')[j - 1], Lr('F_st')[j - 1], Lr('F_t')[j - 1], a ? MK[a - 1] : '', Lr('F_stun')[j - 1], Lr('F_vx')[j - 1], Lr('F_vy')[j - 1], Lr('F_rp')[j - 1], Lr('F_sr')[j - 1], Lr('F_fu')[j - 1], Lr('F_s3')[j - 1]].map(num) };
+    const f = (j) => { const a = +Lr('F_atk')[j - 1]; return [Lr('F_x')[j - 1], Lr('F_y')[j - 1], Lr('F_hp')[j - 1], Lr('F_mt')[j - 1], Lr('F_st')[j - 1], Lr('F_t')[j - 1], a ? MK[a - 1] : '', Lr('F_stun')[j - 1], Lr('F_vx')[j - 1], Lr('F_vy')[j - 1], Lr('F_rp')[j - 1], Lr('F_sr')[j - 1], Lr('F_fu')[j - 1], Lr('F_s3')[j - 1], Lr('F_bufm')[j - 1] === '' ? '' : Lr('F_bufm')[j - 1] + Lr('F_buft')[j - 1], Lr('F_hit')[j - 1], +Lr('F_dbon')[j - 1] ? Lr('F_dbd')[j - 1] + ':' + Lr('F_dbt')[j - 1] : ''].map(num) };
     out.push([...f(1), ...f(2), r.v('G_phase'), r.v('G_time'), r.v('G_hitstop'), Lr('P_x').length, (r.v('TQi') - 1) / (mode === 1 ? 11 : 22)]);
   }
   return { out, errs: r.errs };
@@ -88,7 +88,7 @@ async function scratch(buf, c1, c2, A, B, N, mu, mode, lv) {
   await pg.addInitScript(() => { window.requestAnimationFrame = () => 0 });
   await pg.goto('file://' + path.join(ROOT, 'index.html'));
   let bad = 0;
-  for (let p = 0; p < PAIRS; p++) {
+  for (let p = +(process.env.FROM || 0); p < PAIRS; p++) {
     const c1 = (p * 2) % 20, c2 = (p * 2 + 1 + Math.floor(p / 10)) % 20;
     const RS = await pg.evaluate((c) => [ROUTE[c], SROUTE[c]], c1);
     const [A, B] = p % 2 ? comboInputs(99 + p * 31, N * 2, RS[0], RS[1]) : makeInputs(1234 + p * 77, N * 2);

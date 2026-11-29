@@ -51,9 +51,12 @@ function resolveMoves(D) {
     if (a.type === 'strike') a.pa = add({ key: 'sp', d: a.d, kb: 6, st: 26, mk: a.key, launch: a.launch, ex: a.ex, wk: a.wk });
   }
   const quakeA = add({ key: 'sp', d: 8, kb: 5, st: 18, knock: 1 });
+  // 2 對 2：援護、合體奧義（附帶隊友奧義的屬性效果）
+  const astA = add({ key: 'ast', d: 9, kb: 10, st: 22, knock: 1 });
+  const tagF = D.CH.map((ch) => { const fe = (ch.mv && ch.mv.fin) || {}, a = { key: 'ast', d: 12, kb: 4, st: 34, tj: 1 }; for (const q of ['burn', 'psn', 'sl', 'wk', 'drain', 'gb']) if (fe[q]) a[q] = fe[q]; return add(a) });
   // line（落雷位置陣列）展開成 line1..lineN
   for (let i = 1; i < moves.length; i++) { const a = moves[i]; if (Array.isArray(a.line)) { a.ln = a.line.length; a.line.forEach((q, j) => { a['line' + (j + 1)] = q }) } delete a.line; delete a.ctr }
-  return { moves, mid, quakeA, KEYS };
+  return { moves, mid, quakeA, astA, tagF, KEYS };
 }
 
 async function exportData(root) {

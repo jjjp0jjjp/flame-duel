@@ -21,7 +21,8 @@ function routeIn(i, k, f) {
 // 等一下要按的鍵（原版 a.act）
 function setAct(me, l, r, u, d, dash, lp, hp, lk, hk, sp, th) { me.aact = 1; me.aal = l; me.aar = r; me.aau = u; me.aad = d; me.aadash = dash; me.aalp = lp; me.aahp = hp; me.aalk = lk; me.aahk = hk; me.aasp = sp; me.aath = th }
 function actDir(me, s, u, d, lp, hp, lk, hk, sp, th) { setAct(me, s < 0 ? 1 : 0, s > 0 ? 1 : 0, u, d, 0, lp, hp, lk, hk, sp, th) }
-function actRoute(me, k) { aiClear(3); routeIn(3, k, me); setAct(me, I_l[3], I_r[3], 0, I_d[3], 0, I_lp[3], I_hp[3], I_lk[3], I_hk[3], 0, 0) }
+// 用第 4 組輸入當暫存（第 3 組是「沒有輸入」，K.O. 期間雙方都會讀它，不能弄髒）
+function actRoute(me, k) { aiClear(4); routeIn(4, k, me); setAct(me, I_l[4], I_r[4], 0, I_d[4], 0, I_lp[4], I_hp[4], I_lk[4], I_hk[4], 0, 0) }
 // 角色可用的反擊技（依序：←+重腳、必殺、←+必殺、↓+投技、超必殺）
 function ctrMove(me) {
   let j = 1;

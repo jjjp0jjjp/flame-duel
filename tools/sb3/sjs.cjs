@@ -221,9 +221,9 @@ class Fn {
     const stmts = f.node.body.body;
     stmts.forEach((s, i) => this.stmt(s, body, i === stmts.length - 1));
     if (f.hat) {
-      const m = /^when(Flag|Clone|Key|Msg)(?:_(.+?))?(?:\$\w+)?$/.exec(f.name);
+      const m = /^when(Flag|Clone|Key|Msg|Clicked)(?:_(.+?))?(?:\$\w+)?$/.exec(f.name);
       if (!m) this.err(f.node, '事件函式名稱不認得：' + f.name);
-      const hat = m[1] === 'Flag' ? blk('event_whenflagclicked') : m[1] === 'Clone' ? blk('control_start_as_clone')
+      const hat = m[1] === 'Flag' ? blk('event_whenflagclicked') : m[1] === 'Clone' ? blk('control_start_as_clone') : m[1] === 'Clicked' ? blk('event_whenthisspriteclicked')
         : m[1] === 'Key' ? blk('event_whenkeypressed', {}, { KEY_OPTION: [m[2].replace(/_/g, ' ')] })
           : (this.P.bcast.add(m[2]), blk('event_whenbroadcastreceived', {}, { BROADCAST_OPTION: { bcast: m[2] } }));
       T.scripts.push([hat, ...body]);
