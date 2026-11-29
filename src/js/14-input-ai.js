@@ -12,6 +12,9 @@ let d1=NI,d2=NI;
 const K1=[['KeyA','P0l','T0l'],['KeyD','P0r','T0r'],['KeyW','P0u','T0u'],['KeyS','P0d','T0d','T0e'],['KeyU','P0a','T0a'],['KeyI','P0b','T0b'],['KeyJ','P0x','T0x'],['KeyK','P0y','T0y'],['KeyO','P0s','T0s'],['KeyL','P0t','T0t']];
 const K2=[['ArrowLeft','P1l'],['ArrowRight','P1r'],['ArrowUp','P1u'],['ArrowDown','P1d'],['Numpad4','KeyZ','P1a'],['Numpad5','KeyX','P1b'],['Numpad1','KeyV','P1x'],['Numpad2','KeyB','P1y'],['Numpad6','KeyC','P1s'],['Numpad3','KeyN','P1t']];
 const pv1={},pv2={};
+// 角色可用的反擊技（依序找：免費的 ←+重腳、必殺、←+必殺、↓+投技、超必殺），回傳招式資料與對應按鍵
+function ctrMove(me){const ch=me.ch,L=[['flip',ch.mv&&ch.mv.flip,w=>({[w]:1,hk:1})],['sp',ch.sp,()=>({sp:1})],['sp3',ch.sp3,w=>({[w]:1,sp:1})],['sp4',ch.sp4,()=>({d:1,th:1})],['ex',ch.ex,()=>({d:1,sp:1})]];
+ for(const[k,a,f]of L)if(a&&a.counter&&me.mt>=(a.cost||0)&&me.y>=GY)return{k,a:Object.assign({},MV[k]||{},a),in:f};return null}
 function aiInput(me,op){
  if(me.boss)return bossInput(me,op);
  const a=me.ai,lv=G.diff,i=Object.assign({},NI),dx=op.x-me.x,ad=Math.abs(dx),to=dx>0?'r':'l',aw=dx>0?'l':'r',sg=dx>0?1:-1;
@@ -48,6 +51,8 @@ function aiInput(me,op){
  const free=me.y>=GY&&(me.st==='idle'||me.st==='walk'||me.st==='block');
  if(lv&&free&&op.atk&&!a.done){const oa=op.atk,R=Math.random()/(a.pt==='counter'?1.25:1);
   if(oa.throw&&(oa.key==='th'||oa.key==='th2')&&op.t<=oa.su&&ad<100){a.done=1;if(R<[0,.35,.7][lv]){i.th=1;return i}}
+  // 反擊技：對手還在起手、時間對得上就擺反擊架勢（鏡、岩、刃等有反擊技的角色）
+  else if(!oa.throw&&op.st==='atk'&&op.t<oa.su&&ad<140&&(()=>{const cm=ctrMove(me),left=oa.su-op.t;if(!cm||left<cm.a.su||left>cm.a.su+cm.a.ac-2)return false;a.done=1;if(R<[0,.3,.55][lv]){Object.assign(i,cm.in(aw));return true}return false})())return i;
   else if(op.st==='atk'&&!op.hit&&!oa.air&&op.t>oa.su+oa.ac&&oa.su+oa.ac+oa.rc-op.t>=10&&ad<115){a.done=1;if(R<[0,.4,.75][lv]){Object.assign(i,lv>1&&me.mt>=100?{d:1,sp:1}:{hp:1});return i}}
  }
  if(lv&&free&&oair&&op.vy>-4&&op.y<GY-40&&ad<130&&a.aj!==a.jc){a.aj=a.jc;if(Math.random()<[0,.45,.75][lv]+Math.min(.2,h.jmp*.02)){i.d=1;i.lp=1;return i}}

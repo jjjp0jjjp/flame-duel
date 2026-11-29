@@ -35,13 +35,13 @@ const BASIC=[
  // 羽：弓。弓背大幅擊退、鷹踢緩速，輕快牽制
  {lp:['弓柄擊',{d:5,su:3,anim:'jab',fx:'feather'}],hp:['弓背揮',{d:10,su:7,r:98,kb:13,anim:'bowswing',fx:'feather'}],lk:['輕躍踢',{d:6,su:4,r:92,anim:'front',fx:'feather'}],hk:['鷹踢',{d:12,su:8,r:112,h:-72,sl:30,anim:'axe',fx:'feather'}],ap:['空肘',{d:6,su:3,anim:'aelbow',fx:'feather'}],ak:['羽落',{d:9,su:5,h:-22,sl:20,anim:'adive',fx:'feather'}]},
  // 巨：每招都又慢又重、距離長
- {lp:['巨掌',{d:9,su:6,rc:9,r:96,kb:3,anim:'palm',fx:'rock'}],hp:['重錘拳',{d:18,su:13,ac:4,rc:17,r:104,kb:6,anim:'hammer',fx:'rock'}],lk:['重腿',{d:10,su:8,r:100,kb:3,anim:'front',fx:'rock'}],hk:['巨踏',{d:19,su:14,rc:20,r:100,kb:12,knock:1,anim:'stomp',fx:'rock'}],ap:['巨肘',{d:11,su:5,anim:'aelbow',fx:'rock'}],ak:['巨膝',{d:15,su:7,r:72,anim:'aknee',fx:'rock'}]},
+ {lp:['巨掌',{d:6.8,su:6,rc:9,r:96,kb:3,anim:'palm',fx:'rock'}],hp:['重錘拳',{d:13.5,su:13,ac:4,rc:17,r:104,kb:6,anim:'hammer',fx:'rock'}],lk:['重腿',{d:7.5,su:8,r:100,kb:3,anim:'front',fx:'rock'}],hk:['巨踏',{d:14.2,su:14,rc:20,r:100,kb:12,knock:1,anim:'stomp',fx:'rock'}],ap:['巨肘',{d:8.2,su:5,anim:'aelbow',fx:'rock'}],ak:['巨膝',{d:11.2,su:7,r:72,anim:'aknee',fx:'rock'}]},
  // 燼：傷害全角色最高
  {lp:['燼拳',{d:8,su:3,anim:'jab',fx:'fire'}],hp:['重燼',{d:16,su:8,ac:4,rc:14,r:84,kb:9,anim:'straight',fx:'fire'}],lk:['燼腳',{d:9,su:4,r:94,anim:'front',fx:'fire'}],hk:['燼迴踢',{d:17,su:10,ac:5,rc:18,r:106,h:-72,knock:1,anim:'round',fx:'fire'}],ap:['空燼拳',{d:9,su:3,anim:'aelbow',fx:'fire'}],ak:['燼落',{d:14,su:5,h:-20,anim:'adive',fx:'fire'}]},
  // 隼：全角色最快，但每下都輕
- {lp:['迅拳',{d:3.5,su:2,rc:4,r:80,anim:'jab',fx:'wind'}],hp:['三連拳',{d:3.2,su:4,ac:12,rc:10,r:84,hits:3,gap:4,anim:'double',fx:'wind'}],lk:['迅踢',{d:4,su:2,rc:5,r:90,anim:'front',fx:'wind'}],hk:['旋踢',{d:8,su:6,rc:12,r:100,anim:'round',fx:'wind'}],ap:['空迅',{d:4,su:2,anim:'aelbow',fx:'wind'}],ak:['翔落',{d:6.5,su:3,h:-18,anim:'adive',fx:'wind'}]},
+ {lp:['迅拳',{d:5.1,su:2,rc:7,r:80,anim:'jab',fx:'wind'}],hp:['三連拳',{d:4,su:4,ac:12,rc:15,r:84,hits:3,gap:4,anim:'double',fx:'wind'}],lk:['迅踢',{d:5.8,su:2,rc:5,r:90,anim:'front',fx:'wind'}],hk:['旋踢',{d:11.6,su:6,rc:12,r:100,anim:'round',fx:'wind'}],ap:['空迅',{d:5.8,su:2,anim:'aelbow',fx:'wind'}],ak:['翔落',{d:9.4,su:3,h:-18,anim:'adive',fx:'wind'}]},
  // 鏡：主動出手很弱，靠反擊與招架
- {lp:['鏡拳',{d:4.5,su:3,anim:'jab',fx:'ice'}],hp:['水月掌',{d:9,su:7,ac:4,rc:13,r:86,kb:10,anim:'palm',fx:'ice'}],lk:['鏡腳',{d:5,su:4,r:92,anim:'front',fx:'ice'}],hk:['月輪踢',{d:10,su:9,ac:5,rc:16,r:104,h:-72,anim:'round',fx:'ice'}],ap:['空鏡掌',{d:5,su:3,anim:'apalm',fx:'ice'}],ak:['落鏡',{d:8,su:5,h:-20,anim:'adive',fx:'ice'}]}];
+ {lp:['鏡拳',{d:5,su:3,anim:'jab',fx:'ice'}],hp:['水月掌',{d:9.9,su:7,ac:4,rc:13,r:86,kb:10,anim:'palm',fx:'ice'}],lk:['鏡腳',{d:5.5,su:4,r:92,anim:'front',fx:'ice'}],hk:['月輪踢',{d:11,su:9,ac:5,rc:16,r:104,h:-72,anim:'round',fx:'ice'}],ap:['空鏡掌',{d:5.5,su:3,anim:'apalm',fx:'ice'}],ak:['落鏡',{d:8.8,su:5,h:-20,anim:'adive',fx:'ice'}]}];
 const BKEYS=['lp','hp','lk','hk','ap','ak'];
 BASIC.forEach((c,i)=>{const ch=CH[i];if(!ch)return;ch.mv=ch.mv||{};ch.nm=ch.nm||{};for(const k of BKEYS){if(!c[k])continue;ch.nm[k]=c[k][0];ch.mv[k]=Object.assign({rep:1},MV[k],c[k][1])}});
 // ===== 指令技的動作與特效：依招式性質＋角色武器自動挑選（已指定 anim 的不動）=====

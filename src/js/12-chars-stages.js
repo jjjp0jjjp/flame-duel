@@ -1,19 +1,19 @@
 // ================= 新角色：雷、岩 =================
 const CTR={d:20,su:2,ac:3,rc:18,r:84,h:-70,st:32,kb:14,launch:1,cn:4};
 CH.push(
-{n:'雷',ds:'遠攻・天雷',col:'#ffd23d',col2:'#fff3b0',spd:3.9,jmp:14.5,hp:124,w:1,mg:1.25,
+{n:'雷',ds:'遠攻・天雷',col:'#ffd23d',col2:'#fff3b0',spd:3.9,jmp:14.5,hp:127,w:1,mg:1.25,
  sp:{type:'proj',d:12,su:12,ac:1,rc:18,spd:13,cost:50},
  ex:{type:'strike',d:14,su:12,ac:1,rc:34,launch:1,ex:1,cost:100,name:'天雷陣',multi:1},
  sp2:{type:'strike',d:14,su:10,ac:1,rc:22,dist:230,launch:1,cost:50},
  mv:{hp:{r:88},hk:{r:116}},
  sp3:{d:13,su:5,ac:8,rc:22,r:72,h:-70,st:22,kb:11,around:1,inv:1,cost:50},
  asp:{type:'proj',d:11,su:5,ac:1,rc:14,spd:11,vy:7,cost:50}},
-{n:'岩',ds:'投技・岩石',col:'#d08a48',col2:'#ffe0b8',spd:3.1,jmp:13,hp:112,w:1.3,kbr:.7,
+{n:'岩',ds:'投技・岩石',col:'#d08a48',col2:'#ffe0b8',spd:3.1,jmp:13,hp:110,w:1.3,kbr:.7,
  mv:{th:{r:78,d:21},th2:{r:78,d:20}},
  sp:{d:20,su:7,ac:9,rc:24,vx:8,r:64,h:-70,st:40,kb:9,throw:1,cost:50},
  ex:{d:40,su:5,ac:3,rc:32,r:84,h:-70,st:46,kb:12,throw:1,ex:1,cost:100,name:'大地崩壞'},
  sp2:{type:'proj',d:16,su:12,ac:1,rc:22,spd:7,vy:-9,gr:.42,knock:1,cost:50},
- sp3:{d:0,su:3,ac:22,rc:16,r:60,h:-70,st:0,kb:0,counter:1,cost:50},
+ sp3:{d:0,su:3,ac:22,rc:16,r:60,h:-70,st:0,kb:0,counter:1,ctr:{d:17,su:2,ac:3,rc:18,r:84,h:-70,st:32,kb:14,launch:1,cn:4},cost:50},
  asp:{d:16,su:6,ac:40,rc:8,r:66,h:-24,st:26,kb:7,knock:1,air:1,dive:1,quake:1,cost:50}});
 CH.push(
 {n:'霜',ds:'冰結・遠攻',col:'#7fe3ff',col2:'#e0fbff',spd:3.8,jmp:14.5,hp:97,w:.98,
@@ -64,7 +64,7 @@ CH.push(
  sp3:{d:15,su:10,ac:12,rc:22,vx:11,r:80,h:-70,st:24,kb:12,arm:1,cost:50},
  asp:{d:18,su:8,ac:40,rc:10,r:70,h:-24,st:28,kb:8,knock:1,air:1,dive:1,arm:1,cost:50}});
 CH.push(
-{n:'刃',ds:'居合・一閃',col:'#e9ecef',col2:'#ffffff',spd:4.3,jmp:14.5,hp:93,w:1,blade:1,
+{n:'刃',ds:'居合・一閃',col:'#e9ecef',col2:'#ffffff',spd:4.3,jmp:14.5,hp:91,w:1,blade:1,
  mv:{hp:{r:100},hk:{r:112}},
  sp:{d:15,su:12,ac:6,rc:22,vx:16,r:80,h:-78,st:24,kb:6,thru:1,cost:50},
  ex:{d:40,su:16,ac:6,rc:30,vx:20,r:90,h:-78,st:34,kb:10,thru:1,launch:1,ex:1,cost:100,name:'一閃'},
@@ -77,7 +77,7 @@ CH.push(
  sp2:{type:'strike',d:6,su:12,ac:1,rc:24,tgt:1,wk:300,cost:50},
  sp3:{d:12,su:8,ac:5,rc:20,r:80,h:-80,st:24,kb:4,ls:.8,cost:50},
  asp:{type:'proj',d:10,su:6,ac:1,rc:14,spd:6,vy:6,hm:1,cost:50}},
-{n:'獸',ds:'狂暴・撲擊',col:'#c1121f',col2:'#ffb3b3',spd:4,jmp:15,hp:105,w:1.2,rg:1,
+{n:'獸',ds:'狂暴・撲擊',col:'#c1121f',col2:'#ffb3b3',spd:4,jmp:15,hp:103,w:1.2,rg:1,
  sp:{d:16,su:6,ac:16,rc:22,hop:-10,vx:9,r:70,h:-60,st:36,kb:8,throw:1,cost:50},
  ex:{d:6,su:8,ac:30,rc:30,vx:6,r:96,h:-70,st:30,kb:3,hits:7,gap:4,launch:1,arm:1,ex:1,cost:100,name:'狂獸亂舞'},
  sp2:{d:5,su:6,ac:14,rc:18,r:76,h:-80,st:16,kb:2,hits:4,gap:3,cost:50},
@@ -92,26 +92,26 @@ CH.push(
 // ===== 極端角色：巨（超重量、霸體）、燼（玻璃大砲）、隼（神速、小體型）、鏡（反擊專家）=====
 // 新欄位：sc 體型倍率（被打的範圍跟著縮放）、dcr 衝刺冷卻倍率、pfw 精準招架幀數、pmg 招架回氣、selfd 出招扣自己體力、ctr 自訂反擊、pfx 招架時間加倍
 CH.push(
-{n:'巨',ds:'巨體・霸體',col:'#8d6e63',col2:'#efebe9',spd:2.5,jmp:11.5,hp:150,w:1.35,sc:1.22,armor:1,ar:.5,kbr:.45,dcr:1.5,
+{n:'巨',ds:'巨體・霸體',col:'#8d6e63',col2:'#efebe9',spd:2.35,jmp:11.5,hp:120,w:1.35,sc:1.22,armor:1,ar:.85,kbr:.75,dcr:2,
  sp:{d:26,su:9,ac:5,rc:26,r:80,h:-70,st:42,kb:12,throw:1,cost:50},
  ex:{d:44,su:8,ac:4,rc:34,r:92,h:-70,st:50,kb:16,throw:1,knock:1,ex:1,cost:100,name:'天崩地裂'},
  sp2:{type:'proj',d:15,su:16,ac:1,rc:26,spd:6,low:1,knock:1,cost:50},
- sp3:{d:20,su:14,ac:5,rc:24,vx:6,r:100,h:-80,st:28,kb:16,arm:1,cost:50},
- asp:{d:22,su:8,ac:40,rc:12,r:84,h:-24,st:30,kb:10,knock:1,air:1,dive:1,arm:1,cost:50}},
-{n:'燼',ds:'玉碎・一擊',col:'#e63946',col2:'#ffd6a5',spd:4.2,jmp:14.5,hp:68,w:.95,rg:1,
+ sp3:{d:17,su:14,ac:5,rc:24,vx:6,r:100,h:-80,st:28,kb:16,arm:1,cost:50},
+ asp:{d:18,su:8,ac:40,rc:12,r:84,h:-24,st:30,kb:10,knock:1,air:1,dive:1,arm:1,cost:50}},
+{n:'燼',ds:'玉碎・一擊',col:'#e63946',col2:'#ffd6a5',spd:4.2,jmp:14.5,hp:72,w:.95,rg:1,
  sp:{d:20,su:9,ac:6,rc:24,vx:14,r:84,h:-78,st:26,kb:10,cost:50},
  ex:{d:50,su:12,ac:5,rc:40,vx:16,r:96,h:-78,st:40,kb:16,launch:1,ex:1,cost:100,name:'玉碎'},
  sp2:{type:'proj',d:17,su:12,ac:1,rc:24,spd:10,burn:60,cost:50},
  sp3:{d:26,su:16,ac:5,rc:28,r:100,h:-80,st:30,kb:14,arm:1,selfd:6,knock:1,cost:50},
  asp:{d:16,su:6,ac:30,rc:10,r:80,h:-24,st:26,kb:8,knock:1,air:1,dive:1,cost:50}},
-{n:'隼',ds:'神速・連擊',col:'#ffd60a',col2:'#fff3b0',spd:5.6,jmp:16.5,hp:80,w:.85,sc:.86,dj:1,dcr:.5,
- sp:{d:5,su:4,ac:16,rc:16,vx:16,r:80,h:-76,st:16,kb:3,hits:3,gap:5,cost:50},
- ex:{d:3.2,su:6,ac:44,rc:28,vx:6,r:96,h:-76,st:20,kb:2,hits:12,gap:3,launch:1,ex:1,cost:100,name:'神速百連'},
- sp2:{d:4,su:4,ac:18,rc:16,r:90,h:-60,st:15,kb:2,hits:4,gap:4,hop:-9,vx:5,cost:50},
+{n:'隼',ds:'神速・連擊',col:'#ffd60a',col2:'#fff3b0',spd:5.6,jmp:16.5,hp:92,w:.85,sc:.86,dj:1,dcr:.5,
+ sp:{d:8,su:4,ac:16,rc:16,vx:16,r:80,h:-76,st:16,kb:3,hits:3,gap:5,cost:50},
+ ex:{d:4.2,su:6,ac:44,rc:28,vx:6,r:96,h:-76,st:20,kb:2,hits:12,gap:3,launch:1,ex:1,cost:100,name:'神速百連'},
+ sp2:{d:5,su:4,ac:18,rc:16,r:90,h:-60,st:15,kb:2,hits:4,gap:4,hop:-9,vx:5,cost:50},
  sp3:{d:10,su:8,ac:4,rc:16,r:80,h:-78,st:20,kb:6,tele:1,cost:50},
  asp:{d:5,su:3,ac:16,rc:6,r:80,h:-50,st:16,kb:3,air:1,hits:3,gap:5,cost:50}},
-{n:'鏡',ds:'後發・反擊',col:'#a8dadc',col2:'#f1faee',spd:3.4,jmp:14,hp:102,w:1,pfw:12,pmg:20,
- sp:{d:0,su:2,ac:22,rc:16,r:60,h:-70,st:0,kb:0,counter:1,ctr:{d:24,su:2,ac:3,rc:18,r:90,h:-70,st:34,kb:14,launch:1,cn:4},cost:50},
+{n:'鏡',ds:'後發・反擊',col:'#a8dadc',col2:'#f1faee',spd:3.4,jmp:14,hp:108,w:1,pfw:12,pmg:20,
+ sp:{d:0,su:2,ac:22,rc:16,r:60,h:-70,st:0,kb:0,counter:1,ctr:{d:26,su:2,ac:3,rc:18,r:90,h:-70,st:34,kb:14,launch:1,cn:4},cost:50},
  ex:{d:0,su:2,ac:30,rc:24,r:60,h:-70,st:0,kb:0,counter:1,ex:1,cost:100,name:'萬華鏡',ctr:{d:9,su:2,ac:24,rc:24,r:100,h:-70,st:36,kb:3,hits:6,gap:4,launch:1,cn:0,ex:1}},
  sp2:{d:12,su:8,ac:5,rc:18,vx:5,r:90,h:-80,st:24,kb:16,cost:50},
  sp3:{d:10,su:10,ac:4,rc:16,r:80,h:-78,st:22,kb:8,tele:1,cost:50},
@@ -135,10 +135,10 @@ const CMD=[
  {jab:['咒指',{d:6,su:5,ac:3,rc:10,r:100,h:-84,st:15,kb:3,wk:120,cn:1}],lunge:['魂肘',{d:10,su:8,ac:5,rc:15,r:90,h:-84,st:20,kb:7,vx:5,ls:.3,cn:2}],push:['鬼腳',{d:7,su:6,ac:4,rc:13,r:100,h:-12,st:17,kb:5,low:1,cn:1}],spin:['降咒',{d:12,su:13,ac:5,rc:18,r:96,h:-70,st:22,kb:6,ovh:1,wk:180,cn:2}],flip:['幽步',{d:0,su:1,ac:14,rc:6,r:0,vx:-8,inv:1,iv:12,nohit:1,cn:0}],upper:['昇魂',{d:12,su:5,ac:7,rc:22,r:62,h:-112,st:28,kb:3,launch:1,inv:1,lift:-11,cn:3}]},
  {jab:['爪擊',{d:8,su:5,ac:3,rc:10,r:96,h:-84,st:16,kb:4,cn:1}],lunge:['頭鎚',{d:14,su:11,ac:5,rc:18,r:84,h:-90,st:23,kb:12,arm:1,vx:6,cn:2}],push:['低掃爪',{d:8,su:7,ac:4,rc:14,r:100,h:-14,st:18,kb:5,low:1,cn:1}],spin:['熊掌落',{d:16,su:15,ac:4,rc:20,r:92,h:-70,st:24,kb:8,ovh:1,cn:2}],flip:['迴身尾擊',{d:12,su:9,ac:5,rc:16,r:100,h:-60,st:22,kb:15,cn:2}],upper:['撈爪',{d:14,su:6,ac:7,rc:22,r:70,h:-108,st:30,kb:3,launch:1,lift:-10,cn:3}]},
  {jab:['弓尾擊',{d:6,su:4,ac:3,rc:9,r:110,h:-84,st:15,kb:4,cn:1}],lunge:['肘打',{d:10,su:8,ac:5,rc:14,r:88,h:-84,st:20,kb:8,vx:6,cn:2}],push:['掃腿',{d:7,su:6,ac:4,rc:13,r:104,h:-12,st:17,kb:5,low:1,cn:1}],spin:['鷹落踢',{d:12,su:9,ac:10,rc:14,r:86,h:-58,st:22,kb:7,hop:-10,vx:5,cn:2}],flip:['後躍',{d:0,su:2,ac:10,rc:6,r:0,vx:-7,hop:-10,nohit:1,cn:0}],upper:['弓挑',{d:12,su:5,ac:7,rc:22,r:70,h:-110,st:28,kb:3,launch:1,inv:1,lift:-12,cn:3}]},
- {jab:['巨拳',{d:11,su:8,ac:4,rc:14,r:112,h:-90,st:20,kb:4,cn:1}],lunge:['衝撞',{d:17,su:14,ac:6,rc:22,r:100,h:-84,st:26,kb:16,vx:6,arm:1,cn:2}],push:['巨踏',{d:11,su:10,ac:4,rc:18,r:98,h:-10,st:22,kb:6,low:1,knock:1,cn:1}],spin:['山落',{d:20,su:18,ac:5,rc:24,r:106,h:-76,st:28,kb:10,ovh:1,arm:1,cn:2}],flip:['迴身臂',{d:15,su:12,ac:6,rc:20,r:112,h:-80,st:24,kb:14,cn:2}],upper:['巨昇拳',{d:16,su:7,ac:6,rc:26,r:78,h:-120,st:30,kb:4,launch:1,arm:1,lift:-8,cn:3}]},
+ {jab:['巨拳',{d:9.3,su:8,ac:4,rc:14,r:112,h:-90,st:20,kb:4,cn:1}],lunge:['衝撞',{d:14.4,su:14,ac:6,rc:22,r:100,h:-84,st:26,kb:16,vx:6,arm:1,cn:2}],push:['巨踏',{d:9.3,su:10,ac:4,rc:18,r:98,h:-10,st:22,kb:6,low:1,knock:1,cn:1}],spin:['山落',{d:17,su:18,ac:5,rc:24,r:106,h:-76,st:28,kb:10,ovh:1,arm:1,cn:2}],flip:['迴身臂',{d:12.8,su:12,ac:6,rc:20,r:112,h:-80,st:24,kb:14,cn:2}],upper:['巨昇拳',{d:13.6,su:7,ac:6,rc:26,r:78,h:-120,st:30,kb:4,launch:1,arm:1,lift:-8,cn:3}]},
  {jab:['燼刺',{d:9,su:5,ac:3,rc:11,r:104,h:-84,st:17,kb:5,cn:1}],lunge:['火燼肘',{d:15,su:9,ac:5,rc:16,r:92,h:-86,st:22,kb:9,vx:7,burn:30,cn:2}],push:['掃燼',{d:10,su:7,ac:4,rc:14,r:102,h:-12,st:18,kb:5,low:1,cn:1}],spin:['斷頭踵',{d:18,su:14,ac:4,rc:20,r:96,h:-70,st:24,kb:7,ovh:1,cn:2}],flip:['迴燼踢',{d:15,su:9,ac:5,rc:18,r:100,h:-72,st:23,kb:12,vx:-3,cn:2}],upper:['昇燼',{d:16,su:4,ac:7,rc:24,r:62,h:-112,st:30,kb:3,launch:1,inv:1,lift:-12,cn:3}]},
- {jab:['迅指',{d:4,su:2,ac:3,rc:6,r:100,h:-84,st:13,kb:2,cn:1}],lunge:['疾風肘',{d:4,su:5,ac:10,rc:12,r:92,h:-84,st:15,kb:3,vx:8,hits:2,gap:5,cn:2}],push:['連蹴',{d:2.6,su:3,ac:14,rc:10,r:98,h:-56,st:13,kb:1.5,hits:4,gap:3,cn:1}],spin:['翔踵',{d:9,su:8,ac:8,rc:12,r:88,h:-62,st:19,kb:6,hop:-9,vx:6,cn:2}],flip:['燕返',{d:0,su:1,ac:8,rc:4,r:0,nohit:1,hop:-12,vx:-7,inv:1,iv:10,cn:2}],upper:['昇翔',{d:9,su:3,ac:7,rc:18,r:60,h:-112,st:26,kb:3,launch:1,inv:1,lift:-12,cn:3}]},
- {jab:['鏡指',{d:5,su:4,ac:3,rc:9,r:104,h:-84,st:15,kb:4,cn:1}],lunge:['推掌',{d:9,su:8,ac:5,rc:15,r:92,h:-84,st:20,kb:12,vx:5,cn:2}],push:['掃水',{d:6,su:6,ac:4,rc:13,r:100,h:-12,st:16,kb:4,low:1,cn:1}],spin:['落月',{d:11,su:13,ac:4,rc:18,r:96,h:-70,st:21,kb:6,ovh:1,cn:2}],flip:['受流',{d:0,su:2,ac:14,rc:14,r:60,h:-70,st:0,kb:0,counter:1,ctr:{d:14,su:2,ac:3,rc:16,r:84,h:-70,st:28,kb:10,cn:4},cn:2}],upper:['昇月',{d:11,su:4,ac:7,rc:22,r:60,h:-112,st:28,kb:3,launch:1,inv:1,lift:-12,cn:3}]}];
+ {jab:['迅指',{d:5.8,su:2,ac:3,rc:9,r:100,h:-84,st:13,kb:2,cn:1}],lunge:['疾風肘',{d:5.8,su:5,ac:10,rc:12,r:92,h:-84,st:15,kb:3,vx:8,hits:2,gap:5,cn:2}],push:['連蹴',{d:2.6,su:3,ac:14,rc:15,r:98,h:-56,st:13,kb:1.5,hits:4,gap:3,cn:1}],spin:['翔踵',{d:13,su:8,ac:8,rc:12,r:88,h:-62,st:19,kb:6,hop:-9,vx:6,cn:2}],flip:['燕返',{d:0,su:1,ac:8,rc:4,r:0,nohit:1,hop:-12,vx:-7,inv:1,iv:10,cn:2}],upper:['昇翔',{d:13,su:3,ac:7,rc:18,r:60,h:-112,st:26,kb:3,launch:1,inv:1,lift:-12,cn:3}]},
+ {jab:['鏡指',{d:5.5,su:4,ac:3,rc:9,r:104,h:-84,st:15,kb:4,cn:1}],lunge:['推掌',{d:9.9,su:8,ac:5,rc:15,r:92,h:-84,st:20,kb:12,vx:5,cn:2}],push:['掃水',{d:6.6,su:6,ac:4,rc:13,r:100,h:-12,st:16,kb:4,low:1,cn:1}],spin:['落月',{d:12.1,su:13,ac:4,rc:18,r:96,h:-70,st:21,kb:6,ovh:1,cn:2}],flip:['受流',{d:0,su:2,ac:14,rc:14,r:60,h:-70,st:0,kb:0,counter:1,ctr:{d:14,su:2,ac:3,rc:16,r:84,h:-70,st:28,kb:10,cn:4},cn:2}],upper:['昇月',{d:12.1,su:4,ac:7,rc:22,r:60,h:-112,st:28,kb:3,launch:1,inv:1,lift:-12,cn:3}]}];
 CMD.forEach((c,i)=>{const ch=CH[i];ch.mv=ch.mv||{};ch.nm={};for(const k in c){ch.nm[k]=c[k][0];ch.mv[k]=Object.assign({rep:1},c[k][1])}});
 // ===== 第二批專屬招式：↓+重拳 dhp、↓+輕腳 dlk、←+輕拳 blp、←+重拳 bhp、空中重拳 ahp，以及 ↓+投技 的第六個必殺技 sp4 =====
 const A1={air:1,cn:0};
@@ -168,20 +168,20 @@ const CMD2=[
  {dhp:['對空鑽',{d:5,su:7,ac:12,rc:18,r:70,h:-110,st:18,kb:2,hits:3,gap:4,cn:2}],dlk:['履帶掃',{d:6,su:5,ac:3,rc:11,r:96,h:-14,st:15,kb:4,low:1,cn:1}],blp:['裝甲拳',{d:7,su:5,ac:3,rc:10,r:70,h:-86,st:15,kb:6,arm:1,cn:1}],bhp:['迴轉臂',{d:6,su:10,ac:12,rc:18,r:96,h:-80,st:18,kb:4,hits:3,gap:4,cn:2}],ahp:['空中推進拳',{d:11,su:5,ac:8,rc:4,r:76,h:-56,st:19,kb:7,vx:4,...A1}],
   sp4:['地雷（踩到會爆炸）',{type:'proj',d:14,su:10,ac:1,rc:18,spd:0,low:1,life:240,knock:1,cost:50}]},
  {dhp:['斬上',{d:12,su:6,ac:4,rc:16,r:84,h:-104,st:20,kb:4,cn:2}],dlk:['足斬',{d:6,su:4,ac:3,rc:9,r:108,h:-14,st:14,kb:3,low:1,cn:1}],blp:['鍔迫',{d:6,su:4,ac:3,rc:8,r:74,h:-84,st:14,kb:6,cn:1}],bhp:['袈裟斬',{d:13,su:10,ac:5,rc:17,r:104,h:-76,st:22,kb:9,cn:2}],ahp:['空斬',{d:11,su:4,ac:7,rc:3,r:84,h:-52,st:19,kb:6,...A1}],
-  sp4:['見切（擋下攻擊後反擊）',{d:0,su:2,ac:18,rc:16,r:60,h:-70,st:0,kb:0,counter:1,cost:50}]},
+  sp4:['見切（擋下攻擊後反擊）',{d:0,su:2,ac:18,rc:16,r:60,h:-70,st:0,kb:0,counter:1,ctr:{d:17,su:2,ac:3,rc:18,r:84,h:-70,st:32,kb:14,launch:1,cn:4},cost:50}]},
  {dhp:['魂昇',{d:10,su:6,ac:5,rc:16,r:74,h:-104,st:19,kb:4,ls:.3,cn:2}],dlk:['冥足',{d:5,su:4,ac:3,rc:9,r:100,h:-14,st:14,kb:3,low:1,cn:1}],blp:['咒印',{d:5,su:4,ac:3,rc:8,r:70,h:-84,st:13,kb:3,wk:90,cn:1}],bhp:['鬼手',{d:11,su:10,ac:6,rc:18,r:120,h:-80,st:20,kb:-5,cn:2}],ahp:['魂爪',{d:9,su:4,ac:8,rc:3,r:76,h:-56,st:17,kb:5,ls:.3,...A1}],
   sp4:['魂分（兩發追蹤）',{type:'proj',d:8,su:12,ac:1,rc:22,spd:4,hm:1,n2:1,life:160,cost:50}]},
  {dhp:['撕裂爪',{d:6,su:6,ac:10,rc:16,r:74,h:-100,st:18,kb:3,hits:2,gap:5,cn:2}],dlk:['低咬',{d:6,su:4,ac:3,rc:9,r:92,h:-14,st:14,kb:3,low:1,cn:1}],blp:['獸掌',{d:7,su:4,ac:3,rc:9,r:72,h:-84,st:15,kb:6,cn:1}],bhp:['狂爪',{d:6,su:8,ac:12,rc:16,r:92,h:-80,st:18,kb:4,hits:3,gap:4,cn:2}],ahp:['空中撲擊',{d:12,su:4,ac:8,rc:4,r:76,h:-50,st:20,kb:7,...A1}],
   sp4:['舔傷（回復 15 體力）',{d:0,su:20,ac:1,rc:16,r:0,nohit:1,heal:15,cost:50}]},
  {dhp:['對空射',{type:'proj',d:9,su:7,ac:1,rc:16,spd:9,vy:-7,cn:2}],dlk:['低掃',{d:5,su:4,ac:3,rc:9,r:100,h:-14,st:14,kb:3,low:1,cn:1}],blp:['弓擋',{d:5,su:3,ac:3,rc:8,r:76,h:-84,st:13,kb:5,cn:1}],bhp:['近射',{type:'proj',d:10,su:9,ac:1,rc:18,spd:16,pkb:12,life:30,cn:2}],ahp:['空射',{type:'proj',d:8,su:4,ac:1,rc:6,spd:13,...A1}],
   sp4:['束縛箭（長時間緩速）',{type:'proj',d:8,su:10,ac:1,rc:18,spd:12,sl:300,knock:1,cost:50}]},
- {dhp:['巨頂',{d:15,su:9,ac:4,rc:20,r:80,h:-104,st:22,kb:6,arm:1,cn:2}],dlk:['低踏',{d:8,su:6,ac:3,rc:12,r:96,h:-14,st:16,kb:3,low:1,cn:1}],blp:['巨肘',{d:9,su:6,ac:3,rc:11,r:76,h:-86,st:17,kb:4,cn:1}],bhp:['碎山掌',{d:18,su:15,ac:5,rc:22,r:104,h:-80,st:26,kb:16,cn:2}],ahp:['巨肘落',{d:14,su:6,ac:8,rc:4,r:80,h:-50,st:22,kb:8,...A1}],
+ {dhp:['巨頂',{d:12.8,su:9,ac:4,rc:20,r:80,h:-104,st:22,kb:6,arm:1,cn:2}],dlk:['低踏',{d:6.8,su:6,ac:3,rc:12,r:96,h:-14,st:16,kb:3,low:1,cn:1}],blp:['巨肘',{d:7.6,su:6,ac:3,rc:11,r:76,h:-86,st:17,kb:4,cn:1}],bhp:['碎山掌',{d:15.3,su:15,ac:5,rc:22,r:104,h:-80,st:26,kb:16,cn:2}],ahp:['巨肘落',{d:11.9,su:6,ac:8,rc:4,r:80,h:-50,st:22,kb:8,...A1}],
   sp4:['怒吼（震退周圍、霸體）',{d:8,su:12,ac:6,rc:24,r:140,h:-70,st:22,kb:20,around:1,arm:1,cost:50}]},
  {dhp:['燼昇',{d:14,su:6,ac:4,rc:16,r:74,h:-104,st:21,kb:4,cn:2}],dlk:['灰腳',{d:7,su:4,ac:3,rc:9,r:100,h:-14,st:14,kb:3,low:1,cn:1}],blp:['護燼',{d:8,su:4,ac:3,rc:9,r:72,h:-86,st:15,kb:5,cn:1}],bhp:['燼裂掌',{d:16,su:10,ac:5,rc:17,r:94,h:-80,st:22,kb:11,burn:30,cn:2}],ahp:['空燼',{d:13,su:4,ac:8,rc:3,r:76,h:-56,st:19,kb:5,...A1}],
   sp4:['燃命（犧牲 10 體力，10 秒內傷害 +25%）',{d:0,su:14,ac:1,rc:14,r:0,nohit:1,buff:600,selfd:10,cost:50}]},
- {dhp:['疾昇',{d:4,su:4,ac:10,rc:12,r:72,h:-100,st:15,kb:2,hits:2,gap:5,cn:2}],dlk:['迅掃',{d:3.5,su:2,ac:3,rc:6,r:98,h:-14,st:12,kb:2,low:1,cn:1}],blp:['閃手',{d:3.5,su:2,ac:3,rc:6,r:72,h:-84,st:12,kb:3,cn:1}],bhp:['旋風掌',{d:3.2,su:5,ac:12,rc:12,r:90,h:-80,st:14,kb:2,hits:3,gap:4,cn:2}],ahp:['空翔',{d:7,su:3,ac:8,rc:2,r:80,h:-56,st:15,kb:4,...A1}],
+ {dhp:['疾昇',{d:5.8,su:4,ac:10,rc:12,r:72,h:-100,st:15,kb:2,hits:2,gap:5,cn:2}],dlk:['迅掃',{d:5.1,su:2,ac:3,rc:9,r:98,h:-14,st:12,kb:2,low:1,cn:1}],blp:['閃手',{d:5.1,su:2,ac:3,rc:9,r:72,h:-84,st:12,kb:3,cn:1}],bhp:['旋風掌',{d:4.6,su:5,ac:12,rc:12,r:90,h:-80,st:14,kb:2,hits:3,gap:4,cn:2}],ahp:['空翔',{d:10.2,su:3,ac:8,rc:2,r:80,h:-56,st:15,kb:4,...A1}],
   sp4:['疾風步（無敵後退）',{d:0,su:2,ac:8,rc:4,r:0,nohit:1,hop:-14,vx:-7,inv:1,iv:14,cost:50}]},
- {dhp:['映昇',{d:10,su:6,ac:4,rc:16,r:72,h:-104,st:19,kb:4,cn:2}],dlk:['水足',{d:5,su:4,ac:3,rc:9,r:100,h:-14,st:13,kb:3,low:1,cn:1}],blp:['鏡掌',{d:5,su:3,ac:3,rc:8,r:70,h:-86,st:13,kb:6,cn:1}],bhp:['返掌',{d:11,su:9,ac:5,rc:16,r:92,h:-80,st:20,kb:14,cn:2}],ahp:['空映',{d:9,su:4,ac:8,rc:3,r:76,h:-56,st:16,kb:5,...A1}],
+ {dhp:['映昇',{d:11,su:6,ac:4,rc:16,r:72,h:-104,st:19,kb:4,cn:2}],dlk:['水足',{d:5.5,su:4,ac:3,rc:9,r:100,h:-14,st:13,kb:3,low:1,cn:1}],blp:['鏡掌',{d:5.5,su:3,ac:3,rc:8,r:70,h:-86,st:13,kb:6,cn:1}],bhp:['返掌',{d:12.1,su:9,ac:5,rc:16,r:92,h:-80,st:20,kb:14,cn:2}],ahp:['空映',{d:9.9,su:4,ac:8,rc:3,r:76,h:-56,st:16,kb:5,...A1}],
   sp4:['心眼（10 秒內精準招架時間加倍）',{d:0,su:12,ac:1,rc:12,r:0,nohit:1,pfx:600,cost:50}]}];
 CMD2.forEach((c,i)=>{const ch=CH[i];for(const k in c){if(k==='sp4'){ch.sp4=c[k][1];ch.sp4n=c[k][0];continue}ch.nm[k]=c[k][0];ch.mv[k]=Object.assign({rep:1},c[k][1])}});
 const QUO=['還不夠熱！','堅不可摧。','……影已逝。','雷光，一閃！','大地，不會動搖。','凍結吧。','跟得上我的風嗎？','月有圓缺，勝負亦然。','再來一回合！','毒，已經滲透了。','一舞，終幕。','目標，清除完畢。','刀已入鞘。','你的魂，我收下了。','吼——！','一箭，就夠了。','……山，不會倒。','一擊，就夠了。','太慢了，太慢了！','你的招式，我看得一清二楚。'];

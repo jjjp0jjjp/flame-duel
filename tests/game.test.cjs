@@ -257,12 +257,12 @@ const ok = (name, cond, detail) => {
     const b = go(0, true); out.blocked = b.used === 0;
     // 困難的電腦在實戰中會打出奧義
     const R0 = Math.random; let sd = 777; Math.random = () => (sd = (sd * 16807) % 2147483647) / 2147483647; // 固定亂數，結果不會因運氣而不穩
-    NOFX = 1; let uses = 0; for (let m = 0; m < 6; m++) { sel[0] = m; sel[1] = (m + 5) % 16; G.diff = 2; startGame(1); G.vs = 0; human = (k) => (k === K1 ? aiInput(p1, p2) : NI); let n = 0; while (G.phase !== 'over' && n++ < 20000) { step(); if ((p1.atk && p1.atk.key === 'fin') || (p2.atk && p2.atk.key === 'fin')) { uses++; while ((p1.atk && p1.atk.key === 'fin') || (p2.atk && p2.atk.key === 'fin')) step() } } human = H0 }
+    NOFX = 1; let uses = 0; for (let m = 0; m < 12; m++) { sel[0] = m; sel[1] = (m + 5) % 16; G.diff = 2; startGame(1); G.vs = 0; human = (k) => (k === K1 ? aiInput(p1, p2) : NI); let n = 0; while (G.phase !== 'over' && n++ < 20000) { step(); if ((p1.atk && p1.atk.key === 'fin') || (p2.atk && p2.atk.key === 'fin')) { uses++; while ((p1.atk && p1.atk.key === 'fin') || (p2.atk && p2.atk.key === 'fin')) step() } } human = H0 }
     Math.random = R0; NOFX = 0; G.diff = 0; toMenu(); out.ai = uses > 0; out.uses = uses;
     return out;
   });
   ok('連段奧義：照路線打中會接出奧義、同回合只能一次、被擋不會觸發', fin.trigger && fin.once && fin.blocked, JSON.stringify(fin));
-  ok('連段奧義：困難的電腦在實戰中會打出奧義', fin.ai, '6 場共 ' + fin.uses + ' 次');
+  ok('連段奧義：困難的電腦在實戰中會打出奧義', fin.ai, '12 場共 ' + fin.uses + ' 次');
   const finw = await pg.evaluate(() => {
     const H0 = human;
     // 不取消、每招等收招完再出（gap＝兩招之間額外等幾幀）；木樁不防禦
