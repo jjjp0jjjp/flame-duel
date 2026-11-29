@@ -262,6 +262,20 @@ const ok = (name, cond, detail) => {
   });
   ok('連段奧義：照路線打中會接出奧義、同回合只能一次、被擋不會觸發', fin.trigger && fin.once && fin.blocked, JSON.stringify(fin));
   ok('連段奧義：困難的電腦在實戰中會打出奧義', fin.ai, '6 場共 ' + fin.uses + ' 次');
+  const finw = await pg.evaluate(() => {
+    const H0 = human;
+    // 不取消、每招等收招完再出（gap＝兩招之間額外等幾幀）；木樁不防禦
+    const go = (c, gap) => { sel[0] = c; sel[1] = 4; startGame(3); G.vs = 0; while (G.phase !== 'fight') step(); TR.dm = 0; p1.x = 380; p2.x = 450;
+      const seq = ROUTE[c]; let idx = 0, wt = 0, used = 0, maxp = 0, near = 1;
+      human = (k) => { const i = Object.assign({}, NI); if (k !== K1 || idx >= seq.length) return i; if (!actable(p1)) { wt = 0; return i } if (wt++ < gap) return i;
+        if (Math.abs(p2.x - p1.x) > 90) { i[p1.dir > 0 ? 'r' : 'l'] = 1; return i } Object.assign(i, routeInput(seq[idx], p1)); idx++; wt = 0; return i };
+      for (let f = 0; f < 400; f++) { step(); maxp = Math.max(maxp, routeProg(p1)); if (p1.atk && p1.atk.key === 'fin') used = 1 }
+      human = H0; return { used, maxp } };
+    const link = CH.map((_, c) => go(c, 0)), late = go(0, 75);
+    toMenu(); return { link: link.every((r) => r.used), late: !late.used && late.maxp <= 1, detail: [link, late] };
+  });
+  ok('連段奧義：不取消、收招後再出也能接（1 秒內打中下一招）', finw.link, JSON.stringify(finw.detail[0]));
+  ok('連段奧義：兩招間隔超過 1 秒就重算', finw.late, JSON.stringify(finw.detail[1]));
   const fin2 = await pg.evaluate(() => {
     const out = {}, H0 = human;
     // 照路線打、奧義途中一直按必殺；mt＝開打時的氣、tag＝2 對 2（等援護冷卻結束）

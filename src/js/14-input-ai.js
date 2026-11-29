@@ -85,7 +85,7 @@ function aiInput(me,op){
  // 極・奧義：奧義打出來且氣滿時，依難度按必殺升級
  if(me.st==='atk'&&me.atk&&me.atk.fin===1&&me.mt>=100){if(a.f2!==me.atk){a.f2=me.atk;a.f2go=Math.random()<[0,.35,.75][lv]}if(a.f2go)return Object.assign(i,{sp:1})}
  // 連段奧義：打中路線的前幾招後，依難度接下一招
- if(me.st==='atk'&&me.hit&&op.st==='hit'&&!me.fu&&me.t>me.atk.su){const R=ROUTE[chi(me.ch)],n=me.cl.length;if(R&&n<R.length&&R.slice(0,n).every((k,j)=>me.cl[j]===k)){if(a.rq!==me.atk){a.rq=me.atk;a.rgo=Math.random()<[.1,.4,.75][lv]}if(a.rgo)return Object.assign(i,routeInput(R[n],me))}}
+ if(!me.fu&&me.rp>0&&me.rpt>0&&Math.abs(op.x-me.x)<130&&((me.st==='atk'&&me.hit&&me.t>me.atk.su)||actable(me))){const R=ROUTE[chi(me.ch)];if(R&&me.rp<R.length){if(a.rqk!==me.rps){a.rqk=me.rps;a.rgo=Math.random()<[.1,.4,.75][lv]}if(a.rgo)return Object.assign(i,routeInput(R[me.rp],me))}}
  if(me.st==='atk'&&me.hit&&me.atk.cn&&Math.random()<[0,.1,.25][lv]){if(me.atk.cn===4){if(me.mt>=100){i.d=1;i.sp=1}}else if(me.atk.cn===1)i.hk=1;else if(me.mt>=50)i.sp=1}
  return i;
 }

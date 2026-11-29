@@ -37,11 +37,16 @@ const SPM=m=>m==='sp'||m==='sp2'||m==='sp3'||m==='sp4'||m==='ex'||m==='asp';
 // 開場鎖定：把對手拉到身前的地面，維持挨打
 function finLock(f,o){f.dir=o.x>=f.x?1:-1;o.x=Math.max(40,Math.min(W-40,f.x+f.dir*70));if(Math.abs(o.x-f.x)<50){f.x=Math.max(40,Math.min(W-40,o.x-f.dir*70))}
  o.y=GY;o.vy=0;o.vx=0;o.kd=0;o.st='hit';o.stun=Math.max(o.stun,40);o.dir=-f.dir}
-// 目前路線打中了幾招（畫面提示用；奧義用過或連段斷了就是 0）
-function routeProg(f){const R=f&&ROUTE[chi(f.ch)];if(!R||f.fu||f.st!=='atk'||!f.atk)return 0;const n=f.cl.length;if(!n||n>R.length)return 0;
- for(let j=0;j<n;j++)if(f.cl[j]!==R[j])return 0;return f.hit?n:n-1}
-// 目前的連段（f.cl）是不是剛好打完這位角色的路線
-function routeDone(f){const R=ROUTE[chi(f.ch)];return!!R&&f.cl.length===R.length&&R.every((k,i)=>f.cl[i]===k)}
+// 路線進度：路線的招式依序「打中」就前進一格（不必取消，接普通技、重新出招都算），
+// 每招之間要在 RPW 幀（1 秒）內打中；被擋、打中別的招或超過時間就重算。f.rp＝已打中幾招、f.rpt＝剩餘時間、f.rps＝進度變化次數（電腦用）
+const RPW=60;
+function routeHit(f,a,o){const R=ROUTE[chi(f.ch)];if(!R||f.fu||a.fin||(f.hc|0)!==1)return;
+ if(o.st!=='hit'){if(o.st==='block'){f.rp=0;f.rpt=0}return}
+ const k=a.key,n=f.rp|0;f.rps=(f.rps|0)+1;
+ if(n>0&&n<R.length&&f.rpt>0&&R[n]===k){f.rp=n+1;f.rpt=RPW}else if(R[0]===k){f.rp=1;f.rpt=RPW}else{f.rp=0;f.rpt=0}}
+// 目前路線打中了幾招（畫面提示、電腦用；奧義用過或時間到就是 0）
+function routeProg(f){const R=f&&ROUTE[chi(f.ch)];return R&&!f.fu&&f.rpt>0?Math.min(R.length,f.rp|0):0}
+function routeDone(f){const R=ROUTE[chi(f.ch)];return!!R&&(f.rp|0)>=R.length}
 // 路線的按鍵（電腦與測試用）：f＝朝對手、b＝背對對手
 const RKEY={lp:['lp'],hp:['hp'],lk:['lk'],hk:['hk'],jab:['f','lp'],lunge:['f','hp'],push:['f','lk'],spin:['f','hk'],flip:['b','hk'],upper:['d','lp'],dhp:['d','hp'],dlk:['d','lk'],blp:['b','lp'],bhp:['b','hp'],sweep:['d','hk']};
 function routeInput(k,f){const i={};for(const x of RKEY[k]||[]){if(x==='f')i[f.dir>0?'r':'l']=1;else if(x==='b')i[f.dir>0?'l':'r']=1;else i[x]=1}return i}

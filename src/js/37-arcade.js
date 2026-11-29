@@ -139,10 +139,10 @@ function fin2Fx(f){const c=colOf(f);flash('#ffe14d',.4,260);G.shake=Math.max(G.s
 function finIcon(x,y,f){if(!ROUTE[chi(f.ch)])return;const on=!f.fu;ctx.save();ctx.beginPath();ctx.arc(x,y,8,0,6.3);ctx.fillStyle=on?'#ffb020':'#333a';ctx.fill();ctx.strokeStyle=on?'#fff6a8':'#555';ctx.lineWidth=2;ctx.stroke();
  ctx.fillStyle=on?'#2a1000':'#777';ctx.font='bold 10px '+FONT;ctx.textAlign='center';ctx.fillText('奧',x,y+4);ctx.restore()}
 // 路線進度：連段數下方顯示「奧義 ◆◆◇」，雙方都看得到（被打的一方可以趁最後一招前爆氣）；訓練模式另外提示下一招
-function routeHud(){if(G.phase!=='fight'||!p1||!p2)return;[p1,p2].forEach((f,k)=>{const n=routeProg(f),R=ROUTE[chi(f.ch)];if(!n||!R||n>=R.length)return;const o=k?p1:p2;
-  if(o.st!=='hit')return;const x=k?W-40:40,y=ART?226:178,pul=CALM?1:.75+.25*Math.sin(G.frame*.4);ctx.save();ctx.textAlign=k?'right':'left';ctx.font='italic 900 15px '+FONT;ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.lineJoin='round';
+function routeHud(){if(G.phase!=='fight'||!p1||!p2)return;[p1,p2].forEach((f,k)=>{const n=routeProg(f),R=ROUTE[chi(f.ch)];if(!n||!R||n>=R.length)return;const x=k?W-40:40,y=ART?226:178,pul=CALM?1:.75+.25*Math.sin(G.frame*.4);ctx.save();ctx.textAlign=k?'right':'left';ctx.font='italic 900 15px '+FONT;ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.lineJoin='round';
   const t='奧義 ';ctx.strokeText(t,x,y);ctx.fillStyle='#ffd27a';ctx.fillText(t,x,y);const tw=ctx.measureText(t).width;
   for(let j=0;j<R.length;j++){const cx=k?x-tw-8-(R.length-1-j)*16:x+tw+8+j*16,cy=y-5,on=j<n;ctx.beginPath();ctx.moveTo(cx,cy-6);ctx.lineTo(cx+6,cy);ctx.lineTo(cx,cy+6);ctx.lineTo(cx-6,cy);ctx.closePath();
    ctx.globalAlpha=on?1:.9;ctx.fillStyle=on?(j===n-1?'rgba(255,225,77,'+pul+')':'#ffb020'):'#1a1a2a';ctx.fill();ctx.strokeStyle=on?'#fff':'#777';ctx.lineWidth=1.5;ctx.stroke()}
-  ctx.globalAlpha=1;if(G.mode===3&&!k){ctx.font='bold 13px '+FONT;const s='下一招：'+routeName(R[n]);ctx.strokeText(s,x,y+20);ctx.fillStyle='#fff';ctx.fillText(s,x,y+20)}
+  {const bw=R.length*16-4,bx=k?x-tw-8-(R.length-1)*16-6:x+tw+2,r=Math.max(0,f.rpt/RPW);ctx.globalAlpha=1;ctx.fillStyle='#000a';ctx.fillRect(bx,y+5,bw,4);ctx.fillStyle=r<.3?'#ff6b6b':'#ffd27a';ctx.fillRect(k?bx+bw*(1-r):bx,y+5,bw*r,4)}
+  ctx.globalAlpha=1;if(G.mode===3&&!k){ctx.font='bold 13px '+FONT;const s='下一招：'+routeName(R[n]);ctx.strokeText(s,x,y+24);ctx.fillStyle='#fff';ctx.fillText(s,x,y+24)}
   ctx.restore()})}
