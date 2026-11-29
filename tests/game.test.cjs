@@ -284,7 +284,7 @@ const ok = (name, cond, detail) => {
       const seq = o.twice ? ROUTE[0].concat(ROUTE[0]) : ROUTE[0]; let idx = 0, wt = 0, fins = 0, f2 = 0, fd = 0, inFin = 0;
       human = (k) => { const i = Object.assign({}, NI); if (k !== K1) return i; if (p1.atk && p1.atk.key === 'fin' && o.f2) { i.sp = 1; return i } if (idx >= seq.length || !actable(p1)) { wt = 0; return i } if (wt++ < (o.gap || 0)) return i;
         if (Math.abs(p2.x - p1.x) > 90) { i[p1.dir > 0 ? 'r' : 'l'] = 1; return i } Object.assign(i, routeInput(seq[idx], p1)); idx++; wt = 0; return i };
-      for (let f = 0; f < 700; f++) { const hp = p2.hp; step(); const fk = p1.atk && p1.atk.key === 'fin'; if (fk && !inFin) fins++; inFin = fk; if (fk) fd += hp - p2.hp; if (p1.atk && p1.atk.key === 'fin2') f2 = 1; if (!o.f2 && (p2.st === 'down' || p2.kd)) { p2.st = 'idle'; p2.kd = 0; p2.y = GY; p2.vy = 0; p2.stun = 0 } }
+      for (let f = 0; f < 700; f++) { const cd0 = p2.cd; step(); const fk = p1.atk && p1.atk.key === 'fin'; if (fk && !inFin) fins++; inFin = fk; if (fk) fd += Math.max(0, p2.cd - cd0); /* 只算直接傷害（燒傷不受加成）*/ if (p1.atk && p1.atk.key === 'fin2') f2 = 1; if (!o.f2 && (p2.st === 'down' || p2.kd)) { p2.st = 'idle'; p2.kd = 0; p2.y = GY; p2.vy = 0; p2.stun = 0 } }
       human = H0; return { fins, f2, fd: +fd.toFixed(2), mt: Math.round(p1.mt) } };
     const out = {};
     out.base2 = go([], { twice: 1 }).fins; out.fn2 = go(['fn2'], { twice: 1 }).fins;
