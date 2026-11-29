@@ -28,8 +28,6 @@ function fxClash(x, y) {}
 function fxClear() {}
 function fxStep() {}
 function sfx(n) {}
-function hzWall(f) {}
-function hzStep() {}
 function tagFin(f) {}
 function tagRound() {}
 let TAG_S1 = 1, TAG_S2 = 2;
@@ -37,6 +35,15 @@ function tagStep(s1, s2) { TAG_S1 = s1; TAG_S2 = s2 }
 function trHit(a, n) {}
 function trainTick() {}
 function dummyIn(a, b) {}
-function aiInput(me, op, i) {}
 function matchOver() {}
-function applyRules(m) {}
+let ARC_ON = 0, SURV_ON = 0;
+function arcSty() { return 0 }
+function perkApply() {}
+function fxLava(f) {}
+function fxRail(f) {}
+function fxRune(f, x) {}
+function fxSlip(f) {}
+function fxBell() {}
+function fxCrate(f) {}
+function fxBossWake(f) {}
+function aiTag(me, i, ad, lv) { return 0 }

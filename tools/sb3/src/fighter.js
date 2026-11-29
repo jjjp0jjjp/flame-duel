@@ -12,6 +12,10 @@ function fNew(f, ch, side) {
   f.ait = 0; f.aimv = 0; f.aiblk = 0; f.aiact = 0;
   f.sc = ch.sc; f.pz = 0; f.pzc = 0; f.pw = 0; f.wk = 0; f.sl = 0; f.pf = 0; f.pfw = 0; f.tb = 0;
   f.hm = 1; f.sty = 0; f.sdm = 1; f.smg = 1; f.sspd = 1; f.sm = 0; f.pdc = 0; f.pls = 0; f.pth = 0; f.pmt = 0; f.pbu = 0; f.pfn = 0; f.pf2c = 0; f.prw = 0; f.pfd = 0; f.rv = 0; f.parm = 0;
+  f.hzh = -1; f.rnt = -1; f.rnc = 0; f.bf = 0; f.boss = 0;
+  f.aitk = 0; f.aibdr = 0; f.aibd = 0; f.hjmp = 0; f.hthr = 0; f.hprj = 0; f.hblk = 0; f.aioa = 0; f.aijc = 0; f.aiok = 0; f.aidone = 0; f.airca = 0; f.aircn = 0; f.aipfw = 0; f.aipa = 0; f.aipp = 0;
+  f.aiaj = 0; f.aibw = 0; f.aiuh = 0; f.aikata = 0; f.aikn = 0; f.aif2 = 0; f.aif2go = 0; f.airqk = 0; f.airgo = 0; f.aipt = 'bal'; f.aact = 0; f.aivn = -1; f.aivd = 0; f.airn = -1; f.airg = 0;
+  f.aicd = 0; f.aiba = 0; f.aibk = 0; f.aiblo = 0;
   f.r3a = 0; f.r3b = 0; f.r3c = 0; f.rcq = 0; f.pu = 0; f.dly = 0; f.tch = 0; f.nt = 0; f.bc = 0; f.wb = 0; f.hc = 0; f.hlt = 0; f.pd = 0; f.dj = 0; f.rps = 0; f.atkn = 0; f.alt = 0; f.tint = 0;
   fReset(f);
 }
