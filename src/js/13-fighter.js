@@ -3,7 +3,7 @@ const DCD=40,DCDC=75;
 function passThru(s,t){const sg=t.x>=s.x?1:-1;s.x=Math.max(40,Math.min(W-40,t.x+sg*62));s.vx=0}
 class F{
 constructor(ch,side){this.ch=ch;this.side=side;this.wins=0;this.ai={t:0,mv:0,blk:0,act:null};if(ch.sc)this.sc=ch.sc;this.reset()}
-reset(){this.x=this.side?W/2+170:W/2-170;this.y=GY;this.vx=0;this.vy=0;this.dir=this.side?-1:1;this.hp=this.ch.hp*(this.hm||1);this.lag=this.hp;this.mt=this.pmt||0;this.st='idle';this.t=0;this.atk=null;this.hit=false;this.stun=0;this.combo=0;this.cd=0;this.walk=0;this.flash=0;this.kt=0;this.kd=0;this.dt=0;this.dd=0;this.dcd=0;this.dcm=1;this.fu=0;this.fn=0;this.f2q=0;this.rp=0;this.rpt=0;this.pfx=0;this.so=0;this.s3=0;this.chn=0;this.inv=0;this.buf=null;this.cl=[];this.db=null;this.jb=0;this.jh=0;this.ph=null;this.bu=this.pbu||1;this.gd=100;this.gbt=99}
+reset(){this.x=this.side?W/2+170:W/2-170;this.y=GY;this.vx=0;this.vy=0;this.dir=this.side?-1:1;this.hp=this.ch.hp*(this.hm||1);this.lag=this.hp;this.mt=this.pmt||0;this.st='idle';this.t=0;this.atk=null;this.hit=false;this.stun=0;this.combo=0;this.cd=0;this.walk=0;this.flash=0;this.kt=0;this.kd=0;this.dt=0;this.dd=0;this.dcd=0;this.dcm=1;this.fu=0;this.fn=0;this.f2q=0;this.rp=0;this.rpt=0;this.pfx=0;this.sr=0;this.srt=0;this.s3=0;this.inv=0;this.buf=null;this.cl=[];this.db=null;this.jb=0;this.jh=0;this.ph=null;this.bu=this.pbu||1;this.gd=100;this.gbt=99}
 pick(i,g){
  const fw=this.dir>0?i.r:i.l,bk=this.dir>0?i.l:i.r,dn=i.d;
  // 簡易操作：路線已打中第一招時，連按攻擊鍵自動出路線的下一招（奧義也能輕鬆打出）
@@ -22,11 +22,13 @@ cc(a,m){if(this.cl.includes(m))return false;if(a.cn===4)return m==='ex';if(a.cn=
  dashGo(s,cd){this.dcd=this.dcm=G.mu&2?0:Math.round((cd||DCD)*(this.pdc||1)*(this.ch.dcr||1));this.dcm=this.dcm||1;gho(this,colOf(this));this.st='dash';this.dt=13;this.dd=s;this.inv=s!==this.dir?7:0;this.vx=s*8.5;spark(this.x,GY-4,'#b9a8d8',6,1);snd(180,.1,'sine',.04,500)}
 start(m,nf){
  if(!nf&&m==='ex'&&this.mt<100&&this.mt>=50)m='sp';
+ if(m==='sp'&&superReady(this)){m='sup';this.sr=0;this.srt=0} // 連招最後一步：必殺變成超奧義突進
  const ov=this.ch.mv&&this.ch.mv[m],so=this.sty&&styOf(this),a=Object.assign({key:m},ov&&ov.rep?{}:(MV[m]||this.ch[m]),ov,so&&so.mv&&so.mv[m]),air=this.y<GY-2;
  if(a.cn===undefined&&(m==='sp'||m==='sp2'||m==='sp3'||m==='sp4'||m==='asp'))a.cn=4;
  if(m!=='burst'&&MV[m]&&!!MV[m].air!==air){this.buf=null;return false}
  if(a.cost){const c=a.fin===2&&this.pf2c?this.pf2c:a.cost;if(this.mt<c){this.buf=null;return false}this.mt-=c}
- if(!a.fin&&(m==='sp'||m==='sp2'||m==='sp3'||m==='sp4'||m==='asp'||m==='ex'))this.so=Math.min(SUPMAX,(this.so|0)+(m==='ex'?2:1)); // 必殺技（空放也算）累積超奧義層
+ if(!a.fin&&!a.sup)superStep(this,m); // 超奧義連招：出招就記錄（空放也算）
+ if(a.sup&&!NOFX)supRushFx(this);
  if(a.selfd&&this.hp>1){this.hp=Math.max(1,this.hp-a.selfd);if(!NOFX)selfFx(this,a.selfd)} // 捨身：出招先扣自己的體力（不會因此倒下）
  this.st='atk';this.atk=a;this.t=0;this.hit=false;this.hc=0;this.f2q=0;this.hlt=0;this.pd=0;this.buf=null;if(nf)this.cl.push(m);else this.cl=[m];if(!air)this.vx=0;
  if(a.ex){G.hitstop=24;G.supEnd=performance.now()+850;G.supName=a.name;G.supSub=a.fin===3?'超・奧義':a.fin?'極・奧義':'';G.supCol=this.ch.col;G.supCh=chi(this.ch);G.supSide=this===p1?0:1;G.shake=10;snd(100,.5,'sawtooth',.1,800)}
@@ -35,7 +37,7 @@ start(m,nf){
 }
 update(i,o){
  const ch=this.ch,g=this.y>=GY,wasAir=!g;
- if(this.flash>0)this.flash--;if(this.dcd>0)this.dcd--;if(this.rpt>0&&--this.rpt<=0)this.rp=0;const upE=i.u&&!this.pu;this.pu=i.u;if(this.jb>0)this.jb--;if(upE)this.jb=8;if(i.dash)this.db={d:i.dash,t:8};else if(this.db&&--this.db.t<=0)this.db=null;
+ if(this.flash>0)this.flash--;if(this.dcd>0)this.dcd--;if(this.rpt>0&&--this.rpt<=0)this.rp=0;if(this.srt>0&&--this.srt<=0)this.sr=0;const upE=i.u&&!this.pu;this.pu=i.u;if(this.jb>0)this.jb--;if(upE)this.jb=8;if(i.dash)this.db={d:i.dash,t:8};else if(this.db&&--this.db.t<=0)this.db=null;
  if(this.lag>this.hp)this.lag=Math.max(this.hp,this.lag-.35);
  if(this.pz>0){this.pz--;if(this.hp>1)this.hp=Math.max(1,this.hp-.07)}if(this.pw>0)this.pw--;if(this.pfx>0)this.pfx--;if(this.wk>0)this.wk--;if(this.sl>0)this.sl--;
  {const fwN=this.dir>0?i.r:i.l;if(fwN&&!this.pfw&&g&&(this.st==='idle'||this.st==='walk'||(this.st==='block'&&this.stun===0)))this.pf=(this.ch.pfw||7)*(this.pfx>0?2:1);else if(this.pf>0)this.pf--;this.pfw=fwN}
@@ -54,8 +56,9 @@ update(i,o){
   // 連段奧義：路線最後一招打中（對手確實挨打、不是被擋）就自動接出奧義，每回合一次
   // 極・奧義：奧義途中按過 必殺 就記住（f2q），最後一段打完、對手還在挨打、氣滿就升級
   if(a.fin===1&&this.buf&&SPM(this.buf.m)){this.f2q=1;this.buf=null}
-  if(a.fin===1&&this.f2q&&this.mt>=(this.pf2c||100)&&this.hit&&this.t>a.su&&(!a.hits||this.hc>=a.hits)&&(o.st==='hit'||o.st==='down')){finLock(this,o);this.start('fin2',1);if(!NOFX){fin2Fx(this);fin2Art(this);achEv('fin2',this)}}
-  else if(this.hit&&!this.fu&&!a.fin&&this.t>a.su&&o.st==='hit'&&routeDone(this)){this.chn=0;this.fn=(this.fn|0)+1;this.fu=this.fn>=(this.pfn||1)?1:0;this.rp=0;this.rpt=0;this.buf=null;if(!NOFX)gho(this,colOf(this));if(Math.abs(o.x-this.x)>72)this.x=Math.max(40,Math.min(W-40,o.x-this.dir*72));o.vx=0;this.start('fin',1);G.hitstop=Math.max(G.hitstop,16);if(!NOFX){finFx(this);achEv('fin',this)}if(G.tag)tagFin(this)}
+  if(a.sup&&this.hit&&this.t>a.su&&o.st==='hit'){this.s3=1;finLock(this,o);this.start('fin3',1);if(!NOFX){fin3Fx(this);fin3Art(this);achEv('fin3',this)}} // 超奧義突進衝中
+  else if(a.fin===1&&this.f2q&&this.mt>=(this.pf2c||100)&&this.hit&&this.t>a.su&&(!a.hits||this.hc>=a.hits)&&(o.st==='hit'||o.st==='down')){finLock(this,o);this.start('fin2',1);if(!NOFX){fin2Fx(this);fin2Art(this);achEv('fin2',this)}}
+  else if(this.hit&&!this.fu&&!a.fin&&this.t>a.su&&o.st==='hit'&&routeDone(this)){this.fn=(this.fn|0)+1;this.fu=this.fn>=(this.pfn||1)?1:0;this.rp=0;this.rpt=0;this.buf=null;if(!NOFX)gho(this,colOf(this));if(Math.abs(o.x-this.x)>72)this.x=Math.max(40,Math.min(W-40,o.x-this.dir*72));o.vx=0;this.start('fin',1);G.hitstop=Math.max(G.hitstop,16);if(!NOFX){finFx(this);achEv('fin',this)}if(G.tag)tagFin(this)}
   else if(this.hit&&this.buf&&this.t>a.su&&this.cc(a,this.buf.m)&&this.start(this.buf.m,1)){ring(this.x+this.dir*30,this.y-70,'#fff');sfx('cancel')}
   else if(this.hit&&this.db&&!(this.dcd>0)&&a.cn>=1&&a.cn<=3&&this.t>a.su&&g){const dd=this.db.d;this.db=null;this.atk=null;this.cl=[];this.dashGo(dd,DCDC);ring(this.x,this.y-60,'#7fe3ff');sfx('cancel')}
   else if(this.hit&&a.cn===2&&this.t>a.su&&g&&this.jb>0){this.jb=0;this.atk=null;this.st='idle';this.cl=[];this.vy=-ch.jmp;this.jh=1;this.dj=0;ring(this.x,this.y-20,'#7fe3ff');snd(300,.12,'sine',.04,600)}
@@ -134,7 +137,7 @@ getHit(src,a,px){
   this.hp=Math.max(1,this.hp-a.d*(a.ex?.2:.1)*(a.chip||1));this.stun=a.gb?28:9;this.vx=sgn*a.kb*.9*(this.ch.kbr||1);this.mt=Math.min(100,this.mt+3);
   spark(this.x+this.dir*24,this.y-85,'#7ec8ff',8);if(!NOFX)P({t:'sh',x:this.x+this.dir*26,y:this.y-70,dir:this.dir,c:'#7ec8ff',l:12,g:0,dr:1});sfx('block');G.hitstop=Math.max(G.hitstop,3);return true}
  const ct=this.st==='atk'&&this.atk&&this.t<=this.atk.su&&!a.throw,pun=this.st==='atk'&&this.atk&&this.t>this.atk.su+this.atk.ac&&!a.throw,dm=a.d*Math.max(.4,1-.12*this.combo)*(ct?1.3:pun?1.2:1)*(src.pw>0?1.25:1)*(a.mk?(this.ch.pr||1):1)*(src.wk>0?.75:1)*(src.sm?.85:1)*(src.sdm||1)*(src.rv?1.1:1)*(a.fin&&src.pfd?src.pfd:1)*(G.mu&8?1.7:1)*(G.mu&32?.6:1)*(src.ch.rg&&src.hp<src.ch.hp*(src.hm||1)*.35?1.3:1),last=!a.hits||(src.hc||0)+1>=a.hits;if(pun&&!NOFX)pp({x:this.x,y:this.y-150,vx:0,vy:-.6,l:55,m:55,txt:'確反！',c:'#ff4d6d',text:1,big:1});if(ct){pp({x:this.x,y:this.y-150,vx:0,vy:-.6,l:55,m:55,txt:'COUNTER!',c:'#ff7a3d',text:1,big:1});sfx('cancel')}
- this.jh=0;this.rp=0;this.rpt=0;this.hp-=dm; // 被打中：自己的奧義路線重算
+ this.jh=0;this.rp=0;this.rpt=0;this.sr=0;this.srt=0;this.hp-=dm; // 被打中：自己的奧義路線重算
 if(src.pls&&src.hp>0)src.hp=Math.min(src.ch.hp*(src.hm||1),src.hp+dm*src.pls);if(this.pth&&src.hp>1)src.hp=Math.max(1,src.hp-dm*this.pth);if(G.mu&16&&src.hp>0)src.hp=Math.min(src.ch.hp*(src.hm||1),src.hp+dm*.35);this.cd+=dm;this.combo++;if(this.combo>=10&&!NOFX)achEv('combo',{src,n:this.combo});if(G.mode===3&&this===p2&&src===p1)trHit(a,this.combo);this.stun=Math.max(10,a.st-Math.min(8,Math.max(0,this.combo-4)*2))+(pun?4:0);this.st='hit';this.atk=null;this.flash=5;if(a.rev)this.x=Math.max(50,Math.min(W-50,2*px-this.x));this.vx=(this.x>=px?1:-1)*(a.mkb!==undefined&&!last?a.mkb:a.kb)*(this.ch.kbr||1);if(a.su&&a.kb>0&&(this.x<=42||this.x>=W-42))src.vx=-sgn*Math.min(7,a.kb*.7);
  if(a.psn){this.pz=Math.max(this.pz||0,a.psn);this.pzc=0}if(a.burn){this.pz=Math.max(this.pz||0,a.burn);this.pzc=1}
  if(a.wk)this.wk=Math.max(this.wk||0,a.wk);if(a.sl)this.sl=Math.max(this.sl||0,a.sl);if(a.drain)this.mt=Math.max(0,this.mt-a.drain);

@@ -77,8 +77,7 @@ function aiInput(me,op){
   else if(lv&&h.blk>2&&ad<90&&r<.3)a.act={th:1};
   else if(lv>1&&h.thr>2&&ad<90&&r<.25)a.act={dash:-sg};
   else if(ad>220&&lv&&h.prj>2&&r<.35){a.mv=1;a.act={u:1,[to]:1}}
-  else if(ad>220){a.mv=1;if(me.mt>=100&&pj&&r<.3)a.act={d:1,sp:1};else if(me.mt>=50&&pj&&r<.4)a.act={sp:1};else if(lv&&me.mt>=60&&!pj&&!me.s3&&(me.so|0)<SUPMAX&&r<.12)a.act={sp:1}; // 遠距離空放必殺疊超奧義層
-   else if(r<.12)a.act={dash:sg};else if(r<.18)a.act={u:1}}
+  else if(ad>220){a.mv=1;if(me.mt>=100&&pj&&r<.3)a.act={d:1,sp:1};else if(me.mt>=50&&pj&&r<.4)a.act={sp:1};else if(r<.12)a.act={dash:sg};else if(r<.18)a.act={u:1}}
   else if(ad>115){a.mv=1;if(r<.14)a.act={dash:sg};else if(r<.22)a.act={u:1}}
   else if(ad<100&&lv&&r<.18&&ROUTE[chi(me.ch)]&&!me.fu)a.act=routeInput(ROUTE[chi(me.ch)][0],me);
   else if(r<.5+.1*lv){const L=op.st==='block'?[{th:1},{th:1},{d:1,hk:1}]:[{lp:1},{lk:1},{hp:1},{hk:1},{d:1,hk:1},{[to]:1,hp:1},{[to]:1,hk:1},{[to]:1,lp:1},{[aw]:1,hk:1}].concat(me.mt>=50?[{[to]:1,sp:1},{[aw]:1,sp:1}]:[]).concat(me.ch.mv&&me.ch.mv.th?[{th:1},{th:1},{sp:1}]:[]);a.act=L[rnd(0,L.length)]}
@@ -88,6 +87,9 @@ function aiInput(me,op){
  if(a.blk>0){a.blk--;const oa=op.atk,hi=op.y<GY-2||!!(oa&&oa.ovh);if(hi!==!!a.bw)i[aw]=1;else i.d=1}else{if(a.mv>0)i[to]=1;if(a.mv<0)i[aw]=1}
  if(a.act){Object.assign(i,a.act);a.act=null}
  if(i.u)a.uh=12;else if(a.uh>0){a.uh--;i.u=1}
+ // 超奧義連招：普通以上的電腦在遠距離偶爾空放整套連招，最後的必殺變成超奧義突進
+ {const SR=SROUTE[chi(me.ch)];if(SR&&!me.s3&&lv){if(!a.kata&&ad>260&&actable(me)&&Math.random()<[0,.004,.008][lv]){a.kata=1;a.kn=0}
+  if(a.kata){const n=me.sr|0;if(me.st==='hit'||n<a.kn){a.kata=0}else if(actable(me)){const nx=SR[n];a.kn=n+1;if(n>=SR.length-1)a.kata=0;return Object.assign(i,nx==='sp'?{sp:1}:routeInput(nx,me))}else return i}}}
  // 極・奧義：奧義打出來且氣滿時，依難度按必殺升級
  if(me.st==='atk'&&me.atk&&me.atk.fin===1&&me.mt>=(me.pf2c||100)){if(a.f2!==me.atk){a.f2=me.atk;a.f2go=Math.random()<[0,.35,.75][lv]}if(a.f2go)return Object.assign(i,{sp:1})}
  // 連段奧義：打中路線的前幾招後，依難度接下一招

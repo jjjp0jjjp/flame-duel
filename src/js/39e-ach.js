@@ -21,7 +21,7 @@ const ACH=[
  ['tagfin','合體奧義','在 2 對 2 換人戰打出合體奧義'],
  ['finall','奧義全集','用全部角色各打出一次連段奧義'],
  ['finko','奧義收尾','用連段奧義或極・奧義打倒對手'],
- ['fin3','超奧義','空放必殺疊層，打出一次超奧義']];
+ ['fin3','超奧義','打出超奧義連招，用突進接出一次超奧義']];
 let ACS={};try{ACS=JSON.parse(localStorage.getItem('fd_ach')||'{}')||{}}catch(e){ACS={}}
 ACS.u=ACS.u||{};ACS.n=ACS.n||{};ACS.w=ACS.w||[];ACS.f=ACS.f||[];
 const achSave=()=>{try{localStorage.setItem('fd_ach',JSON.stringify(ACS))}catch(e){}};

@@ -64,9 +64,11 @@ function fin3ArtDraw(){const A=G.f3a;if(!A||!p1||!p2)return;const now=performanc
  try{ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*.35;ctx.translate(o.x,o.y-70);ctx.rotate(now/700);for(let j=0;j<12;j++){ctx.rotate(Math.PI/6);ctx.fillStyle=j%2?'#ffe14d':'#fff6a8';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(W,-50);ctx.lineTo(W,50);ctx.lineTo(0,8);ctx.closePath();ctx.fill()}}finally{ctx.restore()}
  if(fn){ctx.save();try{fn(Math.min(1,k*1.25),o.x,o.y,a)}finally{ctx.restore()}}
  ctx.save();ctx.globalAlpha=a*Math.min(1,(1-k)*2);ctx.textAlign='center';ctx.font='900 '+(120+40*(1-Math.min(1,k*4)))+'px '+FONT;ctx.lineWidth=12;ctx.strokeStyle='#2a1000';ctx.lineJoin='round';ctx.strokeText('超',W/2,H*.42);ctx.fillStyle=vgrad(H*.42-110,130,['#fffbe0','#ffd21a','#ff8a1a']);ctx.fillText('超',W/2,H*.42);ctx.restore()}
-// 超奧義層（血條下方的 5 格）與連段中的進度「超 n/8」
-function supHud(){if(!p1||!p2||G.phase==='menu')return;[p1,p2].forEach((f,k)=>{if(!f.ch.mv.fin3)return;const n=f.so|0,used=f.s3,x0=k?W-40:40,y0=ART?(PADQ.matches?150:H-58):98,sd=k?-1:1;ctx.save();
+// 超奧義連招進度（超必殺槽上方 5 格）；進行中對真人顯示下一招
+function supHud(){if(!p1||!p2||G.phase==='menu')return;[p1,p2].forEach((f,k)=>{const R=SROUTE[chi(f.ch)];if(!R)return;const n=f.sr|0,used=f.s3,x0=k?W-40:40,y0=ART?(PADQ.matches?150:H-58):98,sd=k?-1:1;ctx.save();
   ctx.font='italic 900 13px '+FONT;ctx.textAlign=k?'right':'left';ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.lineJoin='round';ctx.strokeText('超',x0,y0+5);ctx.fillStyle=used?'#777':'#ffe14d';ctx.fillText('超',x0,y0+5);
-  for(let j=0;j<SUPMAX;j++){const cx=x0+sd*(22+j*13),on=!used&&j<n;ctx.beginPath();ctx.moveTo(cx,y0-6);ctx.lineTo(cx+5,y0);ctx.lineTo(cx,y0+6);ctx.lineTo(cx-5,y0);ctx.closePath();ctx.fillStyle=on?(n>=SUPMAX?'#fff6a8':'#ffb020'):'#1a1a2a';ctx.fill();ctx.strokeStyle=on?'#fff':'#666';ctx.lineWidth=1.2;ctx.stroke()}
-  const c=f.chn|0;if(!used&&c>=2&&G.phase==='fight'){const v=Math.min(SUPNEED,c+n),ok=c>=SUPMIN;ctx.font='italic 900 15px '+FONT;const s='超 '+v+'/'+SUPNEED+(ok?'':'（至少 '+SUPMIN+' 招）'),yy=ART?272:224;ctx.strokeText(s,x0,yy);ctx.fillStyle=v>=SUPNEED-1?'#fff6a8':'#ffd27a';ctx.fillText(s,x0,yy)}
+  for(let j=0;j<R.length;j++){const cx=x0+sd*(22+j*13),on=!used&&j<n;ctx.beginPath();ctx.moveTo(cx,y0-6);ctx.lineTo(cx+5,y0);ctx.lineTo(cx,y0+6);ctx.lineTo(cx-5,y0);ctx.closePath();ctx.fillStyle=on?(n>=R.length-1?'#fff6a8':'#ffb020'):'#1a1a2a';ctx.fill();ctx.strokeStyle=on?'#fff':'#666';ctx.lineWidth=1.2;ctx.stroke()}
+  if(!used&&n>0&&G.phase==='fight'&&isHuman(k)){const s='超奧義：下一招 '+(R[n]==='sp'?'必殺（發動突進）':routeName(R[n])),yy=ART?272:224,pul=CALM?1:.75+.25*Math.sin(G.frame*.4);ctx.font='italic 900 15px '+FONT;ctx.strokeText(s,x0,yy);ctx.globalAlpha=n>=R.length-1?pul:1;ctx.fillStyle=n>=R.length-1?'#fff6a8':'#ffd27a';ctx.fillText(s,x0,yy)}
   ctx.restore()})}
+// 超奧義突進起手：金色殘影、「超奧義！」
+function supRushFx(f){gho(f,'#ffe14d');P({ring:1,x:f.x,y:f.y-70,c:'#ffe14d',l:18,rs:9,lw:6});pp({x:f.x,y:f.y-170,vx:0,vy:-.6,l:45,m:45,txt:'超奧義！',c:'#ffe14d',text:1,big:1});flash('#ffe14d',.2,160);snd(300,.3,'sawtooth',.08,1200)}
