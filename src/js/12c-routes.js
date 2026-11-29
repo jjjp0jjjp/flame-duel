@@ -4,7 +4,8 @@ let ROUTE=[
  ['lp','jab','lunge'],['lk','jab','lunge'],['lp','push','lunge'],['lp','jab','bhp'],
  ['lk','dlk','jab'],['lp','dlk','lunge'],['lk','push','spin'],['lp','jab','bhp'],
  ['lp','jab','lunge'],['lp','blp','lunge'],['lk','push','spin'],['lp','jab','lunge'],
- ['lp','jab','bhp'],['lp','blp','bhp'],['lp','push','lunge'],['lk','jab','hk']];
+ ['lp','jab','bhp'],['lp','blp','bhp'],['lp','push','lunge'],['lk','jab','hk'],
+ ['lk','jab','lunge'],['lp','jab','lunge'],['lk','push','spin'],['lp','jab','bhp']];
 // d＝奧義每段傷害：依附加效果的價值校準，直接傷害約為對手體力的 15%（燒傷、中毒、吸血、吸氣、弱化等效果強的角色較低）
 const FIN=[
  ['炎龍連舞',{d:4.5,d2:6.1,hits:4,gap:5,ac:20,r:96,h:-90,burn:60,launch:1,anim:'upper',fx:'fire'}],
@@ -22,13 +23,17 @@ const FIN=[
  ['一閃・斬鐵',{d:18.5,d2:24.2,ac:5,r:130,h:-84,thru:1,chip:3,anim:'slash',fx:'blade'}],
  ['魂魄吞噬',{d:15.5,d2:20.7,ac:5,r:100,h:-84,ls:.5,wk:300,anim:'palm',fx:'soul'}],
  ['狂獸噬咬',{d:5.25,d2:7,hits:4,gap:5,ac:20,r:90,h:-74,ls:.3,anim:'bite',fx:'claw'}],
- ['天鷹墜',{d:17.9,d2:23.5,ac:6,r:116,h:-70,knock:1,sl:90,anim:'axe',fx:'feather'}]];
+ ['天鷹墜',{d:17.9,d2:23.5,ac:6,r:116,h:-70,knock:1,sl:90,anim:'axe',fx:'feather'}],
+ ['巨神崩',{d:19,d2:24.9,ac:6,r:116,h:-70,knock:1,kb:16,anim:'hammer',fx:'rock'}],
+ ['燼滅',{d:20.2,d2:26.3,ac:5,r:100,h:-84,burn:60,anim:'straight',fx:'fire'}],
+ ['千鳥',{d:3.45,d2:4.33,hits:8,gap:3,ac:28,r:96,h:-76,launch:1,anim:'double',fx:'wind'}],
+ ['鏡花水月',{d:16.7,d2:22.1,ac:5,r:100,h:-84,sl:120,anim:'palm',fx:'ice'}]];
 // 多段奧義：非最後一段只輕推（mkb），每段都打得到
 FIN.forEach((f,i)=>{const ch=CH[i];if(!ch)return;ch.nm.fin=f[0];ch.mv.fin=Object.assign({rep:1,su:3,rc:24,st:24,kb:8,cn:0,fin:1},f[1].hits?{mkb:1.5}:{},f[1]);delete ch.mv.fin.d2});
 // 極・奧義：奧義打完最後一段、對手還在挨打時按 必殺（任何方向、需滿氣 100）升級。
 // 開場會「鎖定」對手（拉回地面、拉到身前），保證接得上；效果是奧義的強化版，最後一定擊倒。
 const FIN2=['極・紅蓮龍皇','極・金剛崩天','極・影縫無間','極・萬雷天罰','極・大地震怒','極・永劫冰獄','極・天嵐神威','極・滿月天輪',
- '極・百裂流星','極・千毒地獄','極・百花繚亂','極・終焉砲火','極・無我一閃','極・冥府招魂','極・百獸王咆','極・天穹神射'];
+ '極・百裂流星','極・千毒地獄','極・百花繚亂','極・終焉砲火','極・無我一閃','極・冥府招魂','極・百獸王咆','極・天穹神射','極・巨神天崩','極・燼滅玉碎','極・千鳥疾風','極・鏡花無影'];
 FIN.forEach((f,i)=>{const ch=CH[i];if(!ch)return;const b=f[1],m=Object.assign({},b,{rep:1,su:8,rc:30,st:30,kb:12,mkb:b.hits?1.5:undefined,cn:0,fin:2,ex:1,cost:100,name:FIN2[i],knock:1,hs:Math.max(b.hs||0,18)});
  delete m.launch;delete m.thru;delete m.vx;delete m.d2;
  // d2＝極・奧義每段傷害（tools 校準：直接傷害約為對手體力的「奧義 +2%」）

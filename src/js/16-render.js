@@ -17,7 +17,11 @@ const LOOK=[
  {skin:'#f0c8a8',top:'#e9ecef',dk:'#9aa3b0',top2:'#c1121f',ua:'#e9ecef',fa:'#e9ecef',hand:'#f0c8a8',th:'#2b2d42',sn:'#2b2d42',shoe:'#3a2a1a',belt:'#c1121f',hair:'#14141c',hb:'#c1121f'},
  {skin:'#a87a5a',top:'#264653',dk:'#12232a',top2:'#2a9d8f',ua:'#a87a5a',fa:'#264653',hand:'#a87a5a',th:'#264653',sn:'#12232a',shoe:'#12232a',belt:'#e9c46a',hair:'#e9edc9',hb:'#2a9d8f'},
  {skin:'#c08a60',top:'#5c3a21',dk:'#2e1d10',top2:'#c1121f',ua:'#c08a60',fa:'#c08a60',hand:'#3a2412',th:'#3a2a1a',sn:'#c08a60',shoe:'#2e1d10',belt:'#c1121f',hair:'#5c2a12',hb:'#c1121f'},
- {skin:'#f0caa8',top:'#3a5a40',dk:'#1f3324',top2:'#4361ee',ua:'#3a5a40',fa:'#f0caa8',hand:'#c7a27a',th:'#5a4632',sn:'#5a4632',shoe:'#3a2a1a',belt:'#4361ee',hair:'#6b4226',hb:'#4361ee'}
+ {skin:'#f0caa8',top:'#3a5a40',dk:'#1f3324',top2:'#4361ee',ua:'#3a5a40',fa:'#f0caa8',hand:'#c7a27a',th:'#5a4632',sn:'#5a4632',shoe:'#3a2a1a',belt:'#4361ee',hair:'#6b4226',hb:'#4361ee'},
+ {skin:'#c68b59',top:'#5d4037',dk:'#3e2723',top2:'#d7ccc8',ua:'#c68b59',fa:'#c68b59',hand:'#8d6e63',th:'#4e342e',sn:'#3e2723',shoe:'#2b1d16',belt:'#bcaaa4',hair:'#3e2723',hb:'#d7ccc8'},
+ {skin:'#f2d0b8',top:'#2b2d42',dk:'#14151f',top2:'#e63946',ua:'#2b2d42',fa:'#f2d0b8',hand:'#e63946',th:'#2b2d42',sn:'#14151f',shoe:'#14151f',belt:'#ffd6a5',hair:'#f1faee',hb:'#e63946'},
+ {skin:'#f0c8a0',top:'#ffd60a',dk:'#b38f00',top2:'#1d3557',ua:'#f0c8a0',fa:'#1d3557',hand:'#1d3557',th:'#1d3557',sn:'#ffd60a',shoe:'#ffffff',belt:'#1d3557',hair:'#fca311',hb:'#1d3557'},
+ {skin:'#f5e6dc',top:'#f1faee',dk:'#a8dadc',top2:'#457b9d',ua:'#f1faee',fa:'#f5e6dc',hand:'#f5e6dc',th:'#457b9d',sn:'#1d3557',shoe:'#1d3557',belt:'#a8dadc',hair:'#1d3557',hb:'#a8dadc'}
 ];
 // 同角色對戰時 P2 的第二套配色（只影響繪圖，不存在遊戲狀態裡）
 const LOOKA=[
@@ -36,11 +40,15 @@ const LOOKA=[
  {skin:'#f0c8a8',top:'#1d1d2b',dk:'#0a0a12',top2:'#ffd166',ua:'#1d1d2b',fa:'#1d1d2b',hand:'#f0c8a8',th:'#5a1a2a',sn:'#5a1a2a',shoe:'#1a0e0a',belt:'#ffd166',hair:'#e9ecef',hb:'#ffd166',col:'#ffd166',col2:'#fff3c0'},
  {skin:'#a87a5a',top:'#5a189a',dk:'#240046',top2:'#c77dff',ua:'#a87a5a',fa:'#5a189a',hand:'#a87a5a',th:'#5a189a',sn:'#240046',shoe:'#240046',belt:'#e9c46a',hair:'#e9edc9',hb:'#c77dff',col:'#c77dff',col2:'#ecd8ff'},
  {skin:'#c08a60',top:'#e9ecef',dk:'#9aa3b0',top2:'#1d3557',ua:'#c08a60',fa:'#c08a60',hand:'#3a2412',th:'#1d3557',sn:'#c08a60',shoe:'#1d1d2b',belt:'#1d3557',hair:'#e9ecef',hb:'#1d3557',col:'#9aa3b0',col2:'#e9ecef'},
- {skin:'#f0caa8',top:'#7a3e1d',dk:'#3e1f0e',top2:'#ffb703',ua:'#7a3e1d',fa:'#f0caa8',hand:'#c7a27a',th:'#2b2d42',sn:'#2b2d42',shoe:'#1a120c',belt:'#ffb703',hair:'#f4e3b2',hb:'#ffb703',col:'#ffb703',col2:'#ffe8a8'}];
+ {skin:'#f0caa8',top:'#7a3e1d',dk:'#3e1f0e',top2:'#ffb703',ua:'#7a3e1d',fa:'#f0caa8',hand:'#c7a27a',th:'#2b2d42',sn:'#2b2d42',shoe:'#1a120c',belt:'#ffb703',hair:'#f4e3b2',hb:'#ffb703',col:'#ffb703',col2:'#ffe8a8'},
+ {skin:'#c68b59',top:'#455a64',dk:'#263238',top2:'#cfd8dc',ua:'#c68b59',fa:'#c68b59',hand:'#607d8b',th:'#37474f',sn:'#263238',shoe:'#1c262b',belt:'#90a4ae',hair:'#eceff1',hb:'#90a4ae',col:'#78909c',col2:'#eceff1'},
+ {skin:'#f2d0b8',top:'#3d405b',dk:'#1f2133',top2:'#f4a261',ua:'#3d405b',fa:'#f2d0b8',hand:'#f4a261',th:'#3d405b',sn:'#1f2133',shoe:'#1f2133',belt:'#e9c46a',hair:'#ff8c42',hb:'#f4a261',col:'#f4a261',col2:'#ffe8d6'},
+ {skin:'#f0c8a0',top:'#06d6a0',dk:'#048a66',top2:'#073b4c',ua:'#f0c8a0',fa:'#073b4c',hand:'#073b4c',th:'#073b4c',sn:'#06d6a0',shoe:'#ffffff',belt:'#073b4c',hair:'#118ab2',hb:'#073b4c',col:'#06d6a0',col2:'#c9fff0'},
+ {skin:'#f5e6dc',top:'#2b2d42',dk:'#14151f',top2:'#c77dff',ua:'#2b2d42',fa:'#f5e6dc',hand:'#f5e6dc',th:'#5a189a',sn:'#14151f',shoe:'#14151f',belt:'#c77dff',hair:'#e0e1dd',hb:'#c77dff',col:'#c77dff',col2:'#efdcff'}];
 const altOf=f=>!!f&&f.side===1&&!!p1&&!!p2&&p1.ch===p2.ch;
 const colOf=f=>altOf(f)?LOOKA[chi(f.ch)].col:f.ch.col;
 // 細節配色：褲子寬鬆度、護腕、鞋底、鞋帶／分趾鞋
-const LOOK2=[{bag:1.25,wrap:'#f4f4f4',sole:'#b9bccb',lace:1},{bag:1.05,wrap:'#c8d2e6',sole:'#151a2a'},{bag:1,wrap:'#5a3aa8',sole:'#0c0818',tabi:1},{bag:1,wrap:'#2a2f4a',sole:'#11131f'},{bag:1.3,wrap:'#efdcb8',sole:'#1a120c'},{bag:1.15,wrap:'#ffffff',sole:'#9fc8e0'},{bag:1,wrap:'#95d5b2',sole:'#1a120c',tabi:1},{bag:1.3,wrap:'#f6e0a8',sole:'#1a120c'},{bag:1,wrap:'#ffffff',sole:'#d0d0d8',lace:1,gl:1.45},{bag:1,wrap:'#a3e635',sole:'#0a0e06',tabi:1},{bag:1.2,wrap:'#ffd166',sole:'#c44da8'},{bag:1.1,wrap:'#2b2f3a',sole:'#111318',gl:1.2},{bag:1.35,wrap:'#ffffff',sole:'#1a120c',tabi:1},{bag:1.2,wrap:'#e9c46a',sole:'#0a1418'},{bag:1.15,wrap:'#e0d0b0',sole:'#1a120c',gl:1.15},{bag:1.05,wrap:'#c7a27a',sole:'#1a120c'}];
+const LOOK2=[{bag:1.25,wrap:'#f4f4f4',sole:'#b9bccb',lace:1},{bag:1.05,wrap:'#c8d2e6',sole:'#151a2a'},{bag:1,wrap:'#5a3aa8',sole:'#0c0818',tabi:1},{bag:1,wrap:'#2a2f4a',sole:'#11131f'},{bag:1.3,wrap:'#efdcb8',sole:'#1a120c'},{bag:1.15,wrap:'#ffffff',sole:'#9fc8e0'},{bag:1,wrap:'#95d5b2',sole:'#1a120c',tabi:1},{bag:1.3,wrap:'#f6e0a8',sole:'#1a120c'},{bag:1,wrap:'#ffffff',sole:'#d0d0d8',lace:1,gl:1.45},{bag:1,wrap:'#a3e635',sole:'#0a0e06',tabi:1},{bag:1.2,wrap:'#ffd166',sole:'#c44da8'},{bag:1.1,wrap:'#2b2f3a',sole:'#111318',gl:1.2},{bag:1.35,wrap:'#ffffff',sole:'#1a120c',tabi:1},{bag:1.2,wrap:'#e9c46a',sole:'#0a1418'},{bag:1.15,wrap:'#e0d0b0',sole:'#1a120c',gl:1.15},{bag:1.05,wrap:'#c7a27a',sole:'#1a120c'},{bag:1.45,wrap:'#d7ccc8',sole:'#2b1d16',gl:1.3},{bag:1.05,wrap:'#ffd6a5',sole:'#14151f',tabi:1},{bag:.9,wrap:'#1d3557',sole:'#ffffff',lace:1},{bag:1.1,wrap:'#a8dadc',sole:'#1d3557'}];
 // 顏色變亮（k>0）或變暗（k<0），結果快取
 const SHC=new Map();
 function shade(c,k){const key=c+k;let v=SHC.get(key);if(v)return v;const n=parseInt(c.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;if(k<0){r*=1+k;g*=1+k;b*=1+k}else{r+=(255-r)*k;g+=(255-g)*k;b+=(255-b)*k}v='rgb('+(r|0)+','+(g|0)+','+(b|0)+')';SHC.set(key,v);return v}
@@ -290,14 +298,32 @@ function drawF(f){
   poly([[-14,-2],[-14,-10],[-7,-16],[7,-16],[14,-9],[13,-4],[7,-9],[-8,-9]],L.hair,hx,hy);
   seg([hx-d*14,hy-6],[hx+d*14,hy-6],4,L.hb);
   if(!fl){ctx.strokeStyle='#fff4d6';ctx.lineWidth=2;ctx.beginPath();ctx.arc(hx+d*5,hy-6,3,-1.2*d+(d<0?Math.PI:0),1.2*d+(d<0?Math.PI:0),d<0);ctx.stroke()}
+ }else if(li===16){ // 巨：光頭、濃眉、大鬍子
+  ctx.fillStyle=C(L.hair);ctx.strokeStyle=OUT;ctx.lineWidth=1.6*OLW;ctx.beginPath();ctx.moveTo(hx-d*4,hy+6);ctx.lineTo(hx+d*(hr+1),hy+7);ctx.lineTo(hx+d*(hr-3),hy+hr+5);ctx.lineTo(hx+d*3,hy+hr+9);ctx.lineTo(hx-d*3,hy+hr+2);ctx.closePath();ctx.fill();ctx.stroke();
+  seg([hx+d*2,hy-9],[hx+d*12,hy-8],3,L.hair);
+  if(!fl){ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(hx-d*2,hy-6,8,3.7,4.5);ctx.stroke()}
+ }else if(li===17){ // 燼：灰白長髮、額前紅繩、臉上傷疤
+  const wv=Math.sin(G.frame*.2);poly([[-14,4],[-16,-10],[-8,-18],[8,-18],[15,-10],[14,-2],[6,-9],[-6,-8],[-12,8]],L.hair,hx,hy);
+  seg([hx-d*12,hy-4],[hx-d*(24+wv*2),hy+10+wv*3],6,L.hair);seg([hx-d*(24+wv*2),hy+10+wv*3],[hx-d*(28+wv*3),hy+26+wv*4],4.5,L.hair);
+  seg([hx-d*14,hy-7],[hx+d*14,hy-7],2.6,L.hb);
+  if(!fl){ctx.strokeStyle='#c1121f';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(hx+d*3,hy-6);ctx.lineTo(hx+d*11,hy+6);ctx.stroke();glow(hx-d*(28+wv*3),hy+28,10,'#ff6b35',.7)}
+ }else if(li===18){ // 隼：往後飛的尖髮、護目鏡
+  poly([[-14,2],[-34,-2],[-18,-8],[-36,-16],[-14,-15],[-26,-28],[-2,-20],[10,-24],[13,-14],[16,-7],[8,-10],[-8,-8]],L.hair,hx,hy);
+  seg([hx-d*15,hy-7],[hx+d*14,hy-7],3.4,L.hb);
+  ctx.fillStyle=C('#1d3557');ctx.strokeStyle=OUT;ctx.lineWidth=1.4*OLW;ctx.beginPath();ctx.ellipse(hx+d*7,hy-6,5,4,0,0,6.3);ctx.fill();ctx.stroke();
+  if(!fl){ctx.fillStyle='rgba(255,214,10,.85)';ctx.beginPath();ctx.ellipse(hx+d*8,hy-7,2.2,1.6,0,0,6.3);ctx.fill()}
+ }else if(li===19){ // 鏡：中分直髮、鏡面半罩
+  poly([[-15,10],[-16,-8],[-8,-18],[0,-19],[8,-18],[15,-10],[15,4],[10,-6],[0,-14],[-8,-8],[-11,12]],L.hair,hx,hy);
+  ctx.fillStyle=C('#dff6f7');ctx.strokeStyle=OUT;ctx.lineWidth=1.5*OLW;ctx.beginPath();ctx.moveTo(hx-d*3,hy-11);ctx.lineTo(hx+d*(hr+2),hy-11);ctx.lineTo(hx+d*(hr+1),hy-1);ctx.lineTo(hx+d*1,hy);ctx.closePath();ctx.fill();ctx.stroke();
+  if(!fl){ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(hx+d*4,hy-9);ctx.lineTo(hx+d*8,hy-3);ctx.stroke();glow(hx+d*8,hy-6,8,L.hb,.5)}
  }
  if(!fl){
   const ex=hx+d*(li===2?9:7),ey=hy-1;
   if(ko){ctx.strokeStyle='#111';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(ex-3,ey-3);ctx.lineTo(ex+3,ey+3);ctx.moveTo(ex+3,ey-3);ctx.lineTo(ex-3,ey+3);ctx.stroke()}
   else if(hit){ctx.strokeStyle='#111';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ex-d*3,ey-3);ctx.lineTo(ex+d*2,ey);ctx.lineTo(ex-d*3,ey+3);ctx.stroke()}
   else if(li===2){glow(ex,ey,9,'#e3ccff',.7);ctx.save();ctx.fillStyle='#f3e8ff';ctx.beginPath();ctx.ellipse(ex,ey,3.6,2.1,0,0,6.3);ctx.fill();ctx.restore()}
-  else if(li!==11){ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(ex,ey,3.6,4.2,0,0,6.3);ctx.fill();ctx.fillStyle='#111';ctx.beginPath();ctx.arc(ex+d*1.4,ey,1.9,0,6.3);ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ex-d*4,ey-6-(f.st==='atk'?1:0));ctx.lineTo(ex+d*5,ey-4-(f.st==='atk'?3:0));ctx.stroke()}
-  if(li!==2&&li!==9&&li!==11&&li!==13&&!ko){const mx=hx+d*8,my=hy+7;ctx.fillStyle='#7a1f1f';ctx.strokeStyle='#111';ctx.lineWidth=1.5;if(hit||f.st==='atk'){ctx.beginPath();ctx.ellipse(mx,my,3,hit?3.2:2.4,0,0,6.3);ctx.fill();ctx.stroke()}else{ctx.beginPath();ctx.moveTo(mx-3,my);ctx.lineTo(mx+3,my);ctx.stroke()}}
+  else if(li!==11&&li!==19&&li!==18){ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(ex,ey,3.6,4.2,0,0,6.3);ctx.fill();ctx.fillStyle='#111';ctx.beginPath();ctx.arc(ex+d*1.4,ey,1.9,0,6.3);ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ex-d*4,ey-6-(f.st==='atk'?1:0));ctx.lineTo(ex+d*5,ey-4-(f.st==='atk'?3:0));ctx.stroke()}
+  if(li!==2&&li!==9&&li!==11&&li!==13&&li!==16&&!ko){const mx=hx+d*8,my=hy+7;ctx.fillStyle='#7a1f1f';ctx.strokeStyle='#111';ctx.lineWidth=1.5;if(hit||f.st==='atk'){ctx.beginPath();ctx.ellipse(mx,my,3,hit?3.2:2.4,0,0,6.3);ctx.fill();ctx.stroke()}else{ctx.beginPath();ctx.moveTo(mx-3,my);ctx.lineTo(mx+3,my);ctx.stroke()}}
  }
  if(li===4&&!fl&&!(f.st==='ko'||f.st==='down'))poly([[-8,3],[-2,13],[8,16],[15,10],[16,3],[11,8],[4,9],[-2,7]],'#2a2018',hx,hy);
  // 肩甲(鋼)

@@ -2,8 +2,8 @@
 const DCD=40,DCDC=75;
 function passThru(s,t){const sg=t.x>=s.x?1:-1;s.x=Math.max(40,Math.min(W-40,t.x+sg*62));s.vx=0}
 class F{
-constructor(ch,side){this.ch=ch;this.side=side;this.wins=0;this.ai={t:0,mv:0,blk:0,act:null};this.reset()}
-reset(){this.x=this.side?W/2+170:W/2-170;this.y=GY;this.vx=0;this.vy=0;this.dir=this.side?-1:1;this.hp=this.ch.hp*(this.hm||1);this.lag=this.hp;this.mt=this.pmt||0;this.st='idle';this.t=0;this.atk=null;this.hit=false;this.stun=0;this.combo=0;this.cd=0;this.walk=0;this.flash=0;this.kt=0;this.kd=0;this.dt=0;this.dd=0;this.dcd=0;this.dcm=1;this.fu=0;this.fn=0;this.f2q=0;this.rp=0;this.rpt=0;this.inv=0;this.buf=null;this.cl=[];this.db=null;this.jb=0;this.jh=0;this.ph=null;this.bu=this.pbu||1;this.gd=100;this.gbt=99}
+constructor(ch,side){this.ch=ch;this.side=side;this.wins=0;this.ai={t:0,mv:0,blk:0,act:null};if(ch.sc)this.sc=ch.sc;this.reset()}
+reset(){this.x=this.side?W/2+170:W/2-170;this.y=GY;this.vx=0;this.vy=0;this.dir=this.side?-1:1;this.hp=this.ch.hp*(this.hm||1);this.lag=this.hp;this.mt=this.pmt||0;this.st='idle';this.t=0;this.atk=null;this.hit=false;this.stun=0;this.combo=0;this.cd=0;this.walk=0;this.flash=0;this.kt=0;this.kd=0;this.dt=0;this.dd=0;this.dcd=0;this.dcm=1;this.fu=0;this.fn=0;this.f2q=0;this.rp=0;this.rpt=0;this.pfx=0;this.inv=0;this.buf=null;this.cl=[];this.db=null;this.jb=0;this.jh=0;this.ph=null;this.bu=this.pbu||1;this.gd=100;this.gbt=99}
 pick(i,g){
  const fw=this.dir>0?i.r:i.l,bk=this.dir>0?i.l:i.r,dn=i.d;
  // 簡易操作：路線已打中第一招時，連按攻擊鍵自動出路線的下一招（奧義也能輕鬆打出）
@@ -19,13 +19,14 @@ cc(a,m){if(this.cl.includes(m))return false;if(a.cn===4)return m==='ex';if(a.cn=
  rcIn(i){const r=this.r3||(this.r3=[0,0,0]);['lp','hp','lk'].forEach((k,j)=>{if(i[k])r[j]=4;else if(r[j]>0)r[j]--});if(r[0]&&r[1]&&r[2]&&(i.lp||i.hp||i.lk)){r[0]=r[1]=r[2]=0;return true}return false}
  setBuf(m){const sp=x=>x==='sp'||x==='sp2'||x==='sp3'||x==='sp4'||x==='ex'||x==='asp'||x==='upper';if(this.buf&&sp(this.buf.m)&&!sp(m)&&this.buf.t>=7)return;this.buf={m,t:10}}
  // 衝刺冷卻（幀，從衝刺開始算）：一般衝刺 DCD，攻擊命中後的衝刺取消 DCDC
- dashGo(s,cd){this.dcd=this.dcm=G.mu&2?0:Math.round((cd||DCD)*(this.pdc||1));this.dcm=this.dcm||1;gho(this,colOf(this));this.st='dash';this.dt=13;this.dd=s;this.inv=s!==this.dir?7:0;this.vx=s*8.5;spark(this.x,GY-4,'#b9a8d8',6,1);snd(180,.1,'sine',.04,500)}
+ dashGo(s,cd){this.dcd=this.dcm=G.mu&2?0:Math.round((cd||DCD)*(this.pdc||1)*(this.ch.dcr||1));this.dcm=this.dcm||1;gho(this,colOf(this));this.st='dash';this.dt=13;this.dd=s;this.inv=s!==this.dir?7:0;this.vx=s*8.5;spark(this.x,GY-4,'#b9a8d8',6,1);snd(180,.1,'sine',.04,500)}
 start(m,nf){
  if(!nf&&m==='ex'&&this.mt<100&&this.mt>=50)m='sp';
  const ov=this.ch.mv&&this.ch.mv[m],so=this.sty&&styOf(this),a=Object.assign({key:m},ov&&ov.rep?{}:(MV[m]||this.ch[m]),ov,so&&so.mv&&so.mv[m]),air=this.y<GY-2;
  if(a.cn===undefined&&(m==='sp'||m==='sp2'||m==='sp3'||m==='sp4'||m==='asp'))a.cn=4;
  if(m!=='burst'&&MV[m]&&!!MV[m].air!==air){this.buf=null;return false}
  if(a.cost){const c=a.fin===2&&this.pf2c?this.pf2c:a.cost;if(this.mt<c){this.buf=null;return false}this.mt-=c}
+ if(a.selfd&&this.hp>1){this.hp=Math.max(1,this.hp-a.selfd);if(!NOFX)selfFx(this,a.selfd)} // 捨身：出招先扣自己的體力（不會因此倒下）
  this.st='atk';this.atk=a;this.t=0;this.hit=false;this.hc=0;this.f2q=0;this.hlt=0;this.pd=0;this.buf=null;if(nf)this.cl.push(m);else this.cl=[m];if(!air)this.vx=0;
  if(a.ex){G.hitstop=24;G.supEnd=performance.now()+850;G.supName=a.name;G.supSub=a.fin?'極・奧義':'';G.supCol=this.ch.col;G.supCh=chi(this.ch);G.supSide=this===p1?0:1;G.shake=10;snd(100,.5,'sawtooth',.1,800)}
  else sfx(/hp|hk|lunge|spin|upper|sweep|th/.test(m)?'heavy':'swoosh');
@@ -35,8 +36,8 @@ update(i,o){
  const ch=this.ch,g=this.y>=GY,wasAir=!g;
  if(this.flash>0)this.flash--;if(this.dcd>0)this.dcd--;if(this.rpt>0&&--this.rpt<=0)this.rp=0;const upE=i.u&&!this.pu;this.pu=i.u;if(this.jb>0)this.jb--;if(upE)this.jb=8;if(i.dash)this.db={d:i.dash,t:8};else if(this.db&&--this.db.t<=0)this.db=null;
  if(this.lag>this.hp)this.lag=Math.max(this.hp,this.lag-.35);
- if(this.pz>0){this.pz--;if(this.hp>1)this.hp=Math.max(1,this.hp-.07)}if(this.pw>0)this.pw--;if(this.wk>0)this.wk--;if(this.sl>0)this.sl--;
- {const fwN=this.dir>0?i.r:i.l;if(fwN&&!this.pfw&&g&&(this.st==='idle'||this.st==='walk'||(this.st==='block'&&this.stun===0)))this.pf=7;else if(this.pf>0)this.pf--;this.pfw=fwN}
+ if(this.pz>0){this.pz--;if(this.hp>1)this.hp=Math.max(1,this.hp-.07)}if(this.pw>0)this.pw--;if(this.pfx>0)this.pfx--;if(this.wk>0)this.wk--;if(this.sl>0)this.sl--;
+ {const fwN=this.dir>0?i.r:i.l;if(fwN&&!this.pfw&&g&&(this.st==='idle'||this.st==='walk'||(this.st==='block'&&this.stun===0)))this.pf=(this.ch.pfw||7)*(this.pfx>0?2:1);else if(this.pf>0)this.pf--;this.pfw=fwN}
  if(this.kd&&!g&&(i.lp||i.hp||i.lk||i.hk))this.tb=10;else if(this.tb>0)this.tb--;
  if(this.st==='block')this.gbt=0;else if(++this.gbt>60&&this.gd<100)this.gd=Math.min(100,this.gd+.25);
  if(this.bu&&this.st==='hit'&&i.th&&i.sp){this.bu--;this.stun=0;this.kd=0;this.st='idle';this.vy=Math.min(this.vy,0);this.buf=null;this.start('burst');this.buf=null;if(!NOFX)burstFx(this)}
@@ -66,6 +67,7 @@ update(i,o){
    if(a.float&&!g&&this.t>a.su&&this.t<=a.su+a.ac)this.vy=Math.min(this.vy,.6);
    if(a.heal&&this.t===a.su){this.hp=Math.min(this.ch.hp*(this.hm||1),this.hp+a.heal);if(!NOFX)healFx(this,a.heal)}
    if(a.buff&&this.t===a.su){this.pw=a.buff;if(!NOFX)buffFx(this)}
+   if(a.pfx&&this.t===a.su){this.pfx=a.pfx;if(!NOFX)pfxFx(this)}
    if(a.dive&&this.t>=a.su&&!g){this.vy=Math.max(this.vy,12);this.vx=this.dir*5}
    if(a.lift&&this.t===a.su+1&&g){this.vy=a.lift;this.vx=this.dir*2.5;snd(250,.2,'sine',.05,700)}
    if(a.type==='proj'&&(this.t===a.su||(a.n2&&this.t===a.su+9))){projs.push({k:a.key,low:a.low,gr:a.gr,x:this.x+this.dir*(a.wl?(a.dist||70):50),y:a.wl?GY-50:this.y-(a.low?18:a.vy?60:this.t>a.su?96:72),vx:this.dir*a.spd,vy:a.vy||0,own:this,big:a.big,ret:a.ret,hm:a.hm,wl:a.wl,ph:a.ph,a:{d:a.d,kb:a.pkb||7,st:22,key:'sp',mk:a.key,launch:a.launch,knock:a.knock,ex:a.ex,psn:a.psn,low:a.low,wk:a.wk,sl:a.sl,ls:a.ls},life:a.life||(a.low?80:140)});sfx('proj')}
@@ -111,10 +113,11 @@ tryHit(o){
 getHit(src,a,px){
  if(this.st==='down'||this.st==='ko'||(this.st==='dash'&&this.inv>0)||(this.atk&&this.atk.inv&&this.t<=(this.atk.iv||this.atk.su+3)))return false;
  if(a.throw&&(this.y<GY||this.st==='hit'))return false;
- if(this.pf>0&&!a.throw&&this.y>=GY&&(this.st==='idle'||this.st==='walk'||this.st==='block')){this.pf=0;this.stun=0;this.st='idle';this.mt=Math.min(100,this.mt+8);G.hitstop=Math.max(G.hitstop,14);if(!NOFX){parryFx(this,px);achEv('parry',this)};return 'p'}
+ if(this.pf>0&&!a.throw&&this.y>=GY&&(this.st==='idle'||this.st==='walk'||this.st==='block')){this.pf=0;this.stun=0;this.st='idle';this.mt=Math.min(100,this.mt+(this.ch.pmg||8));G.hitstop=Math.max(G.hitstop,14);if(!NOFX){parryFx(this,px);achEv('parry',this)};return 'p'}
  if(this.st==='atk'&&this.atk&&this.atk.counter&&this.t>this.atk.su&&this.t<=this.atk.su+this.atk.ac&&!a.throw){
-  ctrFx(this);this.atk=Object.assign({key:'ctr'},CTR);this.t=CTR.su;this.hit=false;this.cl.push('ctr');this.dir=px>=this.x?1:-1;
-  if(Math.abs(src.x-this.x)<140&&src.st!=='ko'&&src.st!=='down'&&src.getHit(this,this.atk,this.x))this.hit=true;
+  const CD=this.atk.ctr||CTR; // 反擊招式可以自訂反打內容（例如鏡的萬華鏡是多段）
+  ctrFx(this);this.atk=Object.assign({key:'ctr'},CD);this.t=CD.su;this.hit=false;this.hc=0;this.hlt=CD.su;this.cl.push('ctr');this.dir=px>=this.x?1:-1;
+  if(Math.abs(src.x-this.x)<140&&src.st!=='ko'&&src.st!=='down'&&src.getHit(this,this.atk,this.x)){this.hit=true;this.hc=1}
   G.hitstop=Math.max(G.hitstop,10);return true}
  if(a.throw&&(a.key==='th'||a.key==='th2')&&((this.st==='atk'&&this.atk&&(this.atk.key==='th'||this.atk.key==='th2'))||(this.buf&&(this.buf.m==='th'||this.buf.m==='th2')&&this.buf.t>=5))){
   const sg=this.x>=px?1:-1;this.vx=sg*7;src.vx=-sg*7;this.stun=14;src.stun=14;this.st='hit';src.st='hit';this.atk=null;src.atk=null;this.buf=null;src.buf=null;

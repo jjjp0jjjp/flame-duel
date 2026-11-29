@@ -12,7 +12,8 @@ function inputs(hs){
  return[a,b];
 }
 // ===== 選角卡片 =====
-const STAT=[['體力','hp',90,128],['速度','spd',3,5.1],['跳躍','jmp',12.5,16.2]];
+const GCOL=5; // 選角格子一列幾格（和 #grid 的 CSS 一致）
+const STAT=[['體力','hp',60,155],['速度','spd',2.3,5.8],['跳躍','jmp',11,17]];
 const THUMB=[];
 function makeThumbs(){CH.forEach((ch,i)=>{const c=document.createElement('canvas');c.width=120;c.height=144;
  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,240,288);portrait(ch,'idle',120,272,1.25,1);ctx.restore();
@@ -34,7 +35,7 @@ function selUI(){
  [...g.children].forEach((b,i)=>{const a=sel[0]===i,c=sel[1]===i;b.classList.toggle('p1',a);b.classList.toggle('p2',c);b.classList.toggle('cur',sel[PT]===i);b.querySelector('.b1').style.display=a?'':'none';b.querySelector('.b2').style.display=c?'':'none'});
  [...$('ptabs').querySelectorAll('[data-p]')].forEach(b=>b.classList.toggle('on',+b.dataset.p===PT));
  const i=selUI.hv>=0?selUI.hv:sel[PT],ch=CH[i];
- $('pvinfo').innerHTML='<h3 style="color:'+ch.col+'">'+ch.n+'</h3><div>'+ch.ds+'</div>'+STAT.map(s=>'<div class="st"><span>'+s[0]+'</span><i><u style="width:'+Math.round(100*(ch[s[1]]-s[2])/(s[3]-s[2]))+'%;background:'+ch.col+'"></u></i><span>'+ch[s[1]]+'</span></div>').join('')+'<div class="ps">被動：'+CHM[i].p+'</div><div class="mv" style="color:#ffd27a">連段奧義：'+routeText(i)+'</div><div class="mv">基本技：'+BKEYS.slice(0,4).map(k=>ch.nm[k]).join('・')+'</div><div class="mv">'+CHM[i].m.slice(0,3).map(x=>x[0]+' '+x[1].replace(/（.*）/,'')).join('　')+'</div>';
+ $('pvinfo').innerHTML='<h3 style="color:'+ch.col+'">'+ch.n+'</h3><div>'+ch.ds+'</div>'+STAT.map(s=>'<div class="st"><span>'+s[0]+'</span><i><u style="width:'+Math.max(4,Math.min(100,Math.round(100*(ch[s[1]]-s[2])/(s[3]-s[2]))))+'%;background:'+ch.col+'"></u></i><span>'+ch[s[1]]+'</span></div>').join('')+'<div class="ps">被動：'+CHM[i].p+'</div><div class="mv" style="color:#ffd27a">連段奧義：'+routeText(i)+'</div><div class="mv">基本技：'+BKEYS.slice(0,4).map(k=>ch.nm[k]).join('・')+'</div><div class="mv">'+CHM[i].m.slice(0,3).map(x=>x[0]+' '+x[1].replace(/（.*）/,'')).join('　')+'</div>';
  styUI();
  $('vsline').innerHTML='<span style="color:'+CH[sel[0]].col+'">P1 '+CH[sel[0]].n+'</span>　VS　<span style="color:'+CH[sel[1]].col+'">'+CH[sel[1]].n+' P2</span>';
  [...$('dfseg').children].forEach(b=>b.classList.toggle('on',+b.dataset.v===G.diff));
@@ -55,7 +56,7 @@ $('rnd').onclick=()=>{sel[PT]=Math.random()*CH.length|0;snd(700,.08,'triangle',.
 selUI.hv=-1;
 // 方向鍵在選單上移動選角游標（焦點不在輸入框時）
 addEventListener('keydown',e=>{if(G.phase!=='menu'||$('menu').style.display==='none'||KCAP)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;
- const mv={ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4}[e.code];if(mv===undefined)return;e.preventDefault();sel[PT]=(sel[PT]+mv+CH.length)%CH.length;lab()});
+ const mv={ArrowLeft:-1,ArrowRight:1,ArrowUp:-GCOL,ArrowDown:GCOL}[e.code];if(mv===undefined)return;e.preventDefault();sel[PT]=(sel[PT]+mv+CH.length)%CH.length;lab()});
 // ===== 訓練模式 =====
 const DUM=['站立','蹲防','隨機防禦','跳躍','防後反擊','重播錄製'];
 const TR={dm:0,rec:0,buf:[],pi:0,rb:0,ra:null,ps:0,tr:-1,seq:[],ok:0,okT:0};
@@ -116,7 +117,11 @@ const TRIALS=[
  [['lp','hp'],['lp','lk','hk'],['jab','lunge','sp'],['lp','hp','sp3']],
  [['lp','hp'],['lp','lk','hk'],['jab','push','sp3'],['lp','hp','ex']],
  [['lp','hp'],['lp','lk','hk'],['lp','lk','sp2'],['lp','hp','ex']],
- [['lp','hp'],['lp','lk','hk'],['jab','lunge','sp'],['upper','ap']]];
+ [['lp','hp'],['lp','lk','hk'],['jab','lunge','sp'],['upper','ap']],
+ [['lp','hp'],['lk','lunge'],['lk','sp3'],['jab','bhp']],
+ [['lp','hp'],['lk','hk','sp'],['jab','lunge','sp'],['lp','hp','ex']],
+ [['lp','hp'],['lk','push','sp'],['jab','lunge','sp2'],['lp','hp','ex']],
+ [['lp','hp'],['lk','hk'],['jab','sp2'],['lp','bhp']]];
 // 每位角色多一題：打出連段奧義
 TRIALS.forEach((L,c)=>{if(ROUTE[c])L.push([...ROUTE[c],'fin'],[...ROUTE[c],'fin','fin2'])});
 const routeText=c=>ROUTE[c]?ROUTE[c].map(routeName).join(' → ')+'　⇒ '+CH[c].nm.fin:'';
@@ -232,7 +237,11 @@ const CHM=[
  {p:'劍技：重拳、重腳距離較長',m:[['必殺','居合斬（穿到對手背後）'],['→+必殺','飛燕斬（快速劍氣）'],['←+必殺','破甲斬（被擋也會破防）'],['空中 必殺','十字斬（兩段）'],['↓+必殺','一閃']]},
  {p:'吸魂：每次命中回復少量體力',m:[['必殺','魂球（追蹤）'],['→+必殺','詛咒陣（對手傷害 -25%）'],['←+必殺','吸魂掌（大量回復）'],['空中 必殺','墜魂（追蹤）'],['↓+必殺','黃泉之門（五段、吸血、詛咒）']]},
  {p:'狂暴：體力低於 35% 時傷害 +30%',m:[['必殺','飛撲（跳起指令投）'],['→+必殺','撕咬（四段）'],['←+必殺','咆哮（震開對手、吸走 30 氣）'],['空中 必殺','重壓'],['↓+必殺','狂獸亂舞（七段、霸體）']]},
- {p:'鷹眼：箭速極快',m:[['必殺','速射（中箭後移動變慢）'],['→+必殺','拋射（拋物線、擊倒）'],['←+必殺','後躍射（邊跳開邊射）'],['空中 必殺','箭雨（兩發）'],['↓+必殺','天羽箭雨（五發）']]}];
+ {p:'鷹眼：箭速極快',m:[['必殺','速射（中箭後移動變慢）'],['→+必殺','拋射（拋物線、擊倒）'],['←+必殺','後躍射（邊跳開邊射）'],['空中 必殺','箭雨（兩發）'],['↓+必殺','天羽箭雨（五發）']]},
+ {p:'巨體：體力 150、體型大、重攻擊霸體、幾乎打不退；但最慢、衝刺冷卻較長',m:[['必殺','巨人投（指令投）'],['→+必殺','震地波（下段）'],['←+必殺','巨掌衝（霸體）'],['空中 必殺','巨體墜（霸體）'],['↓+必殺','天崩地裂（指令投）']]},
+ {p:'玉碎：傷害全角色最高、低體力時再 +30%；但體力只有 68',m:[['必殺','燼閃（突進斬）'],['→+必殺','灰燼彈（燒傷）'],['←+必殺','捨身擊（扣自己 6 體力、霸體）'],['空中 必殺','墜燼'],['↓+必殺','玉碎（一擊重傷）']]},
+ {p:'神速：最快的移動與出招、體型小、二段跳、衝刺冷卻減半；但每下都輕、體力 80',m:[['必殺','音速突（三段突進）'],['→+必殺','燕翔蹴（跳躍四連踢）'],['←+必殺','殘像步（瞬移到背後）'],['空中 必殺','空中連蹴'],['↓+必殺','神速百連（十二段）']]},
+ {p:'後發：精準招架時間 12 幀（一般 7 幀）、招架成功多回 20 氣；但主動出手很弱',m:[['必殺','明鏡（反擊架勢）'],['→+必殺','流水掌（推遠）'],['←+必殺','映身（瞬移到背後）'],['空中 必殺','空鏡（空中反擊）'],['↓+必殺','萬華鏡（反擊成功後六連擊）']]}];
 // 指令技清單（每個角色不同）
 const CMDK=[['jab','→+輕拳'],['lunge','→+重拳'],['push','→+輕腳'],['spin','→+重腳'],['flip','←+重腳'],['upper','↓+輕拳'],['dhp','↓+重拳'],['dlk','↓+輕腳'],['blp','←+輕拳'],['bhp','←+重拳'],['ahp','空中 重拳']];
 const cmdTag=a=>a.burn?'（燃燒）':a.thru?'（穿身）':a.knock?'（擊倒）':a.launch&&!a.lift?'（擊飛）':a.gb?'（削防）':a.drain?'（吸氣）':a.chip?'（削血）':a.hs?'（麻痺）':a.ovh?'（中段）':a.low?'（下段）':a.hits?'（'+a.hits+'段）':a.arm?'（霸體）':a.nohit?'（閃避）':a.kb<0?'（拉近）':a.rev?'（打到身後）':a.psn?'（中毒）':a.wk?'（詛咒）':a.ls?'（吸血）':a.sl?'（緩速）':a.type==='proj'?'（射擊）':a.hop?'（跳起）':'';

@@ -1,5 +1,5 @@
 // ===== 每位角色專屬的基本技：輕拳、重拳、輕腳、重腳、空拳、飛踢 =====
-// 依角色順序（烈 鋼 影 雷 岩 霜 嵐 月 拳 蠍 蝶 機 刃 巫 獸 羽）。數值以共通的 MV 為底再覆寫，
+// 依角色順序（烈 鋼 影 雷 岩 霜 嵐 月 拳 蠍 蝶 機 刃 巫 獸 羽 巨 燼 隼 鏡）。數值以共通的 MV 為底再覆寫，
 // 取消等級維持一致（輕攻擊 cn1、重攻擊 cn2），連段規則不變；掃堂腿與投技是共通系統，不在這裡。
 const BASIC=[
  // 烈：火焰。輕快、重拳是近身衝肘、重腳迴旋踢擊倒；命中帶燃燒
@@ -33,13 +33,21 @@ const BASIC=[
  // 獸：野獸。爪擊前撲、撕咬兩段吸血、飛撲爪擊倒
  {lp:['爪擊',{d:6,su:3,vx:3,anim:'claw',fx:'claw'}],hp:['撕咬',{d:6,su:7,ac:8,rc:13,r:76,hits:2,gap:4,ls:.15,anim:'bite',fx:'claw'}],lk:['獸踢',{d:8,su:5,kb:-2,anim:'front',fx:'claw'}],hk:['飛撲爪',{d:13,su:9,rc:18,vx:7,r:96,knock:1,anim:'claw',fx:'claw'}],ap:['空爪',{d:8,su:3,anim:'aclaw',fx:'claw'}],ak:['獸落',{d:12,su:6,knock:1,anim:'adive',fx:'claw'}]},
  // 羽：弓。弓背大幅擊退、鷹踢緩速，輕快牽制
- {lp:['弓柄擊',{d:5,su:3,anim:'jab',fx:'feather'}],hp:['弓背揮',{d:10,su:7,r:98,kb:13,anim:'bowswing',fx:'feather'}],lk:['輕躍踢',{d:6,su:4,r:92,anim:'front',fx:'feather'}],hk:['鷹踢',{d:12,su:8,r:112,h:-72,sl:30,anim:'axe',fx:'feather'}],ap:['空肘',{d:6,su:3,anim:'aelbow',fx:'feather'}],ak:['羽落',{d:9,su:5,h:-22,sl:20,anim:'adive',fx:'feather'}]}];
+ {lp:['弓柄擊',{d:5,su:3,anim:'jab',fx:'feather'}],hp:['弓背揮',{d:10,su:7,r:98,kb:13,anim:'bowswing',fx:'feather'}],lk:['輕躍踢',{d:6,su:4,r:92,anim:'front',fx:'feather'}],hk:['鷹踢',{d:12,su:8,r:112,h:-72,sl:30,anim:'axe',fx:'feather'}],ap:['空肘',{d:6,su:3,anim:'aelbow',fx:'feather'}],ak:['羽落',{d:9,su:5,h:-22,sl:20,anim:'adive',fx:'feather'}]},
+ // 巨：每招都又慢又重、距離長
+ {lp:['巨掌',{d:9,su:6,rc:9,r:96,kb:3,anim:'palm',fx:'rock'}],hp:['重錘拳',{d:18,su:13,ac:4,rc:17,r:104,kb:6,anim:'hammer',fx:'rock'}],lk:['重腿',{d:10,su:8,r:100,kb:3,anim:'front',fx:'rock'}],hk:['巨踏',{d:19,su:14,rc:20,r:100,kb:12,knock:1,anim:'stomp',fx:'rock'}],ap:['巨肘',{d:11,su:5,anim:'aelbow',fx:'rock'}],ak:['巨膝',{d:15,su:7,r:72,anim:'aknee',fx:'rock'}]},
+ // 燼：傷害全角色最高
+ {lp:['燼拳',{d:8,su:3,anim:'jab',fx:'fire'}],hp:['重燼',{d:16,su:8,ac:4,rc:14,r:84,kb:9,anim:'straight',fx:'fire'}],lk:['燼腳',{d:9,su:4,r:94,anim:'front',fx:'fire'}],hk:['燼迴踢',{d:17,su:10,ac:5,rc:18,r:106,h:-72,knock:1,anim:'round',fx:'fire'}],ap:['空燼拳',{d:9,su:3,anim:'aelbow',fx:'fire'}],ak:['燼落',{d:14,su:5,h:-20,anim:'adive',fx:'fire'}]},
+ // 隼：全角色最快，但每下都輕
+ {lp:['迅拳',{d:3.5,su:2,rc:4,r:80,anim:'jab',fx:'wind'}],hp:['三連拳',{d:3.2,su:4,ac:12,rc:10,r:84,hits:3,gap:4,anim:'double',fx:'wind'}],lk:['迅踢',{d:4,su:2,rc:5,r:90,anim:'front',fx:'wind'}],hk:['旋踢',{d:8,su:6,rc:12,r:100,anim:'round',fx:'wind'}],ap:['空迅',{d:4,su:2,anim:'aelbow',fx:'wind'}],ak:['翔落',{d:6.5,su:3,h:-18,anim:'adive',fx:'wind'}]},
+ // 鏡：主動出手很弱，靠反擊與招架
+ {lp:['鏡拳',{d:4.5,su:3,anim:'jab',fx:'ice'}],hp:['水月掌',{d:9,su:7,ac:4,rc:13,r:86,kb:10,anim:'palm',fx:'ice'}],lk:['鏡腳',{d:5,su:4,r:92,anim:'front',fx:'ice'}],hk:['月輪踢',{d:10,su:9,ac:5,rc:16,r:104,h:-72,anim:'round',fx:'ice'}],ap:['空鏡掌',{d:5,su:3,anim:'apalm',fx:'ice'}],ak:['落鏡',{d:8,su:5,h:-20,anim:'adive',fx:'ice'}]}];
 const BKEYS=['lp','hp','lk','hk','ap','ak'];
 BASIC.forEach((c,i)=>{const ch=CH[i];if(!ch)return;ch.mv=ch.mv||{};ch.nm=ch.nm||{};for(const k of BKEYS){if(!c[k])continue;ch.nm[k]=c[k][0];ch.mv[k]=Object.assign({rep:1},MV[k],c[k][1])}});
 // ===== 指令技的動作與特效：依招式性質＋角色武器自動挑選（已指定 anim 的不動）=====
-const ELEM=['fire','metal','dark','elec','rock','ice','wind','staff','impact','poison','petal','jet','blade','soul','claw','feather'];
+const ELEM=['fire','metal','dark','elec','rock','ice','wind','staff','impact','poison','petal','jet','blade','soul','claw','feather','rock','fire','wind','ice'];
 // 武器風格：棍（月）、刀（刃）、爪（蠍、獸）、扇（蝶）、弓（羽）、掌（雷、巫）
-const WPN={7:'staff',12:'blade',9:'claw',14:'claw',10:'fan',15:'bow',3:'palm',13:'palm'};
+const WPN={7:'staff',12:'blade',9:'claw',14:'claw',10:'fan',15:'bow',3:'palm',13:'palm',19:'palm'};
 const CMDKEYS=['jab','lunge','push','spin','flip','upper','dhp','dlk','blp','bhp','ahp'];
 const KICK={push:1,spin:1,flip:1,dlk:1};
 // 是不是腳技：看招式名稱（有些角色的腳類按鍵其實是拳技或武器技，例如拳的「左右連拳」）

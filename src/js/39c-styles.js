@@ -17,7 +17,11 @@ const STY=[
  {n:'拔刀',d:'傷害大幅提高，但體力較少',dm:1.1,hp:.9},
  {n:'咒縛',d:'重拳命中會弱化對手（傷害 -25%），自己傷害略低',dm:.97,mv:{hp:{wk:150}}},
  {n:'狂獸',d:'傷害更高，但集氣較慢',dm:1.02,mg:.8},
- {n:'遊擊',d:'移動更快、傷害略高，體力略少',spd:1.12,hp:.98,dm:1.02}];
+ {n:'遊擊',d:'移動更快、傷害略高，體力略少',spd:1.12,hp:.98,dm:1.02},
+ {n:'不動',d:'體力更多但更慢',hp:1.08,spd:.92},
+ {n:'殘火',d:'體力多一點，傷害略低',hp:1.12,dm:.93},
+ {n:'流星',d:'更快、傷害略高，但更脆',spd:1.06,hp:.95,dm:1.03},
+ {n:'水鏡',d:'集氣更快、傷害略低',mg:1.3,dm:.96}];
 let SST=[0,0];try{const o=JSON.parse(localStorage.getItem('fd_sty')||'null');if(Array.isArray(o))SST=[o[0]?1:0,o[1]?1:0]}catch(e){}
 function styOf(f){return f.sty?STY[CH.indexOf(f.ch)]:null}
 function stySet(f,s){const st=s?STY[CH.indexOf(f.ch)]:null;f.sty=st?1:0;f.sdm=st&&st.dm||1;f.smg=st&&st.mg||1;f.sspd=st&&st.spd||1;f.hm=(f.hm||1)*(st&&st.hp||1);if(f.hm===1)delete f.hm;f.reset()}

@@ -18,6 +18,7 @@ const SCENES = {
   'hud-classic': () => { ART = 0; OLW = 1; OUTX = 0; fight(0, 1, 0); hitFor(12) },
   'round-text': () => { ART = 1; OLW = 1.6; OUTX = 2.4; sel[0] = 2; sel[1] = 5; G.stage = 4; startGame(2); G.vs = 0; for (let i = 0; i < 25; i++) step(); return 'keepMsg' },
   ...Object.fromEntries([0, 1, 2, 3, 4, 5, 6, 7].map((i) => ['chars-' + i + '-' + (i + 8), `() => { fight(${i}, ${i + 8}, ${i % 5}); pose(p1, 'sp', 2); pose(p2, 'hk', 1) }`])),
+  ...Object.fromEntries([16, 17].map((i) => ['chars-' + i + '-' + (i + 2), `() => { fight(${i}, ${i + 2}, ${i % 5}); pose(p1, 'sp', 2); pose(p2, 'hk', 1) }`])),
   'hazard-volcano': () => { HZ = 1; fight(0, 4, 3); human = () => NI; while (G.frame % VC !== 432) step(); HZ = 0 },
   'hazard-harbor': () => { HZ = 1; fight(6, 9, 1); HZ = 0 },
   'training': () => { sel[0] = 3; sel[1] = 0; G.stage = 2; startGame(3); G.vs = 0; while (G.phase !== 'fight') step(); let k = 0; human = (K) => Object.assign({}, NI, K === K1 ? (k % 9 === 0 ? { lp: 1 } : k % 9 === 4 ? { hp: 1 } : { r: 1 }) : {}); for (let i = 0; i < 60; i++) { step(); if (G.hitstop === 0) k++ } human = () => NI },

@@ -31,7 +31,7 @@ h1{filter:drop-shadow(0 0 22px #ff4d4d55);background-size:100% 200%;animation:sh
 #mmain{display:grid;gap:14px;width:100%;max-width:1120px;grid-template-columns:1fr}
 @media (min-width:900px){#mmain{grid-template-columns:1.12fr 1fr;align-items:start}}
 .panel{background:linear-gradient(160deg,#151832e6,#0b0b1ee6);border:1px solid #3a4080;border-radius:18px;padding:14px;box-shadow:0 12px 40px #0009}
-#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;background:#04050c;border:1px solid #2a2f5a;border-radius:8px}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:4px;background:#04050c;border:1px solid #2a2f5a;border-radius:8px}
 .cell{position:relative;aspect-ratio:1;padding:0;border:0;border-radius:3px;overflow:hidden;line-height:0;filter:brightness(.72) saturate(.8);transition:filter .12s}
 .cell:hover,.cell.p1,.cell.p2{filter:none}.cell canvas{width:100%;height:100%;display:block;max-width:none;background:none}
 .cell .nm{position:absolute;left:0;right:0;bottom:0;padding:10px 6px 3px;line-height:1.1;font-weight:900;font-size:17px;text-align:left;text-shadow:0 1px 3px #000;background:linear-gradient(transparent,#000d)}
@@ -83,7 +83,7 @@ body.art .mode.hot::after{top:4px;right:16px}body.art .cell{border-radius:0}body
  #stick{background:#161a3366;width:calc(var(--pb)*2.4);height:calc(var(--pb)*2.4)}
 }
 /* 矮螢幕（手機橫放）的選單：角色格子 8 欄、左右兩欄排版 */
-@media (max-height:520px) and (orientation:landscape){#menu{padding:10px 12px}h1{font-size:34px}.sub{margin-bottom:6px}#mmain{grid-template-columns:1.1fr 1fr;align-items:start}#grid{grid-template-columns:repeat(8,1fr)}.cell .nm{font-size:11px}}
+@media (max-height:520px) and (orientation:landscape){#menu{padding:10px 12px}h1{font-size:34px}.sub{margin-bottom:6px}#mmain{grid-template-columns:1.1fr 1fr;align-items:start}#grid{grid-template-columns:repeat(10,1fr)}.cell .nm{font-size:11px}}
 input{font:inherit;background:var(--pn);color:var(--fg);border:2px solid var(--bd);border-radius:10px;padding:8px 12px;width:130px;text-align:center;text-transform:lowercase}
 textarea{width:100%;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--pn);color:var(--fg);border:2px solid var(--bd);border-radius:10px;padding:8px;resize:none;word-break:break-all;margin:4px 0}
 #net .lb{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
@@ -302,7 +302,7 @@ function raySpr(c){c=hex6(c);const k='r'+c;let s=GLW.get(k);if(s)return s;s=docu
 const glow=(x,y,r,c,a)=>{const o=ctx.globalCompositeOperation,ga=ctx.globalAlpha;ctx.globalCompositeOperation='lighter';if(a!==undefined)ctx.globalAlpha=ga*a;ctx.drawImage(glowSpr(c),x-r,y-r,r*2,r*2);ctx.globalCompositeOperation=o;ctx.globalAlpha=ga};
 const flare=(x,y,c,s,l)=>P({t:'fl',x,y,c,s:CALM?s*.55:s,l:l||8,g:0,dr:1,rot:Math.random()*.6-.3});
 const fxLo=()=>QM===3||(QM===0&&QA>=2);
-const PGL=['#ff8a2a','#7fd6ff','#b46bff','#ffe680',null,'#9fe8ff','#7fffc0',null,null,'#a3e635','#ff9ff3','#ff9f1c','#e9ecef','#2a9d8f',null,'#4361ee']; // 各角色飛行道具的光色（岩是石頭，不發光）
+const PGL=['#ff8a2a','#7fd6ff','#b46bff','#ffe680',null,'#9fe8ff','#7fffc0',null,null,'#a3e635','#ff9ff3','#ff9f1c','#e9ecef','#2a9d8f',null,'#4361ee',null,'#ff6b35','#ffd60a','#a8dadc']; // 各角色飛行道具的光色（岩是石頭，不發光）
 // ---- 招式動作特效(每幀,攻擊進行中)
 function fxMove(f,a,g){
  const li=li_(f),k=a.key,t=f.t,d=f.dir,x=f.x,y=f.y,act=t>a.su&&t<=a.su+a.ac,ex=x+d*a.r*.9,ey=y+(a.h||-70);
@@ -559,6 +559,33 @@ CH.push(
  sp2:{type:'proj',d:14,su:12,ac:1,rc:20,spd:7,vy:-10,gr:.45,knock:1,cost:50},
  sp3:{type:'proj',d:11,su:8,ac:1,rc:18,spd:13,hop:-11,hvx:-6,cost:50},
  asp:{type:'proj',d:8,su:6,ac:1,rc:14,spd:9,vy:7,n2:1,cost:50}});
+// ===== 極端角色：巨（超重量、霸體）、燼（玻璃大砲）、隼（神速、小體型）、鏡（反擊專家）=====
+// 新欄位：sc 體型倍率（被打的範圍跟著縮放）、dcr 衝刺冷卻倍率、pfw 精準招架幀數、pmg 招架回氣、selfd 出招扣自己體力、ctr 自訂反擊、pfx 招架時間加倍
+CH.push(
+{n:'巨',ds:'巨體・霸體',col:'#8d6e63',col2:'#efebe9',spd:2.5,jmp:11.5,hp:150,w:1.35,sc:1.22,armor:1,ar:.5,kbr:.45,dcr:1.5,
+ sp:{d:26,su:9,ac:5,rc:26,r:80,h:-70,st:42,kb:12,throw:1,cost:50},
+ ex:{d:44,su:8,ac:4,rc:34,r:92,h:-70,st:50,kb:16,throw:1,knock:1,ex:1,cost:100,name:'天崩地裂'},
+ sp2:{type:'proj',d:15,su:16,ac:1,rc:26,spd:6,low:1,knock:1,cost:50},
+ sp3:{d:20,su:14,ac:5,rc:24,vx:6,r:100,h:-80,st:28,kb:16,arm:1,cost:50},
+ asp:{d:22,su:8,ac:40,rc:12,r:84,h:-24,st:30,kb:10,knock:1,air:1,dive:1,arm:1,cost:50}},
+{n:'燼',ds:'玉碎・一擊',col:'#e63946',col2:'#ffd6a5',spd:4.2,jmp:14.5,hp:68,w:.95,rg:1,
+ sp:{d:20,su:9,ac:6,rc:24,vx:14,r:84,h:-78,st:26,kb:10,cost:50},
+ ex:{d:50,su:12,ac:5,rc:40,vx:16,r:96,h:-78,st:40,kb:16,launch:1,ex:1,cost:100,name:'玉碎'},
+ sp2:{type:'proj',d:17,su:12,ac:1,rc:24,spd:10,burn:60,cost:50},
+ sp3:{d:26,su:16,ac:5,rc:28,r:100,h:-80,st:30,kb:14,arm:1,selfd:6,knock:1,cost:50},
+ asp:{d:16,su:6,ac:30,rc:10,r:80,h:-24,st:26,kb:8,knock:1,air:1,dive:1,cost:50}},
+{n:'隼',ds:'神速・連擊',col:'#ffd60a',col2:'#fff3b0',spd:5.6,jmp:16.5,hp:80,w:.85,sc:.86,dj:1,dcr:.5,
+ sp:{d:5,su:4,ac:16,rc:16,vx:16,r:80,h:-76,st:16,kb:3,hits:3,gap:5,cost:50},
+ ex:{d:3.2,su:6,ac:44,rc:28,vx:6,r:96,h:-76,st:20,kb:2,hits:12,gap:3,launch:1,ex:1,cost:100,name:'神速百連'},
+ sp2:{d:4,su:4,ac:18,rc:16,r:90,h:-60,st:15,kb:2,hits:4,gap:4,hop:-9,vx:5,cost:50},
+ sp3:{d:10,su:8,ac:4,rc:16,r:80,h:-78,st:20,kb:6,tele:1,cost:50},
+ asp:{d:5,su:3,ac:16,rc:6,r:80,h:-50,st:16,kb:3,air:1,hits:3,gap:5,cost:50}},
+{n:'鏡',ds:'後發・反擊',col:'#a8dadc',col2:'#f1faee',spd:3.4,jmp:14,hp:102,w:1,pfw:12,pmg:20,
+ sp:{d:0,su:2,ac:22,rc:16,r:60,h:-70,st:0,kb:0,counter:1,ctr:{d:24,su:2,ac:3,rc:18,r:90,h:-70,st:34,kb:14,launch:1,cn:4},cost:50},
+ ex:{d:0,su:2,ac:30,rc:24,r:60,h:-70,st:0,kb:0,counter:1,ex:1,cost:100,name:'萬華鏡',ctr:{d:9,su:2,ac:24,rc:24,r:100,h:-70,st:36,kb:3,hits:6,gap:4,launch:1,cn:0,ex:1}},
+ sp2:{d:12,su:8,ac:5,rc:18,vx:5,r:90,h:-80,st:24,kb:16,cost:50},
+ sp3:{d:10,su:10,ac:4,rc:16,r:80,h:-78,st:22,kb:8,tele:1,cost:50},
+ asp:{d:0,su:2,ac:16,rc:8,r:60,h:-60,st:0,kb:0,counter:1,air:1,ctr:{d:16,su:2,ac:3,rc:14,r:84,h:-60,st:28,kb:10,knock:1,cn:4},cost:50}});
 // ===== 每個角色專屬的指令技：→+輕拳 jab、→+重拳 lunge、→+輕腳 push、→+重腳 spin、←+重腳 flip、↓+拳 upper =====
 // 特性：ovh 中段（要站著擋）、low 下段（要蹲著擋）、hits 多段、arm 起手霸體、hop 跳起攻擊、kb<0 拉近、psn 中毒、rev 打到身後、nohit 純移動
 const CMD=[
@@ -577,7 +604,11 @@ const CMD=[
  {jab:['柄擊',{d:7,su:5,ac:3,rc:10,r:96,h:-84,st:16,kb:5,cn:1}],lunge:['踏込斬',{d:12,su:9,ac:5,rc:16,r:108,h:-80,st:21,kb:8,vx:7,cn:2}],push:['下段斬',{d:8,su:7,ac:4,rc:14,r:108,h:-12,st:18,kb:5,low:1,cn:1}],spin:['唐竹割',{d:15,su:15,ac:4,rc:20,r:104,h:-70,st:23,kb:6,ovh:1,cn:2}],flip:['燕返',{d:6,su:7,ac:10,rc:16,r:100,h:-76,st:19,kb:5,hits:2,gap:5,cn:2}],upper:['逆袈裟',{d:13,su:5,ac:7,rc:22,r:80,h:-110,st:28,kb:3,launch:1,lift:-10,cn:3}]},
  {jab:['咒指',{d:6,su:5,ac:3,rc:10,r:100,h:-84,st:15,kb:3,wk:120,cn:1}],lunge:['魂肘',{d:10,su:8,ac:5,rc:15,r:90,h:-84,st:20,kb:7,vx:5,ls:.3,cn:2}],push:['鬼腳',{d:7,su:6,ac:4,rc:13,r:100,h:-12,st:17,kb:5,low:1,cn:1}],spin:['降咒',{d:12,su:13,ac:5,rc:18,r:96,h:-70,st:22,kb:6,ovh:1,wk:180,cn:2}],flip:['幽步',{d:0,su:1,ac:14,rc:6,r:0,vx:-8,inv:1,iv:12,nohit:1,cn:0}],upper:['昇魂',{d:12,su:5,ac:7,rc:22,r:62,h:-112,st:28,kb:3,launch:1,inv:1,lift:-11,cn:3}]},
  {jab:['爪擊',{d:8,su:5,ac:3,rc:10,r:96,h:-84,st:16,kb:4,cn:1}],lunge:['頭鎚',{d:14,su:11,ac:5,rc:18,r:84,h:-90,st:23,kb:12,arm:1,vx:6,cn:2}],push:['低掃爪',{d:8,su:7,ac:4,rc:14,r:100,h:-14,st:18,kb:5,low:1,cn:1}],spin:['熊掌落',{d:16,su:15,ac:4,rc:20,r:92,h:-70,st:24,kb:8,ovh:1,cn:2}],flip:['迴身尾擊',{d:12,su:9,ac:5,rc:16,r:100,h:-60,st:22,kb:15,cn:2}],upper:['撈爪',{d:14,su:6,ac:7,rc:22,r:70,h:-108,st:30,kb:3,launch:1,lift:-10,cn:3}]},
- {jab:['弓尾擊',{d:6,su:4,ac:3,rc:9,r:110,h:-84,st:15,kb:4,cn:1}],lunge:['肘打',{d:10,su:8,ac:5,rc:14,r:88,h:-84,st:20,kb:8,vx:6,cn:2}],push:['掃腿',{d:7,su:6,ac:4,rc:13,r:104,h:-12,st:17,kb:5,low:1,cn:1}],spin:['鷹落踢',{d:12,su:9,ac:10,rc:14,r:86,h:-58,st:22,kb:7,hop:-10,vx:5,cn:2}],flip:['後躍',{d:0,su:2,ac:10,rc:6,r:0,vx:-7,hop:-10,nohit:1,cn:0}],upper:['弓挑',{d:12,su:5,ac:7,rc:22,r:70,h:-110,st:28,kb:3,launch:1,inv:1,lift:-12,cn:3}]}];
+ {jab:['弓尾擊',{d:6,su:4,ac:3,rc:9,r:110,h:-84,st:15,kb:4,cn:1}],lunge:['肘打',{d:10,su:8,ac:5,rc:14,r:88,h:-84,st:20,kb:8,vx:6,cn:2}],push:['掃腿',{d:7,su:6,ac:4,rc:13,r:104,h:-12,st:17,kb:5,low:1,cn:1}],spin:['鷹落踢',{d:12,su:9,ac:10,rc:14,r:86,h:-58,st:22,kb:7,hop:-10,vx:5,cn:2}],flip:['後躍',{d:0,su:2,ac:10,rc:6,r:0,vx:-7,hop:-10,nohit:1,cn:0}],upper:['弓挑',{d:12,su:5,ac:7,rc:22,r:70,h:-110,st:28,kb:3,launch:1,inv:1,lift:-12,cn:3}]},
+ {jab:['巨拳',{d:11,su:8,ac:4,rc:14,r:112,h:-90,st:20,kb:4,cn:1}],lunge:['衝撞',{d:17,su:14,ac:6,rc:22,r:100,h:-84,st:26,kb:16,vx:6,arm:1,cn:2}],push:['巨踏',{d:11,su:10,ac:4,rc:18,r:98,h:-10,st:22,kb:6,low:1,knock:1,cn:1}],spin:['山落',{d:20,su:18,ac:5,rc:24,r:106,h:-76,st:28,kb:10,ovh:1,arm:1,cn:2}],flip:['迴身臂',{d:15,su:12,ac:6,rc:20,r:112,h:-80,st:24,kb:14,cn:2}],upper:['巨昇拳',{d:16,su:7,ac:6,rc:26,r:78,h:-120,st:30,kb:4,launch:1,arm:1,lift:-8,cn:3}]},
+ {jab:['燼刺',{d:9,su:5,ac:3,rc:11,r:104,h:-84,st:17,kb:5,cn:1}],lunge:['火燼肘',{d:15,su:9,ac:5,rc:16,r:92,h:-86,st:22,kb:9,vx:7,burn:30,cn:2}],push:['掃燼',{d:10,su:7,ac:4,rc:14,r:102,h:-12,st:18,kb:5,low:1,cn:1}],spin:['斷頭踵',{d:18,su:14,ac:4,rc:20,r:96,h:-70,st:24,kb:7,ovh:1,cn:2}],flip:['迴燼踢',{d:15,su:9,ac:5,rc:18,r:100,h:-72,st:23,kb:12,vx:-3,cn:2}],upper:['昇燼',{d:16,su:4,ac:7,rc:24,r:62,h:-112,st:30,kb:3,launch:1,inv:1,lift:-12,cn:3}]},
+ {jab:['迅指',{d:4,su:2,ac:3,rc:6,r:100,h:-84,st:13,kb:2,cn:1}],lunge:['疾風肘',{d:4,su:5,ac:10,rc:12,r:92,h:-84,st:15,kb:3,vx:8,hits:2,gap:5,cn:2}],push:['連蹴',{d:2.6,su:3,ac:14,rc:10,r:98,h:-56,st:13,kb:1.5,hits:4,gap:3,cn:1}],spin:['翔踵',{d:9,su:8,ac:8,rc:12,r:88,h:-62,st:19,kb:6,hop:-9,vx:6,cn:2}],flip:['燕返',{d:0,su:1,ac:8,rc:4,r:0,nohit:1,hop:-12,vx:-7,inv:1,iv:10,cn:2}],upper:['昇翔',{d:9,su:3,ac:7,rc:18,r:60,h:-112,st:26,kb:3,launch:1,inv:1,lift:-12,cn:3}]},
+ {jab:['鏡指',{d:5,su:4,ac:3,rc:9,r:104,h:-84,st:15,kb:4,cn:1}],lunge:['推掌',{d:9,su:8,ac:5,rc:15,r:92,h:-84,st:20,kb:12,vx:5,cn:2}],push:['掃水',{d:6,su:6,ac:4,rc:13,r:100,h:-12,st:16,kb:4,low:1,cn:1}],spin:['落月',{d:11,su:13,ac:4,rc:18,r:96,h:-70,st:21,kb:6,ovh:1,cn:2}],flip:['受流',{d:0,su:2,ac:14,rc:14,r:60,h:-70,st:0,kb:0,counter:1,ctr:{d:14,su:2,ac:3,rc:16,r:84,h:-70,st:28,kb:10,cn:4},cn:2}],upper:['昇月',{d:11,su:4,ac:7,rc:22,r:60,h:-112,st:28,kb:3,launch:1,inv:1,lift:-12,cn:3}]}];
 CMD.forEach((c,i)=>{const ch=CH[i];ch.mv=ch.mv||{};ch.nm={};for(const k in c){ch.nm[k]=c[k][0];ch.mv[k]=Object.assign({rep:1},c[k][1])}});
 // ===== 第二批專屬招式：↓+重拳 dhp、↓+輕腳 dlk、←+輕拳 blp、←+重拳 bhp、空中重拳 ahp，以及 ↓+投技 的第六個必殺技 sp4 =====
 const A1={air:1,cn:0};
@@ -613,9 +644,17 @@ const CMD2=[
  {dhp:['撕裂爪',{d:6,su:6,ac:10,rc:16,r:74,h:-100,st:18,kb:3,hits:2,gap:5,cn:2}],dlk:['低咬',{d:6,su:4,ac:3,rc:9,r:92,h:-14,st:14,kb:3,low:1,cn:1}],blp:['獸掌',{d:7,su:4,ac:3,rc:9,r:72,h:-84,st:15,kb:6,cn:1}],bhp:['狂爪',{d:6,su:8,ac:12,rc:16,r:92,h:-80,st:18,kb:4,hits:3,gap:4,cn:2}],ahp:['空中撲擊',{d:12,su:4,ac:8,rc:4,r:76,h:-50,st:20,kb:7,...A1}],
   sp4:['舔傷（回復 15 體力）',{d:0,su:20,ac:1,rc:16,r:0,nohit:1,heal:15,cost:50}]},
  {dhp:['對空射',{type:'proj',d:9,su:7,ac:1,rc:16,spd:9,vy:-7,cn:2}],dlk:['低掃',{d:5,su:4,ac:3,rc:9,r:100,h:-14,st:14,kb:3,low:1,cn:1}],blp:['弓擋',{d:5,su:3,ac:3,rc:8,r:76,h:-84,st:13,kb:5,cn:1}],bhp:['近射',{type:'proj',d:10,su:9,ac:1,rc:18,spd:16,pkb:12,life:30,cn:2}],ahp:['空射',{type:'proj',d:8,su:4,ac:1,rc:6,spd:13,...A1}],
-  sp4:['束縛箭（長時間緩速）',{type:'proj',d:8,su:10,ac:1,rc:18,spd:12,sl:300,knock:1,cost:50}]}];
+  sp4:['束縛箭（長時間緩速）',{type:'proj',d:8,su:10,ac:1,rc:18,spd:12,sl:300,knock:1,cost:50}]},
+ {dhp:['巨頂',{d:15,su:9,ac:4,rc:20,r:80,h:-104,st:22,kb:6,arm:1,cn:2}],dlk:['低踏',{d:8,su:6,ac:3,rc:12,r:96,h:-14,st:16,kb:3,low:1,cn:1}],blp:['巨肘',{d:9,su:6,ac:3,rc:11,r:76,h:-86,st:17,kb:4,cn:1}],bhp:['碎山掌',{d:18,su:15,ac:5,rc:22,r:104,h:-80,st:26,kb:16,cn:2}],ahp:['巨肘落',{d:14,su:6,ac:8,rc:4,r:80,h:-50,st:22,kb:8,...A1}],
+  sp4:['怒吼（震退周圍、霸體）',{d:8,su:12,ac:6,rc:24,r:140,h:-70,st:22,kb:20,around:1,arm:1,cost:50}]},
+ {dhp:['燼昇',{d:14,su:6,ac:4,rc:16,r:74,h:-104,st:21,kb:4,cn:2}],dlk:['灰腳',{d:7,su:4,ac:3,rc:9,r:100,h:-14,st:14,kb:3,low:1,cn:1}],blp:['護燼',{d:8,su:4,ac:3,rc:9,r:72,h:-86,st:15,kb:5,cn:1}],bhp:['燼裂掌',{d:16,su:10,ac:5,rc:17,r:94,h:-80,st:22,kb:11,burn:30,cn:2}],ahp:['空燼',{d:13,su:4,ac:8,rc:3,r:76,h:-56,st:19,kb:5,...A1}],
+  sp4:['燃命（犧牲 10 體力，10 秒內傷害 +25%）',{d:0,su:14,ac:1,rc:14,r:0,nohit:1,buff:600,selfd:10,cost:50}]},
+ {dhp:['疾昇',{d:4,su:4,ac:10,rc:12,r:72,h:-100,st:15,kb:2,hits:2,gap:5,cn:2}],dlk:['迅掃',{d:3.5,su:2,ac:3,rc:6,r:98,h:-14,st:12,kb:2,low:1,cn:1}],blp:['閃手',{d:3.5,su:2,ac:3,rc:6,r:72,h:-84,st:12,kb:3,cn:1}],bhp:['旋風掌',{d:3.2,su:5,ac:12,rc:12,r:90,h:-80,st:14,kb:2,hits:3,gap:4,cn:2}],ahp:['空翔',{d:7,su:3,ac:8,rc:2,r:80,h:-56,st:15,kb:4,...A1}],
+  sp4:['疾風步（無敵後退）',{d:0,su:2,ac:8,rc:4,r:0,nohit:1,hop:-14,vx:-7,inv:1,iv:14,cost:50}]},
+ {dhp:['映昇',{d:10,su:6,ac:4,rc:16,r:72,h:-104,st:19,kb:4,cn:2}],dlk:['水足',{d:5,su:4,ac:3,rc:9,r:100,h:-14,st:13,kb:3,low:1,cn:1}],blp:['鏡掌',{d:5,su:3,ac:3,rc:8,r:70,h:-86,st:13,kb:6,cn:1}],bhp:['返掌',{d:11,su:9,ac:5,rc:16,r:92,h:-80,st:20,kb:14,cn:2}],ahp:['空映',{d:9,su:4,ac:8,rc:3,r:76,h:-56,st:16,kb:5,...A1}],
+  sp4:['心眼（10 秒內精準招架時間加倍）',{d:0,su:12,ac:1,rc:12,r:0,nohit:1,pfx:600,cost:50}]}];
 CMD2.forEach((c,i)=>{const ch=CH[i];for(const k in c){if(k==='sp4'){ch.sp4=c[k][1];ch.sp4n=c[k][0];continue}ch.nm[k]=c[k][0];ch.mv[k]=Object.assign({rep:1},c[k][1])}});
-const QUO=['還不夠熱！','堅不可摧。','……影已逝。','雷光，一閃！','大地，不會動搖。','凍結吧。','跟得上我的風嗎？','月有圓缺，勝負亦然。','再來一回合！','毒，已經滲透了。','一舞，終幕。','目標，清除完畢。','刀已入鞘。','你的魂，我收下了。','吼——！','一箭，就夠了。'];
+const QUO=['還不夠熱！','堅不可摧。','……影已逝。','雷光，一閃！','大地，不會動搖。','凍結吧。','跟得上我的風嗎？','月有圓缺，勝負亦然。','再來一回合！','毒，已經滲透了。','一舞，終幕。','目標，清除完畢。','刀已入鞘。','你的魂，我收下了。','吼——！','一箭，就夠了。','……山，不會倒。','一擊，就夠了。','太慢了，太慢了！','你的招式，我看得一清二楚。'];
 const pp=o=>NOFX||parts.push(o);
 // ---- 同時命中：兩邊都打到就互相命中（不再由 P1 優先）
 function resolveHits(){
@@ -763,7 +802,7 @@ function quote(f){
  ctx.fillStyle='#111';ctx.textAlign='center';ctx.fillText(s,x,y+24);ctx.restore()}
 
 // ===== 每位角色專屬的基本技：輕拳、重拳、輕腳、重腳、空拳、飛踢 =====
-// 依角色順序（烈 鋼 影 雷 岩 霜 嵐 月 拳 蠍 蝶 機 刃 巫 獸 羽）。數值以共通的 MV 為底再覆寫，
+// 依角色順序（烈 鋼 影 雷 岩 霜 嵐 月 拳 蠍 蝶 機 刃 巫 獸 羽 巨 燼 隼 鏡）。數值以共通的 MV 為底再覆寫，
 // 取消等級維持一致（輕攻擊 cn1、重攻擊 cn2），連段規則不變；掃堂腿與投技是共通系統，不在這裡。
 const BASIC=[
  // 烈：火焰。輕快、重拳是近身衝肘、重腳迴旋踢擊倒；命中帶燃燒
@@ -797,13 +836,21 @@ const BASIC=[
  // 獸：野獸。爪擊前撲、撕咬兩段吸血、飛撲爪擊倒
  {lp:['爪擊',{d:6,su:3,vx:3,anim:'claw',fx:'claw'}],hp:['撕咬',{d:6,su:7,ac:8,rc:13,r:76,hits:2,gap:4,ls:.15,anim:'bite',fx:'claw'}],lk:['獸踢',{d:8,su:5,kb:-2,anim:'front',fx:'claw'}],hk:['飛撲爪',{d:13,su:9,rc:18,vx:7,r:96,knock:1,anim:'claw',fx:'claw'}],ap:['空爪',{d:8,su:3,anim:'aclaw',fx:'claw'}],ak:['獸落',{d:12,su:6,knock:1,anim:'adive',fx:'claw'}]},
  // 羽：弓。弓背大幅擊退、鷹踢緩速，輕快牽制
- {lp:['弓柄擊',{d:5,su:3,anim:'jab',fx:'feather'}],hp:['弓背揮',{d:10,su:7,r:98,kb:13,anim:'bowswing',fx:'feather'}],lk:['輕躍踢',{d:6,su:4,r:92,anim:'front',fx:'feather'}],hk:['鷹踢',{d:12,su:8,r:112,h:-72,sl:30,anim:'axe',fx:'feather'}],ap:['空肘',{d:6,su:3,anim:'aelbow',fx:'feather'}],ak:['羽落',{d:9,su:5,h:-22,sl:20,anim:'adive',fx:'feather'}]}];
+ {lp:['弓柄擊',{d:5,su:3,anim:'jab',fx:'feather'}],hp:['弓背揮',{d:10,su:7,r:98,kb:13,anim:'bowswing',fx:'feather'}],lk:['輕躍踢',{d:6,su:4,r:92,anim:'front',fx:'feather'}],hk:['鷹踢',{d:12,su:8,r:112,h:-72,sl:30,anim:'axe',fx:'feather'}],ap:['空肘',{d:6,su:3,anim:'aelbow',fx:'feather'}],ak:['羽落',{d:9,su:5,h:-22,sl:20,anim:'adive',fx:'feather'}]},
+ // 巨：每招都又慢又重、距離長
+ {lp:['巨掌',{d:9,su:6,rc:9,r:96,kb:3,anim:'palm',fx:'rock'}],hp:['重錘拳',{d:18,su:13,ac:4,rc:17,r:104,kb:6,anim:'hammer',fx:'rock'}],lk:['重腿',{d:10,su:8,r:100,kb:3,anim:'front',fx:'rock'}],hk:['巨踏',{d:19,su:14,rc:20,r:100,kb:12,knock:1,anim:'stomp',fx:'rock'}],ap:['巨肘',{d:11,su:5,anim:'aelbow',fx:'rock'}],ak:['巨膝',{d:15,su:7,r:72,anim:'aknee',fx:'rock'}]},
+ // 燼：傷害全角色最高
+ {lp:['燼拳',{d:8,su:3,anim:'jab',fx:'fire'}],hp:['重燼',{d:16,su:8,ac:4,rc:14,r:84,kb:9,anim:'straight',fx:'fire'}],lk:['燼腳',{d:9,su:4,r:94,anim:'front',fx:'fire'}],hk:['燼迴踢',{d:17,su:10,ac:5,rc:18,r:106,h:-72,knock:1,anim:'round',fx:'fire'}],ap:['空燼拳',{d:9,su:3,anim:'aelbow',fx:'fire'}],ak:['燼落',{d:14,su:5,h:-20,anim:'adive',fx:'fire'}]},
+ // 隼：全角色最快，但每下都輕
+ {lp:['迅拳',{d:3.5,su:2,rc:4,r:80,anim:'jab',fx:'wind'}],hp:['三連拳',{d:3.2,su:4,ac:12,rc:10,r:84,hits:3,gap:4,anim:'double',fx:'wind'}],lk:['迅踢',{d:4,su:2,rc:5,r:90,anim:'front',fx:'wind'}],hk:['旋踢',{d:8,su:6,rc:12,r:100,anim:'round',fx:'wind'}],ap:['空迅',{d:4,su:2,anim:'aelbow',fx:'wind'}],ak:['翔落',{d:6.5,su:3,h:-18,anim:'adive',fx:'wind'}]},
+ // 鏡：主動出手很弱，靠反擊與招架
+ {lp:['鏡拳',{d:4.5,su:3,anim:'jab',fx:'ice'}],hp:['水月掌',{d:9,su:7,ac:4,rc:13,r:86,kb:10,anim:'palm',fx:'ice'}],lk:['鏡腳',{d:5,su:4,r:92,anim:'front',fx:'ice'}],hk:['月輪踢',{d:10,su:9,ac:5,rc:16,r:104,h:-72,anim:'round',fx:'ice'}],ap:['空鏡掌',{d:5,su:3,anim:'apalm',fx:'ice'}],ak:['落鏡',{d:8,su:5,h:-20,anim:'adive',fx:'ice'}]}];
 const BKEYS=['lp','hp','lk','hk','ap','ak'];
 BASIC.forEach((c,i)=>{const ch=CH[i];if(!ch)return;ch.mv=ch.mv||{};ch.nm=ch.nm||{};for(const k of BKEYS){if(!c[k])continue;ch.nm[k]=c[k][0];ch.mv[k]=Object.assign({rep:1},MV[k],c[k][1])}});
 // ===== 指令技的動作與特效：依招式性質＋角色武器自動挑選（已指定 anim 的不動）=====
-const ELEM=['fire','metal','dark','elec','rock','ice','wind','staff','impact','poison','petal','jet','blade','soul','claw','feather'];
+const ELEM=['fire','metal','dark','elec','rock','ice','wind','staff','impact','poison','petal','jet','blade','soul','claw','feather','rock','fire','wind','ice'];
 // 武器風格：棍（月）、刀（刃）、爪（蠍、獸）、扇（蝶）、弓（羽）、掌（雷、巫）
-const WPN={7:'staff',12:'blade',9:'claw',14:'claw',10:'fan',15:'bow',3:'palm',13:'palm'};
+const WPN={7:'staff',12:'blade',9:'claw',14:'claw',10:'fan',15:'bow',3:'palm',13:'palm',19:'palm'};
 const CMDKEYS=['jab','lunge','push','spin','flip','upper','dhp','dlk','blp','bhp','ahp'];
 const KICK={push:1,spin:1,flip:1,dlk:1};
 // 是不是腳技：看招式名稱（有些角色的腳類按鍵其實是拳技或武器技，例如拳的「左右連拳」）
@@ -836,7 +883,8 @@ let ROUTE=[
  ['lp','jab','lunge'],['lk','jab','lunge'],['lp','push','lunge'],['lp','jab','bhp'],
  ['lk','dlk','jab'],['lp','dlk','lunge'],['lk','push','spin'],['lp','jab','bhp'],
  ['lp','jab','lunge'],['lp','blp','lunge'],['lk','push','spin'],['lp','jab','lunge'],
- ['lp','jab','bhp'],['lp','blp','bhp'],['lp','push','lunge'],['lk','jab','hk']];
+ ['lp','jab','bhp'],['lp','blp','bhp'],['lp','push','lunge'],['lk','jab','hk'],
+ ['lk','jab','lunge'],['lp','jab','lunge'],['lk','push','spin'],['lp','jab','bhp']];
 // d＝奧義每段傷害：依附加效果的價值校準，直接傷害約為對手體力的 15%（燒傷、中毒、吸血、吸氣、弱化等效果強的角色較低）
 const FIN=[
  ['炎龍連舞',{d:4.5,d2:6.1,hits:4,gap:5,ac:20,r:96,h:-90,burn:60,launch:1,anim:'upper',fx:'fire'}],
@@ -854,13 +902,17 @@ const FIN=[
  ['一閃・斬鐵',{d:18.5,d2:24.2,ac:5,r:130,h:-84,thru:1,chip:3,anim:'slash',fx:'blade'}],
  ['魂魄吞噬',{d:15.5,d2:20.7,ac:5,r:100,h:-84,ls:.5,wk:300,anim:'palm',fx:'soul'}],
  ['狂獸噬咬',{d:5.25,d2:7,hits:4,gap:5,ac:20,r:90,h:-74,ls:.3,anim:'bite',fx:'claw'}],
- ['天鷹墜',{d:17.9,d2:23.5,ac:6,r:116,h:-70,knock:1,sl:90,anim:'axe',fx:'feather'}]];
+ ['天鷹墜',{d:17.9,d2:23.5,ac:6,r:116,h:-70,knock:1,sl:90,anim:'axe',fx:'feather'}],
+ ['巨神崩',{d:19,d2:24.9,ac:6,r:116,h:-70,knock:1,kb:16,anim:'hammer',fx:'rock'}],
+ ['燼滅',{d:20.2,d2:26.3,ac:5,r:100,h:-84,burn:60,anim:'straight',fx:'fire'}],
+ ['千鳥',{d:3.45,d2:4.33,hits:8,gap:3,ac:28,r:96,h:-76,launch:1,anim:'double',fx:'wind'}],
+ ['鏡花水月',{d:16.7,d2:22.1,ac:5,r:100,h:-84,sl:120,anim:'palm',fx:'ice'}]];
 // 多段奧義：非最後一段只輕推（mkb），每段都打得到
 FIN.forEach((f,i)=>{const ch=CH[i];if(!ch)return;ch.nm.fin=f[0];ch.mv.fin=Object.assign({rep:1,su:3,rc:24,st:24,kb:8,cn:0,fin:1},f[1].hits?{mkb:1.5}:{},f[1]);delete ch.mv.fin.d2});
 // 極・奧義：奧義打完最後一段、對手還在挨打時按 必殺（任何方向、需滿氣 100）升級。
 // 開場會「鎖定」對手（拉回地面、拉到身前），保證接得上；效果是奧義的強化版，最後一定擊倒。
 const FIN2=['極・紅蓮龍皇','極・金剛崩天','極・影縫無間','極・萬雷天罰','極・大地震怒','極・永劫冰獄','極・天嵐神威','極・滿月天輪',
- '極・百裂流星','極・千毒地獄','極・百花繚亂','極・終焉砲火','極・無我一閃','極・冥府招魂','極・百獸王咆','極・天穹神射'];
+ '極・百裂流星','極・千毒地獄','極・百花繚亂','極・終焉砲火','極・無我一閃','極・冥府招魂','極・百獸王咆','極・天穹神射','極・巨神天崩','極・燼滅玉碎','極・千鳥疾風','極・鏡花無影'];
 FIN.forEach((f,i)=>{const ch=CH[i];if(!ch)return;const b=f[1],m=Object.assign({},b,{rep:1,su:8,rc:30,st:30,kb:12,mkb:b.hits?1.5:undefined,cn:0,fin:2,ex:1,cost:100,name:FIN2[i],knock:1,hs:Math.max(b.hs||0,18)});
  delete m.launch;delete m.thru;delete m.vx;delete m.d2;
  // d2＝極・奧義每段傷害（tools 校準：直接傷害約為對手體力的「奧義 +2%」）
@@ -889,8 +941,8 @@ const routeName=k=>({lp:'輕拳',hp:'重拳',lk:'輕腳',hk:'重腳',jab:'→輕
 const DCD=40,DCDC=75;
 function passThru(s,t){const sg=t.x>=s.x?1:-1;s.x=Math.max(40,Math.min(W-40,t.x+sg*62));s.vx=0}
 class F{
-constructor(ch,side){this.ch=ch;this.side=side;this.wins=0;this.ai={t:0,mv:0,blk:0,act:null};this.reset()}
-reset(){this.x=this.side?W/2+170:W/2-170;this.y=GY;this.vx=0;this.vy=0;this.dir=this.side?-1:1;this.hp=this.ch.hp*(this.hm||1);this.lag=this.hp;this.mt=this.pmt||0;this.st='idle';this.t=0;this.atk=null;this.hit=false;this.stun=0;this.combo=0;this.cd=0;this.walk=0;this.flash=0;this.kt=0;this.kd=0;this.dt=0;this.dd=0;this.dcd=0;this.dcm=1;this.fu=0;this.fn=0;this.f2q=0;this.rp=0;this.rpt=0;this.inv=0;this.buf=null;this.cl=[];this.db=null;this.jb=0;this.jh=0;this.ph=null;this.bu=this.pbu||1;this.gd=100;this.gbt=99}
+constructor(ch,side){this.ch=ch;this.side=side;this.wins=0;this.ai={t:0,mv:0,blk:0,act:null};if(ch.sc)this.sc=ch.sc;this.reset()}
+reset(){this.x=this.side?W/2+170:W/2-170;this.y=GY;this.vx=0;this.vy=0;this.dir=this.side?-1:1;this.hp=this.ch.hp*(this.hm||1);this.lag=this.hp;this.mt=this.pmt||0;this.st='idle';this.t=0;this.atk=null;this.hit=false;this.stun=0;this.combo=0;this.cd=0;this.walk=0;this.flash=0;this.kt=0;this.kd=0;this.dt=0;this.dd=0;this.dcd=0;this.dcm=1;this.fu=0;this.fn=0;this.f2q=0;this.rp=0;this.rpt=0;this.pfx=0;this.inv=0;this.buf=null;this.cl=[];this.db=null;this.jb=0;this.jh=0;this.ph=null;this.bu=this.pbu||1;this.gd=100;this.gbt=99}
 pick(i,g){
  const fw=this.dir>0?i.r:i.l,bk=this.dir>0?i.l:i.r,dn=i.d;
  // 簡易操作：路線已打中第一招時，連按攻擊鍵自動出路線的下一招（奧義也能輕鬆打出）
@@ -906,13 +958,14 @@ cc(a,m){if(this.cl.includes(m))return false;if(a.cn===4)return m==='ex';if(a.cn=
  rcIn(i){const r=this.r3||(this.r3=[0,0,0]);['lp','hp','lk'].forEach((k,j)=>{if(i[k])r[j]=4;else if(r[j]>0)r[j]--});if(r[0]&&r[1]&&r[2]&&(i.lp||i.hp||i.lk)){r[0]=r[1]=r[2]=0;return true}return false}
  setBuf(m){const sp=x=>x==='sp'||x==='sp2'||x==='sp3'||x==='sp4'||x==='ex'||x==='asp'||x==='upper';if(this.buf&&sp(this.buf.m)&&!sp(m)&&this.buf.t>=7)return;this.buf={m,t:10}}
  // 衝刺冷卻（幀，從衝刺開始算）：一般衝刺 DCD，攻擊命中後的衝刺取消 DCDC
- dashGo(s,cd){this.dcd=this.dcm=G.mu&2?0:Math.round((cd||DCD)*(this.pdc||1));this.dcm=this.dcm||1;gho(this,colOf(this));this.st='dash';this.dt=13;this.dd=s;this.inv=s!==this.dir?7:0;this.vx=s*8.5;spark(this.x,GY-4,'#b9a8d8',6,1);snd(180,.1,'sine',.04,500)}
+ dashGo(s,cd){this.dcd=this.dcm=G.mu&2?0:Math.round((cd||DCD)*(this.pdc||1)*(this.ch.dcr||1));this.dcm=this.dcm||1;gho(this,colOf(this));this.st='dash';this.dt=13;this.dd=s;this.inv=s!==this.dir?7:0;this.vx=s*8.5;spark(this.x,GY-4,'#b9a8d8',6,1);snd(180,.1,'sine',.04,500)}
 start(m,nf){
  if(!nf&&m==='ex'&&this.mt<100&&this.mt>=50)m='sp';
  const ov=this.ch.mv&&this.ch.mv[m],so=this.sty&&styOf(this),a=Object.assign({key:m},ov&&ov.rep?{}:(MV[m]||this.ch[m]),ov,so&&so.mv&&so.mv[m]),air=this.y<GY-2;
  if(a.cn===undefined&&(m==='sp'||m==='sp2'||m==='sp3'||m==='sp4'||m==='asp'))a.cn=4;
  if(m!=='burst'&&MV[m]&&!!MV[m].air!==air){this.buf=null;return false}
  if(a.cost){const c=a.fin===2&&this.pf2c?this.pf2c:a.cost;if(this.mt<c){this.buf=null;return false}this.mt-=c}
+ if(a.selfd&&this.hp>1){this.hp=Math.max(1,this.hp-a.selfd);if(!NOFX)selfFx(this,a.selfd)} // 捨身：出招先扣自己的體力（不會因此倒下）
  this.st='atk';this.atk=a;this.t=0;this.hit=false;this.hc=0;this.f2q=0;this.hlt=0;this.pd=0;this.buf=null;if(nf)this.cl.push(m);else this.cl=[m];if(!air)this.vx=0;
  if(a.ex){G.hitstop=24;G.supEnd=performance.now()+850;G.supName=a.name;G.supSub=a.fin?'極・奧義':'';G.supCol=this.ch.col;G.supCh=chi(this.ch);G.supSide=this===p1?0:1;G.shake=10;snd(100,.5,'sawtooth',.1,800)}
  else sfx(/hp|hk|lunge|spin|upper|sweep|th/.test(m)?'heavy':'swoosh');
@@ -922,8 +975,8 @@ update(i,o){
  const ch=this.ch,g=this.y>=GY,wasAir=!g;
  if(this.flash>0)this.flash--;if(this.dcd>0)this.dcd--;if(this.rpt>0&&--this.rpt<=0)this.rp=0;const upE=i.u&&!this.pu;this.pu=i.u;if(this.jb>0)this.jb--;if(upE)this.jb=8;if(i.dash)this.db={d:i.dash,t:8};else if(this.db&&--this.db.t<=0)this.db=null;
  if(this.lag>this.hp)this.lag=Math.max(this.hp,this.lag-.35);
- if(this.pz>0){this.pz--;if(this.hp>1)this.hp=Math.max(1,this.hp-.07)}if(this.pw>0)this.pw--;if(this.wk>0)this.wk--;if(this.sl>0)this.sl--;
- {const fwN=this.dir>0?i.r:i.l;if(fwN&&!this.pfw&&g&&(this.st==='idle'||this.st==='walk'||(this.st==='block'&&this.stun===0)))this.pf=7;else if(this.pf>0)this.pf--;this.pfw=fwN}
+ if(this.pz>0){this.pz--;if(this.hp>1)this.hp=Math.max(1,this.hp-.07)}if(this.pw>0)this.pw--;if(this.pfx>0)this.pfx--;if(this.wk>0)this.wk--;if(this.sl>0)this.sl--;
+ {const fwN=this.dir>0?i.r:i.l;if(fwN&&!this.pfw&&g&&(this.st==='idle'||this.st==='walk'||(this.st==='block'&&this.stun===0)))this.pf=(this.ch.pfw||7)*(this.pfx>0?2:1);else if(this.pf>0)this.pf--;this.pfw=fwN}
  if(this.kd&&!g&&(i.lp||i.hp||i.lk||i.hk))this.tb=10;else if(this.tb>0)this.tb--;
  if(this.st==='block')this.gbt=0;else if(++this.gbt>60&&this.gd<100)this.gd=Math.min(100,this.gd+.25);
  if(this.bu&&this.st==='hit'&&i.th&&i.sp){this.bu--;this.stun=0;this.kd=0;this.st='idle';this.vy=Math.min(this.vy,0);this.buf=null;this.start('burst');this.buf=null;if(!NOFX)burstFx(this)}
@@ -953,6 +1006,7 @@ update(i,o){
    if(a.float&&!g&&this.t>a.su&&this.t<=a.su+a.ac)this.vy=Math.min(this.vy,.6);
    if(a.heal&&this.t===a.su){this.hp=Math.min(this.ch.hp*(this.hm||1),this.hp+a.heal);if(!NOFX)healFx(this,a.heal)}
    if(a.buff&&this.t===a.su){this.pw=a.buff;if(!NOFX)buffFx(this)}
+   if(a.pfx&&this.t===a.su){this.pfx=a.pfx;if(!NOFX)pfxFx(this)}
    if(a.dive&&this.t>=a.su&&!g){this.vy=Math.max(this.vy,12);this.vx=this.dir*5}
    if(a.lift&&this.t===a.su+1&&g){this.vy=a.lift;this.vx=this.dir*2.5;snd(250,.2,'sine',.05,700)}
    if(a.type==='proj'&&(this.t===a.su||(a.n2&&this.t===a.su+9))){projs.push({k:a.key,low:a.low,gr:a.gr,x:this.x+this.dir*(a.wl?(a.dist||70):50),y:a.wl?GY-50:this.y-(a.low?18:a.vy?60:this.t>a.su?96:72),vx:this.dir*a.spd,vy:a.vy||0,own:this,big:a.big,ret:a.ret,hm:a.hm,wl:a.wl,ph:a.ph,a:{d:a.d,kb:a.pkb||7,st:22,key:'sp',mk:a.key,launch:a.launch,knock:a.knock,ex:a.ex,psn:a.psn,low:a.low,wk:a.wk,sl:a.sl,ls:a.ls},life:a.life||(a.low?80:140)});sfx('proj')}
@@ -998,10 +1052,11 @@ tryHit(o){
 getHit(src,a,px){
  if(this.st==='down'||this.st==='ko'||(this.st==='dash'&&this.inv>0)||(this.atk&&this.atk.inv&&this.t<=(this.atk.iv||this.atk.su+3)))return false;
  if(a.throw&&(this.y<GY||this.st==='hit'))return false;
- if(this.pf>0&&!a.throw&&this.y>=GY&&(this.st==='idle'||this.st==='walk'||this.st==='block')){this.pf=0;this.stun=0;this.st='idle';this.mt=Math.min(100,this.mt+8);G.hitstop=Math.max(G.hitstop,14);if(!NOFX){parryFx(this,px);achEv('parry',this)};return 'p'}
+ if(this.pf>0&&!a.throw&&this.y>=GY&&(this.st==='idle'||this.st==='walk'||this.st==='block')){this.pf=0;this.stun=0;this.st='idle';this.mt=Math.min(100,this.mt+(this.ch.pmg||8));G.hitstop=Math.max(G.hitstop,14);if(!NOFX){parryFx(this,px);achEv('parry',this)};return 'p'}
  if(this.st==='atk'&&this.atk&&this.atk.counter&&this.t>this.atk.su&&this.t<=this.atk.su+this.atk.ac&&!a.throw){
-  ctrFx(this);this.atk=Object.assign({key:'ctr'},CTR);this.t=CTR.su;this.hit=false;this.cl.push('ctr');this.dir=px>=this.x?1:-1;
-  if(Math.abs(src.x-this.x)<140&&src.st!=='ko'&&src.st!=='down'&&src.getHit(this,this.atk,this.x))this.hit=true;
+  const CD=this.atk.ctr||CTR; // 反擊招式可以自訂反打內容（例如鏡的萬華鏡是多段）
+  ctrFx(this);this.atk=Object.assign({key:'ctr'},CD);this.t=CD.su;this.hit=false;this.hc=0;this.hlt=CD.su;this.cl.push('ctr');this.dir=px>=this.x?1:-1;
+  if(Math.abs(src.x-this.x)<140&&src.st!=='ko'&&src.st!=='down'&&src.getHit(this,this.atk,this.x)){this.hit=true;this.hc=1}
   G.hitstop=Math.max(G.hitstop,10);return true}
  if(a.throw&&(a.key==='th'||a.key==='th2')&&((this.st==='atk'&&this.atk&&(this.atk.key==='th'||this.atk.key==='th2'))||(this.buf&&(this.buf.m==='th'||this.buf.m==='th2')&&this.buf.t>=5))){
   const sg=this.x>=px?1:-1;this.vx=sg*7;src.vx=-sg*7;this.stun=14;src.stun=14;this.st='hit';src.st='hit';this.atk=null;src.atk=null;this.buf=null;src.buf=null;
@@ -1204,7 +1259,11 @@ const LOOK=[
  {skin:'#f0c8a8',top:'#e9ecef',dk:'#9aa3b0',top2:'#c1121f',ua:'#e9ecef',fa:'#e9ecef',hand:'#f0c8a8',th:'#2b2d42',sn:'#2b2d42',shoe:'#3a2a1a',belt:'#c1121f',hair:'#14141c',hb:'#c1121f'},
  {skin:'#a87a5a',top:'#264653',dk:'#12232a',top2:'#2a9d8f',ua:'#a87a5a',fa:'#264653',hand:'#a87a5a',th:'#264653',sn:'#12232a',shoe:'#12232a',belt:'#e9c46a',hair:'#e9edc9',hb:'#2a9d8f'},
  {skin:'#c08a60',top:'#5c3a21',dk:'#2e1d10',top2:'#c1121f',ua:'#c08a60',fa:'#c08a60',hand:'#3a2412',th:'#3a2a1a',sn:'#c08a60',shoe:'#2e1d10',belt:'#c1121f',hair:'#5c2a12',hb:'#c1121f'},
- {skin:'#f0caa8',top:'#3a5a40',dk:'#1f3324',top2:'#4361ee',ua:'#3a5a40',fa:'#f0caa8',hand:'#c7a27a',th:'#5a4632',sn:'#5a4632',shoe:'#3a2a1a',belt:'#4361ee',hair:'#6b4226',hb:'#4361ee'}
+ {skin:'#f0caa8',top:'#3a5a40',dk:'#1f3324',top2:'#4361ee',ua:'#3a5a40',fa:'#f0caa8',hand:'#c7a27a',th:'#5a4632',sn:'#5a4632',shoe:'#3a2a1a',belt:'#4361ee',hair:'#6b4226',hb:'#4361ee'},
+ {skin:'#c68b59',top:'#5d4037',dk:'#3e2723',top2:'#d7ccc8',ua:'#c68b59',fa:'#c68b59',hand:'#8d6e63',th:'#4e342e',sn:'#3e2723',shoe:'#2b1d16',belt:'#bcaaa4',hair:'#3e2723',hb:'#d7ccc8'},
+ {skin:'#f2d0b8',top:'#2b2d42',dk:'#14151f',top2:'#e63946',ua:'#2b2d42',fa:'#f2d0b8',hand:'#e63946',th:'#2b2d42',sn:'#14151f',shoe:'#14151f',belt:'#ffd6a5',hair:'#f1faee',hb:'#e63946'},
+ {skin:'#f0c8a0',top:'#ffd60a',dk:'#b38f00',top2:'#1d3557',ua:'#f0c8a0',fa:'#1d3557',hand:'#1d3557',th:'#1d3557',sn:'#ffd60a',shoe:'#ffffff',belt:'#1d3557',hair:'#fca311',hb:'#1d3557'},
+ {skin:'#f5e6dc',top:'#f1faee',dk:'#a8dadc',top2:'#457b9d',ua:'#f1faee',fa:'#f5e6dc',hand:'#f5e6dc',th:'#457b9d',sn:'#1d3557',shoe:'#1d3557',belt:'#a8dadc',hair:'#1d3557',hb:'#a8dadc'}
 ];
 // 同角色對戰時 P2 的第二套配色（只影響繪圖，不存在遊戲狀態裡）
 const LOOKA=[
@@ -1223,11 +1282,15 @@ const LOOKA=[
  {skin:'#f0c8a8',top:'#1d1d2b',dk:'#0a0a12',top2:'#ffd166',ua:'#1d1d2b',fa:'#1d1d2b',hand:'#f0c8a8',th:'#5a1a2a',sn:'#5a1a2a',shoe:'#1a0e0a',belt:'#ffd166',hair:'#e9ecef',hb:'#ffd166',col:'#ffd166',col2:'#fff3c0'},
  {skin:'#a87a5a',top:'#5a189a',dk:'#240046',top2:'#c77dff',ua:'#a87a5a',fa:'#5a189a',hand:'#a87a5a',th:'#5a189a',sn:'#240046',shoe:'#240046',belt:'#e9c46a',hair:'#e9edc9',hb:'#c77dff',col:'#c77dff',col2:'#ecd8ff'},
  {skin:'#c08a60',top:'#e9ecef',dk:'#9aa3b0',top2:'#1d3557',ua:'#c08a60',fa:'#c08a60',hand:'#3a2412',th:'#1d3557',sn:'#c08a60',shoe:'#1d1d2b',belt:'#1d3557',hair:'#e9ecef',hb:'#1d3557',col:'#9aa3b0',col2:'#e9ecef'},
- {skin:'#f0caa8',top:'#7a3e1d',dk:'#3e1f0e',top2:'#ffb703',ua:'#7a3e1d',fa:'#f0caa8',hand:'#c7a27a',th:'#2b2d42',sn:'#2b2d42',shoe:'#1a120c',belt:'#ffb703',hair:'#f4e3b2',hb:'#ffb703',col:'#ffb703',col2:'#ffe8a8'}];
+ {skin:'#f0caa8',top:'#7a3e1d',dk:'#3e1f0e',top2:'#ffb703',ua:'#7a3e1d',fa:'#f0caa8',hand:'#c7a27a',th:'#2b2d42',sn:'#2b2d42',shoe:'#1a120c',belt:'#ffb703',hair:'#f4e3b2',hb:'#ffb703',col:'#ffb703',col2:'#ffe8a8'},
+ {skin:'#c68b59',top:'#455a64',dk:'#263238',top2:'#cfd8dc',ua:'#c68b59',fa:'#c68b59',hand:'#607d8b',th:'#37474f',sn:'#263238',shoe:'#1c262b',belt:'#90a4ae',hair:'#eceff1',hb:'#90a4ae',col:'#78909c',col2:'#eceff1'},
+ {skin:'#f2d0b8',top:'#3d405b',dk:'#1f2133',top2:'#f4a261',ua:'#3d405b',fa:'#f2d0b8',hand:'#f4a261',th:'#3d405b',sn:'#1f2133',shoe:'#1f2133',belt:'#e9c46a',hair:'#ff8c42',hb:'#f4a261',col:'#f4a261',col2:'#ffe8d6'},
+ {skin:'#f0c8a0',top:'#06d6a0',dk:'#048a66',top2:'#073b4c',ua:'#f0c8a0',fa:'#073b4c',hand:'#073b4c',th:'#073b4c',sn:'#06d6a0',shoe:'#ffffff',belt:'#073b4c',hair:'#118ab2',hb:'#073b4c',col:'#06d6a0',col2:'#c9fff0'},
+ {skin:'#f5e6dc',top:'#2b2d42',dk:'#14151f',top2:'#c77dff',ua:'#2b2d42',fa:'#f5e6dc',hand:'#f5e6dc',th:'#5a189a',sn:'#14151f',shoe:'#14151f',belt:'#c77dff',hair:'#e0e1dd',hb:'#c77dff',col:'#c77dff',col2:'#efdcff'}];
 const altOf=f=>!!f&&f.side===1&&!!p1&&!!p2&&p1.ch===p2.ch;
 const colOf=f=>altOf(f)?LOOKA[chi(f.ch)].col:f.ch.col;
 // 細節配色：褲子寬鬆度、護腕、鞋底、鞋帶／分趾鞋
-const LOOK2=[{bag:1.25,wrap:'#f4f4f4',sole:'#b9bccb',lace:1},{bag:1.05,wrap:'#c8d2e6',sole:'#151a2a'},{bag:1,wrap:'#5a3aa8',sole:'#0c0818',tabi:1},{bag:1,wrap:'#2a2f4a',sole:'#11131f'},{bag:1.3,wrap:'#efdcb8',sole:'#1a120c'},{bag:1.15,wrap:'#ffffff',sole:'#9fc8e0'},{bag:1,wrap:'#95d5b2',sole:'#1a120c',tabi:1},{bag:1.3,wrap:'#f6e0a8',sole:'#1a120c'},{bag:1,wrap:'#ffffff',sole:'#d0d0d8',lace:1,gl:1.45},{bag:1,wrap:'#a3e635',sole:'#0a0e06',tabi:1},{bag:1.2,wrap:'#ffd166',sole:'#c44da8'},{bag:1.1,wrap:'#2b2f3a',sole:'#111318',gl:1.2},{bag:1.35,wrap:'#ffffff',sole:'#1a120c',tabi:1},{bag:1.2,wrap:'#e9c46a',sole:'#0a1418'},{bag:1.15,wrap:'#e0d0b0',sole:'#1a120c',gl:1.15},{bag:1.05,wrap:'#c7a27a',sole:'#1a120c'}];
+const LOOK2=[{bag:1.25,wrap:'#f4f4f4',sole:'#b9bccb',lace:1},{bag:1.05,wrap:'#c8d2e6',sole:'#151a2a'},{bag:1,wrap:'#5a3aa8',sole:'#0c0818',tabi:1},{bag:1,wrap:'#2a2f4a',sole:'#11131f'},{bag:1.3,wrap:'#efdcb8',sole:'#1a120c'},{bag:1.15,wrap:'#ffffff',sole:'#9fc8e0'},{bag:1,wrap:'#95d5b2',sole:'#1a120c',tabi:1},{bag:1.3,wrap:'#f6e0a8',sole:'#1a120c'},{bag:1,wrap:'#ffffff',sole:'#d0d0d8',lace:1,gl:1.45},{bag:1,wrap:'#a3e635',sole:'#0a0e06',tabi:1},{bag:1.2,wrap:'#ffd166',sole:'#c44da8'},{bag:1.1,wrap:'#2b2f3a',sole:'#111318',gl:1.2},{bag:1.35,wrap:'#ffffff',sole:'#1a120c',tabi:1},{bag:1.2,wrap:'#e9c46a',sole:'#0a1418'},{bag:1.15,wrap:'#e0d0b0',sole:'#1a120c',gl:1.15},{bag:1.05,wrap:'#c7a27a',sole:'#1a120c'},{bag:1.45,wrap:'#d7ccc8',sole:'#2b1d16',gl:1.3},{bag:1.05,wrap:'#ffd6a5',sole:'#14151f',tabi:1},{bag:.9,wrap:'#1d3557',sole:'#ffffff',lace:1},{bag:1.1,wrap:'#a8dadc',sole:'#1d3557'}];
 // 顏色變亮（k>0）或變暗（k<0），結果快取
 const SHC=new Map();
 function shade(c,k){const key=c+k;let v=SHC.get(key);if(v)return v;const n=parseInt(c.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;if(k<0){r*=1+k;g*=1+k;b*=1+k}else{r+=(255-r)*k;g+=(255-g)*k;b+=(255-b)*k}v='rgb('+(r|0)+','+(g|0)+','+(b|0)+')';SHC.set(key,v);return v}
@@ -1477,14 +1540,32 @@ function drawF(f){
   poly([[-14,-2],[-14,-10],[-7,-16],[7,-16],[14,-9],[13,-4],[7,-9],[-8,-9]],L.hair,hx,hy);
   seg([hx-d*14,hy-6],[hx+d*14,hy-6],4,L.hb);
   if(!fl){ctx.strokeStyle='#fff4d6';ctx.lineWidth=2;ctx.beginPath();ctx.arc(hx+d*5,hy-6,3,-1.2*d+(d<0?Math.PI:0),1.2*d+(d<0?Math.PI:0),d<0);ctx.stroke()}
+ }else if(li===16){ // 巨：光頭、濃眉、大鬍子
+  ctx.fillStyle=C(L.hair);ctx.strokeStyle=OUT;ctx.lineWidth=1.6*OLW;ctx.beginPath();ctx.moveTo(hx-d*4,hy+6);ctx.lineTo(hx+d*(hr+1),hy+7);ctx.lineTo(hx+d*(hr-3),hy+hr+5);ctx.lineTo(hx+d*3,hy+hr+9);ctx.lineTo(hx-d*3,hy+hr+2);ctx.closePath();ctx.fill();ctx.stroke();
+  seg([hx+d*2,hy-9],[hx+d*12,hy-8],3,L.hair);
+  if(!fl){ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(hx-d*2,hy-6,8,3.7,4.5);ctx.stroke()}
+ }else if(li===17){ // 燼：灰白長髮、額前紅繩、臉上傷疤
+  const wv=Math.sin(G.frame*.2);poly([[-14,4],[-16,-10],[-8,-18],[8,-18],[15,-10],[14,-2],[6,-9],[-6,-8],[-12,8]],L.hair,hx,hy);
+  seg([hx-d*12,hy-4],[hx-d*(24+wv*2),hy+10+wv*3],6,L.hair);seg([hx-d*(24+wv*2),hy+10+wv*3],[hx-d*(28+wv*3),hy+26+wv*4],4.5,L.hair);
+  seg([hx-d*14,hy-7],[hx+d*14,hy-7],2.6,L.hb);
+  if(!fl){ctx.strokeStyle='#c1121f';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(hx+d*3,hy-6);ctx.lineTo(hx+d*11,hy+6);ctx.stroke();glow(hx-d*(28+wv*3),hy+28,10,'#ff6b35',.7)}
+ }else if(li===18){ // 隼：往後飛的尖髮、護目鏡
+  poly([[-14,2],[-34,-2],[-18,-8],[-36,-16],[-14,-15],[-26,-28],[-2,-20],[10,-24],[13,-14],[16,-7],[8,-10],[-8,-8]],L.hair,hx,hy);
+  seg([hx-d*15,hy-7],[hx+d*14,hy-7],3.4,L.hb);
+  ctx.fillStyle=C('#1d3557');ctx.strokeStyle=OUT;ctx.lineWidth=1.4*OLW;ctx.beginPath();ctx.ellipse(hx+d*7,hy-6,5,4,0,0,6.3);ctx.fill();ctx.stroke();
+  if(!fl){ctx.fillStyle='rgba(255,214,10,.85)';ctx.beginPath();ctx.ellipse(hx+d*8,hy-7,2.2,1.6,0,0,6.3);ctx.fill()}
+ }else if(li===19){ // 鏡：中分直髮、鏡面半罩
+  poly([[-15,10],[-16,-8],[-8,-18],[0,-19],[8,-18],[15,-10],[15,4],[10,-6],[0,-14],[-8,-8],[-11,12]],L.hair,hx,hy);
+  ctx.fillStyle=C('#dff6f7');ctx.strokeStyle=OUT;ctx.lineWidth=1.5*OLW;ctx.beginPath();ctx.moveTo(hx-d*3,hy-11);ctx.lineTo(hx+d*(hr+2),hy-11);ctx.lineTo(hx+d*(hr+1),hy-1);ctx.lineTo(hx+d*1,hy);ctx.closePath();ctx.fill();ctx.stroke();
+  if(!fl){ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(hx+d*4,hy-9);ctx.lineTo(hx+d*8,hy-3);ctx.stroke();glow(hx+d*8,hy-6,8,L.hb,.5)}
  }
  if(!fl){
   const ex=hx+d*(li===2?9:7),ey=hy-1;
   if(ko){ctx.strokeStyle='#111';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(ex-3,ey-3);ctx.lineTo(ex+3,ey+3);ctx.moveTo(ex+3,ey-3);ctx.lineTo(ex-3,ey+3);ctx.stroke()}
   else if(hit){ctx.strokeStyle='#111';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ex-d*3,ey-3);ctx.lineTo(ex+d*2,ey);ctx.lineTo(ex-d*3,ey+3);ctx.stroke()}
   else if(li===2){glow(ex,ey,9,'#e3ccff',.7);ctx.save();ctx.fillStyle='#f3e8ff';ctx.beginPath();ctx.ellipse(ex,ey,3.6,2.1,0,0,6.3);ctx.fill();ctx.restore()}
-  else if(li!==11){ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(ex,ey,3.6,4.2,0,0,6.3);ctx.fill();ctx.fillStyle='#111';ctx.beginPath();ctx.arc(ex+d*1.4,ey,1.9,0,6.3);ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ex-d*4,ey-6-(f.st==='atk'?1:0));ctx.lineTo(ex+d*5,ey-4-(f.st==='atk'?3:0));ctx.stroke()}
-  if(li!==2&&li!==9&&li!==11&&li!==13&&!ko){const mx=hx+d*8,my=hy+7;ctx.fillStyle='#7a1f1f';ctx.strokeStyle='#111';ctx.lineWidth=1.5;if(hit||f.st==='atk'){ctx.beginPath();ctx.ellipse(mx,my,3,hit?3.2:2.4,0,0,6.3);ctx.fill();ctx.stroke()}else{ctx.beginPath();ctx.moveTo(mx-3,my);ctx.lineTo(mx+3,my);ctx.stroke()}}
+  else if(li!==11&&li!==19&&li!==18){ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(ex,ey,3.6,4.2,0,0,6.3);ctx.fill();ctx.fillStyle='#111';ctx.beginPath();ctx.arc(ex+d*1.4,ey,1.9,0,6.3);ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ex-d*4,ey-6-(f.st==='atk'?1:0));ctx.lineTo(ex+d*5,ey-4-(f.st==='atk'?3:0));ctx.stroke()}
+  if(li!==2&&li!==9&&li!==11&&li!==13&&li!==16&&!ko){const mx=hx+d*8,my=hy+7;ctx.fillStyle='#7a1f1f';ctx.strokeStyle='#111';ctx.lineWidth=1.5;if(hit||f.st==='atk'){ctx.beginPath();ctx.ellipse(mx,my,3,hit?3.2:2.4,0,0,6.3);ctx.fill();ctx.stroke()}else{ctx.beginPath();ctx.moveTo(mx-3,my);ctx.lineTo(mx+3,my);ctx.stroke()}}
  }
  if(li===4&&!fl&&!(f.st==='ko'||f.st==='down'))poly([[-8,3],[-2,13],[8,16],[15,10],[16,3],[11,8],[4,9],[-2,7]],'#2a2018',hx,hy);
  // 肩甲(鋼)
@@ -1896,6 +1977,7 @@ function supPattern3(ci,t,e){
 // ===== 新角色（刃、巫、獸、羽）的招式特效、飛行道具與超必殺背景（純視覺，不影響判定）=====
 // 由 19-roster3.js 的 fxMove3／hitFx3／projFx3／projEnd3／drawProj3／supPattern3 在 li>=12 時呼叫
 function fxMove4(f,a,g,li,k,t,d,x,y,act,ex,ey){
+ if(li>=16&&li<=19)return fxMove5(f,a,g,li,k,t,d,x,y,act,ex,ey);
  if(li===12){ // 刃：刀光、居合殘影、見切架勢
   if(a.counter&&t>a.su&&t<=a.su+a.ac&&t%3===0)P({ring:1,x:x+d*24,y:y-72,c:'#ffffff',l:10,rs:2,lw:3,r0:36});
   if(a.thru&&act){gho(f,'#ffffff');if(t%2===0)slh(x-d*30,y-78,0,rr_(60,110),'#ffffff',8)}
@@ -1917,17 +1999,20 @@ function fxMove4(f,a,g,li,k,t,d,x,y,act,ex,ey){
  }
 }
 function hitFx4(src,a,v,li,x,y,big){
+ if(li>=16&&li<=19)return hitFx5(src,a,v,li,x,y,big);
  if(li===12){slh(x,y,.7,rr_(70,100),'#ffffff',10);slh(x,y,-.7,rr_(70,100),'#e9ecef',10);spark(x,y,'#ffffff',big?8:4);if(a.ex)flare(x,y,'#ffffff',90,10)}
  else if(li===13){emb(x,y,'#2a9d8f',big?10:5,4,20,4,.5);if(a.ls||src.ch.ls)for(let i=0;i<(big?6:3);i++)P({t:'e',x:x+rr_(-10,10),y:y+rr_(-10,10),vx:(src.x-x)*.04,vy:(src.y-70-y)*.04,l:26,s:rr_(3,5),c:'#b7f0e8',g:0,dr:1})}
  else if(li===14){for(let i=-1;i<=1;i++)slh(x+i*8,y+i*4,.9,rr_(40,60),'#ff6b6b',10);emb(x,y,'#c1121f',big?10:5,4,18,4,.5);if(big)P({ring:1,x,y,c:'#c1121f',l:14,rs:6,lw:5})}
  else{spark(x,y,'#c7d2fe',big?8:4);P({t:'e',x,y,vx:rr_(-1,1),vy:-rr_(.5,2),l:30,s:4,c:'#4361ee',g:.05,dr:.97})}
 }
 function projFx4(p,li,sg){
+ if(li>=16&&li<=19)return projFx5(p,li,sg);
  if(li===12){if(G.frame%2===0)slh(p.x-sg*20,p.y+rr_(-6,6),0,rr_(20,40),'#e9ecef',6)}
  else if(li===13){if(p.strike){if(p.wait>0&&p.wait%3===0)P({t:'e',x:p.x+rr_(-24,24),y:GY-6,vx:0,vy:-rr_(.5,1.5),l:16,s:rr_(2,3.5),c:'#c77dff',g:0,dr:1})}else P({t:'e',x:p.x-sg*rr_(0,8),y:p.y+rr_(-5,5),vx:-p.vx*.1,vy:rr_(-.5,.5),l:16,s:rr_(2,4),c:Math.random()<.5?'#2a9d8f':'#b7f0e8',g:-.02,dr:.96})}
  else if(li===15){if(!p.strike&&G.frame%2===0)slh(p.x-sg*18,p.y,Math.atan2(p.vy||0,p.vx),20,'#c7d2fe',5)}
 }
 function projEnd4(p,li,x,y){
+ if(li>=16&&li<=19)return projEnd5(p,li,x,y);
  if(li===12){for(let i=0;i<5;i++)slh(x,y,i*1.25,rr_(20,36),'#ffffff',8)}
  else if(li===13){emb(x,y,'#2a9d8f',12,4,20,4,0);P({ring:1,x,y,c:'#b7f0e8',l:14,rs:5,lw:4})}
  else if(li===15){spark(x,Math.min(y,GY-10),'#c7d2fe',5);smk(x,Math.min(y,GY-10),10,'#9aa0b8',18)}
@@ -1945,6 +2030,7 @@ function arrow(x,y,ang,s){ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.scal
 function curseMark(p){const t=G.frame,pr=1-Math.max(0,p.wait)/12;ctx.save();ctx.strokeStyle='rgba(199,125,255,'+(.4+.4*pr)+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(p.x,GY-3,32*pr+8,8*pr+2,0,0,6.3);ctx.stroke();
  ctx.beginPath();for(let i=0;i<5;i++){const a=t*.05+i*1.2566,b=a+2.513;ctx.moveTo(p.x+Math.cos(a)*30*pr,GY-3+Math.sin(a)*7*pr);ctx.lineTo(p.x+Math.cos(b)*30*pr,GY-3+Math.sin(b)*7*pr)}ctx.stroke();ctx.restore()}
 function drawProj4(p,li,k,t){
+ if(li>=16&&li<=19)return drawProj5(p,li,k,t);
  if(li===12)slashWave(p);
  else if(li===13){if(p.strike)curseMark(p);else soulOrb(p)}
  else if(li===15){if(p.strike){if(p.wait>0){const yy=GY-Math.max(0,p.wait)*30;ctx.save();ctx.strokeStyle='rgba(67,97,238,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x-14,GY-3);ctx.lineTo(p.x+14,GY-3);ctx.stroke();ctx.restore();if(yy>-30)arrow(p.x,yy,Math.PI/2,1.2)}}else arrow(p.x,p.y,Math.atan2(p.vy||0,p.vx),1)}
@@ -1955,11 +2041,64 @@ function curseFx(p){for(let i=0;i<10;i++)P({t:'e',x:p.x+rr_(-24,24),y:GY-rr_(0,2
 function arrowRainFx(p){spark(p.x,GY-8,'#c7d2fe',6);smk(p.x,GY-10,12,'#9aa0b8',22);P({t:'fn',x:p.x,y:GY,l:30,g:0,dr:1,draw:(q,al)=>{ctx.save();ctx.globalAlpha=al;arrow(q.x,GY-14,Math.PI/2-.2,1.1);ctx.restore()}});snd(900,.06,'square',.03,300)}
 // 超必殺特寫背景
 function supPattern4(ci,t,e){
+ if(ci>=16&&ci<=19)return supPattern5(ci,t,e);
  if(ci===12){ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=4;const x=-W/2+((t*1600)%(W*1.4));ctx.beginPath();ctx.moveTo(x-300,-20);ctx.lineTo(x,10);ctx.stroke();ctx.fillStyle='rgba(255,183,197,.8)';for(let i=0;i<16;i++){const px=-W/2+((i*131+t*60)%W),py=-80+((i*53+t*50)%160);ctx.beginPath();ctx.ellipse(px,py,4,2.5,i,0,6.3);ctx.fill()}}
  else if(ci===13){ctx.globalCompositeOperation='lighter';for(let i=0;i<14;i++){const x=-W/2+((i*113)%W)+Math.sin(t*2+i)*20,y=80-((t*50+i*37)%170);ctx.drawImage(glowSpr('#2a9d8f'),x-18,y-18,36,36)}}
  else if(ci===14){ctx.strokeStyle='rgba(193,18,31,.55)';ctx.lineWidth=14;ctx.lineCap='round';for(let i=0;i<3;i++){const x=-80+i*60+Math.sin(t*3)*4;ctx.beginPath();ctx.moveTo(x-60,-70);ctx.lineTo(x+60,70);ctx.stroke()}}
  else{ctx.strokeStyle='rgba(199,210,254,.55)';ctx.lineWidth=2;for(let i=0;i<20;i++){const x=-W/2+((i*97+t*300)%W),y=-80+((i*61+t*300)%160);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-24,y-24);ctx.stroke()}}
 }
+// ===== 極端角色（巨、燼、隼、鏡）的招式特效、飛行道具與超必殺背景（純視覺，不影響判定）=====
+// 由 19b-roster4.js 的 fxMove4／hitFx4／projFx4／projEnd4／drawProj4／supPattern4 在 li 16～19 時呼叫
+function fxMove5(f,a,g,li,k,t,d,x,y,act,ex,ey){
+ if(li===16){ // 巨：霸體起手的震動、腳下塵土、俯衝落地
+  if(a.arm&&t===1){P({ring:1,x,y:y-80,c:'#d7ccc8',l:12,rs:5,lw:5});G.shake=Math.max(G.shake,3)}
+  if(act&&g&&t===a.su+1){smk(x+d*30,GY-8,16,'#bcaaa4',24);G.shake=Math.max(G.shake,a.d>14?6:3)}
+  if(a.around&&t===a.su){P({ring:1,flat:1,x,y:GY-2,c:'#d7ccc8',l:20,rs:9,lw:6});for(let i=0;i<8;i++)rok(x+rr_(-60,60),GY-6,rr_(-4,4),-rr_(4,9),i%2?'#8d6e63':'#5d4037');pp({x,y:y-170,vx:0,vy:-.7,l:45,m:45,txt:'吼！',c:'#efebe9',text:1,big:1})}
+  if(a.dive&&g&&t%3===0)smk(x,GY-6,12,'#bcaaa4',20);
+ }else if(li===17){ // 燼：揮動時拖出火星
+  if(act&&t%2===0)emb(ex,ey,'#ff6b35',2,2,16,3,.5);
+  if(a.vx&&act)gho(f,'#ff6b35');
+  if(k==='ex'&&t===a.su){flash('#ff6b35',.25,180);P({ring:1,x:x+d*40,y:y-70,c:'#ffd6a5',l:16,rs:8,lw:6})}
+ }else if(li===18){ // 隼：殘影與速度線
+  if((a.vx||a.tele||a.hop)&&t%2===0)gho(f,'#ffd60a');
+  if(act&&t%2===0)slh(x-d*rr_(10,40),y-rr_(40,100),0,rr_(30,60),'#fff3b0',6);
+  if(a.tele&&t===a.su){spark(x,y-60,'#ffd60a',10);ring(x,y-60,'#fff3b0')}
+ }else{ // 鏡：反擊架勢的鏡面光圈
+  if(a.counter&&t>a.su&&t<=a.su+a.ac&&t%3===0)P({ring:1,x:x+d*22,y:y-72,c:'#dff6f7',l:10,rs:2,lw:3,r0:34});
+  if(a.counter&&t===a.su+1)P({t:'e',x:x+d*26,y:y-90,vx:0,vy:-.3,l:20,s:5,c:'#ffffff',g:0,dr:1});
+  if(a.tele&&t===a.su){spark(x,y-60,'#a8dadc',12);ring(x,y-60,'#dff6f7')}
+  if(act&&!a.counter&&t===a.su+1)slh(ex,ey,rr_(-.4,.4),rr_(30,50),'#dff6f7',8);
+ }
+}
+function hitFx5(src,a,v,li,x,y,big){
+ if(li===16){for(let i=0;i<(big?8:4);i++)rok(x+rr_(-10,10),y,rr_(-4,4),-2-Math.random()*5,i%2?'#8d6e63':'#5d4037');smk(x,v.y-20,big?18:12,'#bcaaa4',26);if(big){P({ring:1,x,y,c:'#efebe9',l:16,rs:7,lw:6});G.shake=Math.max(G.shake,8)}}
+ else if(li===17){emb(x,y,'#ff6b35',big?16:8,big?6:4,24,5,1);emb(x,y,'#ffd6a5',big?6:3,3,16,3,0);if(big)flare(x,y,'#ff6b35',60,8)}
+ else if(li===18){for(let i=0;i<(big?4:2);i++)slh(x+rr_(-6,6),y+rr_(-10,10),rr_(-.8,.8),rr_(26,44),i%2?'#ffd60a':'#ffffff',8)}
+ else{P({ring:1,x,y,c:'#dff6f7',l:12,rs:big?7:4,lw:4});for(let i=0;i<(big?6:3);i++)P({t:'e',x,y,vx:rr_(-3,3),vy:rr_(-3,1),l:20,s:rr_(2,4),c:i%2?'#ffffff':'#a8dadc',g:.1,dr:.95})}
+}
+function projFx5(p,li,sg){
+ if(li===16){if(G.frame%2===0){smk(p.x,GY-8,10,'#bcaaa4',18);if(G.frame%4===0)rok(p.x,GY-6,rr_(-1,1),-rr_(3,6),'#8d6e63')}}
+ else if(li===17){if(G.frame%2===0)emb(p.x-sg*10,p.y,'#ff6b35',2,2,14,3,.5)}
+}
+function projEnd5(p,li,x,y){
+ if(li===16){smk(x,GY-8,18,'#bcaaa4',24);for(let i=0;i<5;i++)rok(x,GY-6,rr_(-3,3),-rr_(3,7),'#5d4037')}
+ else if(li===17)emb(x,y,'#ff6b35',12,4,20,4,1);
+}
+// 巨的震地波：貼地前進的土浪；其他角色的飛行道具用火球
+function drawProj5(p,li,k,t){
+ if(li===16){const d=p.vx>=0?1:-1;ctx.save();ctx.translate(p.x,GY);ctx.scale(d,1);ctx.fillStyle='#8d6e63';ctx.strokeStyle='#2b1d16';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(-34,0);ctx.lineTo(-18,-16-Math.sin(t*.6)*4);ctx.lineTo(-4,-30);ctx.lineTo(8,-18);ctx.lineTo(20,-34-Math.sin(t*.5)*4);ctx.lineTo(30,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
+ else fireball(p,12);
+}
+function supPattern5(ci,t,e){
+ if(ci===16){ctx.fillStyle='rgba(93,64,55,.85)';for(let i=0;i<10;i++){const x=-W/2+((i*157)%W),y=-90+((t*220+i*41)%190),s=8+(i%3)*5;ctx.beginPath();ctx.moveTo(x,y-s);ctx.lineTo(x+s,y);ctx.lineTo(x,y+s);ctx.lineTo(x-s*.8,y+s*.2);ctx.closePath();ctx.fill()}}
+ else if(ci===17){ctx.globalCompositeOperation='lighter';for(let i=0;i<18;i++){const x=-W/2+((i*113)%W)+Math.sin(t*3+i)*12,y=80-((t*90+i*29)%170);ctx.drawImage(glowSpr(i%3?'#ff6b35':'#ffd6a5'),x-10,y-10,20,20)}}
+ else if(ci===18){ctx.strokeStyle='rgba(255,243,176,.7)';ctx.lineWidth=3;for(let i=0;i<14;i++){const y=-76+((i*23)%152),x=W/2-((t*1400+i*170)%(W*1.6));ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+140,y);ctx.stroke()}}
+ else{ctx.save();ctx.rotate(t*.6);for(let i=0;i<12;i++){ctx.rotate(Math.PI/6);ctx.fillStyle=i%2?'rgba(223,246,247,.35)':'rgba(168,218,220,.25)';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(W,-60);ctx.lineTo(W,60);ctx.closePath();ctx.fill()}ctx.restore()}
+}
+// 捨身（燼）：扣自己的體力；心眼（鏡）：招架時間加倍
+function selfFx(f,n){emb(f.x,f.y-70,'#ff6b35',14,5,22,4,1);pp({x:f.x,y:f.y-160,vx:0,vy:-.6,l:45,m:45,txt:'-'+n,c:'#ff6b6b',text:1,big:1});snd(160,.25,'sawtooth',.06,90)}
+function pfxFx(f){P({ring:1,x:f.x,y:f.y-70,c:'#dff6f7',l:20,rs:8,lw:5});pp({x:f.x,y:f.y-160,vx:0,vy:-.6,l:50,m:50,txt:'心眼',c:'#a8dadc',text:1,big:1});snd(1200,.2,'triangle',.05,1800)}
 // ================= 連線對戰(鎖步同步) =================
 const NET={on:false,room:null,lobby:null,slot:0,D:6,tick:0,cap:0,loc:{},rem:{},remHigh:-1,remAck:-1,sendT:{},lastSend:0,stallT:0,rtt:0,hash:{},rh:{},hl:null,desync:false,inp:[0,0],sid:'',started:false,gone:false,remote:null,hb:0,unsub:[],code:'',pings:[],Dsel:6,lastIn:null};
 const setNs=t=>{$('ns').textContent=t};
@@ -2768,7 +2907,7 @@ function finKoDraw(){const now=performance.now();if(!(now<G.fkoEnd)||CALM)return
  for(let j=0;j<16;j++){ctx.rotate(Math.PI/8);ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(W,-40);ctx.lineTo(W,40);ctx.lineTo(0,6);ctx.closePath();if(j%2){ctx.fillStyle=G.fkoCol||'#ffd21a';ctx.fill()}}ctx.restore()}
 // ===== 街機劇情：開打前的對話、通關後的角色結局（原創內容） =====
 // 開場白：依角色順序（烈 鋼 影 雷 岩 霜 嵐 月 拳 蠍 蝶 機 刃 巫 獸 羽）
-const INTRO=['我的火焰還在燒，你準備好了嗎？','站穩了，這一拳不會留情。','你看得見我，就算你贏。','感覺到空氣裡的電了嗎？','來吧，被我抓住就結束了。','冷靜一點，你會輸得比較好看。','跟得上我的腳步，再來說話。','棍長三尺，你進不來的。','鈴聲響了，第一回合！','別緊張，毒只會讓你慢慢想通。','這支舞，你只能看，不能碰。','系統啟動。目標：鎖定。','拔刀之前，勝負已分。','你的魂魄……很亮呢。','吼——！別想跑！','這一箭，已經瞄準你的破綻了。'];
+const INTRO=['我的火焰還在燒，你準備好了嗎？','站穩了，這一拳不會留情。','你看得見我，就算你贏。','感覺到空氣裡的電了嗎？','來吧，被我抓住就結束了。','冷靜一點，你會輸得比較好看。','跟得上我的腳步，再來說話。','棍長三尺，你進不來的。','鈴聲響了，第一回合！','別緊張，毒只會讓你慢慢想通。','這支舞，你只能看，不能碰。','系統啟動。目標：鎖定。','拔刀之前，勝負已分。','你的魂魄……很亮呢。','吼——！別想跑！','這一箭，已經瞄準你的破綻了。','你打得動我嗎？','我沒有第二次機會，你也是。','眨眼之前，勝負已分。','出手吧，我在等。'];
 const BOSSL=['那是……另一個我？','想變強，就先超越你自己。'];
 const ENDING=[
  '打倒了另一個自己，烈明白真正的對手一直是心中的懈怠。他把頭帶綁得更緊，朝下一座城市出發——火焰，永不熄滅。',
@@ -2786,7 +2925,12 @@ const ENDING=[
  '刃把刀收回鞘中，再也沒有拔出。「最強的一刀，是不用出的那一刀。」他在竹林道場開始教孩子們寫字。',
  '巫收集了所有對手的魂光，最後卻把它們全部放回天空。那一夜，城市上空出現了從未見過的極光。',
  '獸贏了，卻發現自己最想要的只是一碗熱騰騰的麵。從此，港口的麵攤多了一位會幫忙搬貨的大個子常客。',
- '羽射出最後一箭，箭尾綁著一封信，飛過整座城市，落在故鄉的門口。信上只寫著：「我很好，我贏了。」'];
+ '羽射出最後一箭，箭尾綁著一封信，飛過整座城市，落在故鄉的門口。信上只寫著：「我很好，我贏了。」',
+ '巨走出擂台時，地面還在微微震動。他把冠軍腰帶掛在山頂的大石上——「這樣，就沒有人能把它搬走了。」',
+ '燼贏了，也幾乎燃盡。她坐在擂台邊看著指尖的火星慢慢熄滅：「下一次，我還是只出一擊。」',
+ '隼衝過終點時，觀眾才剛看見比賽開始。他回頭笑了笑：「抱歉，我等不及了。」話還沒說完，人已經不見。',
+ '鏡摘下面具，裡面映出的是每一位對手的招式。「謝謝你們教了我這麼多。」她把面具留在擂台上，轉身離去。'
+];
 // 中文斷行：依寬度一個字一個字排
 // 標點不放行首（。，」等跟著前一行）
 function wrapText(t,w){const L=[];let s='';for(const ch of t){if(ctx.measureText(s+ch).width>w&&s&&!'。，、」』！？；：）…'.includes(ch)){L.push(s);s=''}s+=ch}if(s)L.push(s);return L}
@@ -2853,7 +2997,7 @@ function wxFog(){if(wxNow()!=='fog'||!p1)return;ctx.save();const t=G.frame*.004;
 // 猛攻型一直逼近、防守反擊型等對手出招再反擊、遠攻型保持距離放飛行道具、投技型貼身就抓
 const PTN={rush:'猛攻型',counter:'防守反擊型',zone:'遠攻型',grab:'投技型'};
 // 角色預設性格（烈 鋼 影 雷 岩 霜 嵐 月 拳 蠍 蝶 機 刃 巫 獸 羽）
-const CHPT=['zone','rush','rush','zone','grab','zone','rush','counter','rush','counter','counter','zone','counter','zone','grab','zone'];
+const CHPT=['zone','rush','rush','zone','grab','zone','rush','counter','rush','counter','counter','zone','counter','zone','grab','zone','grab','rush','rush','counter'];
 let AIP='def';try{const v=localStorage.getItem('fd_aip');if(v&&(v==='def'||v==='rand'||PTN[v]))AIP=v}catch(e){}
 function aiPers(f){const c=CH.indexOf(f.ch);if(AIP==='rand'){const k=Object.keys(PTN);return k[Math.floor(Math.random()*k.length)]}return AIP==='def'?CHPT[c]||'rush':AIP}
 // 連線時電腦性格不用，固定值避免「隨機性格」讓雙方的角色資料不一致
@@ -2881,7 +3025,11 @@ const STY=[
  {n:'拔刀',d:'傷害大幅提高，但體力較少',dm:1.1,hp:.9},
  {n:'咒縛',d:'重拳命中會弱化對手（傷害 -25%），自己傷害略低',dm:.97,mv:{hp:{wk:150}}},
  {n:'狂獸',d:'傷害更高，但集氣較慢',dm:1.02,mg:.8},
- {n:'遊擊',d:'移動更快、傷害略高，體力略少',spd:1.12,hp:.98,dm:1.02}];
+ {n:'遊擊',d:'移動更快、傷害略高，體力略少',spd:1.12,hp:.98,dm:1.02},
+ {n:'不動',d:'體力更多但更慢',hp:1.08,spd:.92},
+ {n:'殘火',d:'體力多一點，傷害略低',hp:1.12,dm:.93},
+ {n:'流星',d:'更快、傷害略高，但更脆',spd:1.06,hp:.95,dm:1.03},
+ {n:'水鏡',d:'集氣更快、傷害略低',mg:1.3,dm:.96}];
 let SST=[0,0];try{const o=JSON.parse(localStorage.getItem('fd_sty')||'null');if(Array.isArray(o))SST=[o[0]?1:0,o[1]?1:0]}catch(e){}
 function styOf(f){return f.sty?STY[CH.indexOf(f.ch)]:null}
 function stySet(f,s){const st=s?STY[CH.indexOf(f.ch)]:null;f.sty=st?1:0;f.sdm=st&&st.dm||1;f.smg=st&&st.mg||1;f.sspd=st&&st.spd||1;f.hm=(f.hm||1)*(st&&st.hp||1);if(f.hm===1)delete f.hm;f.reset()}
@@ -3000,7 +3148,8 @@ function inputs(hs){
  return[a,b];
 }
 // ===== 選角卡片 =====
-const STAT=[['體力','hp',90,128],['速度','spd',3,5.1],['跳躍','jmp',12.5,16.2]];
+const GCOL=5; // 選角格子一列幾格（和 #grid 的 CSS 一致）
+const STAT=[['體力','hp',60,155],['速度','spd',2.3,5.8],['跳躍','jmp',11,17]];
 const THUMB=[];
 function makeThumbs(){CH.forEach((ch,i)=>{const c=document.createElement('canvas');c.width=120;c.height=144;
  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,240,288);portrait(ch,'idle',120,272,1.25,1);ctx.restore();
@@ -3022,7 +3171,7 @@ function selUI(){
  [...g.children].forEach((b,i)=>{const a=sel[0]===i,c=sel[1]===i;b.classList.toggle('p1',a);b.classList.toggle('p2',c);b.classList.toggle('cur',sel[PT]===i);b.querySelector('.b1').style.display=a?'':'none';b.querySelector('.b2').style.display=c?'':'none'});
  [...$('ptabs').querySelectorAll('[data-p]')].forEach(b=>b.classList.toggle('on',+b.dataset.p===PT));
  const i=selUI.hv>=0?selUI.hv:sel[PT],ch=CH[i];
- $('pvinfo').innerHTML='<h3 style="color:'+ch.col+'">'+ch.n+'</h3><div>'+ch.ds+'</div>'+STAT.map(s=>'<div class="st"><span>'+s[0]+'</span><i><u style="width:'+Math.round(100*(ch[s[1]]-s[2])/(s[3]-s[2]))+'%;background:'+ch.col+'"></u></i><span>'+ch[s[1]]+'</span></div>').join('')+'<div class="ps">被動：'+CHM[i].p+'</div><div class="mv" style="color:#ffd27a">連段奧義：'+routeText(i)+'</div><div class="mv">基本技：'+BKEYS.slice(0,4).map(k=>ch.nm[k]).join('・')+'</div><div class="mv">'+CHM[i].m.slice(0,3).map(x=>x[0]+' '+x[1].replace(/（.*）/,'')).join('　')+'</div>';
+ $('pvinfo').innerHTML='<h3 style="color:'+ch.col+'">'+ch.n+'</h3><div>'+ch.ds+'</div>'+STAT.map(s=>'<div class="st"><span>'+s[0]+'</span><i><u style="width:'+Math.max(4,Math.min(100,Math.round(100*(ch[s[1]]-s[2])/(s[3]-s[2]))))+'%;background:'+ch.col+'"></u></i><span>'+ch[s[1]]+'</span></div>').join('')+'<div class="ps">被動：'+CHM[i].p+'</div><div class="mv" style="color:#ffd27a">連段奧義：'+routeText(i)+'</div><div class="mv">基本技：'+BKEYS.slice(0,4).map(k=>ch.nm[k]).join('・')+'</div><div class="mv">'+CHM[i].m.slice(0,3).map(x=>x[0]+' '+x[1].replace(/（.*）/,'')).join('　')+'</div>';
  styUI();
  $('vsline').innerHTML='<span style="color:'+CH[sel[0]].col+'">P1 '+CH[sel[0]].n+'</span>　VS　<span style="color:'+CH[sel[1]].col+'">'+CH[sel[1]].n+' P2</span>';
  [...$('dfseg').children].forEach(b=>b.classList.toggle('on',+b.dataset.v===G.diff));
@@ -3043,7 +3192,7 @@ $('rnd').onclick=()=>{sel[PT]=Math.random()*CH.length|0;snd(700,.08,'triangle',.
 selUI.hv=-1;
 // 方向鍵在選單上移動選角游標（焦點不在輸入框時）
 addEventListener('keydown',e=>{if(G.phase!=='menu'||$('menu').style.display==='none'||KCAP)return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;
- const mv={ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4}[e.code];if(mv===undefined)return;e.preventDefault();sel[PT]=(sel[PT]+mv+CH.length)%CH.length;lab()});
+ const mv={ArrowLeft:-1,ArrowRight:1,ArrowUp:-GCOL,ArrowDown:GCOL}[e.code];if(mv===undefined)return;e.preventDefault();sel[PT]=(sel[PT]+mv+CH.length)%CH.length;lab()});
 // ===== 訓練模式 =====
 const DUM=['站立','蹲防','隨機防禦','跳躍','防後反擊','重播錄製'];
 const TR={dm:0,rec:0,buf:[],pi:0,rb:0,ra:null,ps:0,tr:-1,seq:[],ok:0,okT:0};
@@ -3104,7 +3253,11 @@ const TRIALS=[
  [['lp','hp'],['lp','lk','hk'],['jab','lunge','sp'],['lp','hp','sp3']],
  [['lp','hp'],['lp','lk','hk'],['jab','push','sp3'],['lp','hp','ex']],
  [['lp','hp'],['lp','lk','hk'],['lp','lk','sp2'],['lp','hp','ex']],
- [['lp','hp'],['lp','lk','hk'],['jab','lunge','sp'],['upper','ap']]];
+ [['lp','hp'],['lp','lk','hk'],['jab','lunge','sp'],['upper','ap']],
+ [['lp','hp'],['lk','lunge'],['lk','sp3'],['jab','bhp']],
+ [['lp','hp'],['lk','hk','sp'],['jab','lunge','sp'],['lp','hp','ex']],
+ [['lp','hp'],['lk','push','sp'],['jab','lunge','sp2'],['lp','hp','ex']],
+ [['lp','hp'],['lk','hk'],['jab','sp2'],['lp','bhp']]];
 // 每位角色多一題：打出連段奧義
 TRIALS.forEach((L,c)=>{if(ROUTE[c])L.push([...ROUTE[c],'fin'],[...ROUTE[c],'fin','fin2'])});
 const routeText=c=>ROUTE[c]?ROUTE[c].map(routeName).join(' → ')+'　⇒ '+CH[c].nm.fin:'';
@@ -3220,7 +3373,11 @@ const CHM=[
  {p:'劍技：重拳、重腳距離較長',m:[['必殺','居合斬（穿到對手背後）'],['→+必殺','飛燕斬（快速劍氣）'],['←+必殺','破甲斬（被擋也會破防）'],['空中 必殺','十字斬（兩段）'],['↓+必殺','一閃']]},
  {p:'吸魂：每次命中回復少量體力',m:[['必殺','魂球（追蹤）'],['→+必殺','詛咒陣（對手傷害 -25%）'],['←+必殺','吸魂掌（大量回復）'],['空中 必殺','墜魂（追蹤）'],['↓+必殺','黃泉之門（五段、吸血、詛咒）']]},
  {p:'狂暴：體力低於 35% 時傷害 +30%',m:[['必殺','飛撲（跳起指令投）'],['→+必殺','撕咬（四段）'],['←+必殺','咆哮（震開對手、吸走 30 氣）'],['空中 必殺','重壓'],['↓+必殺','狂獸亂舞（七段、霸體）']]},
- {p:'鷹眼：箭速極快',m:[['必殺','速射（中箭後移動變慢）'],['→+必殺','拋射（拋物線、擊倒）'],['←+必殺','後躍射（邊跳開邊射）'],['空中 必殺','箭雨（兩發）'],['↓+必殺','天羽箭雨（五發）']]}];
+ {p:'鷹眼：箭速極快',m:[['必殺','速射（中箭後移動變慢）'],['→+必殺','拋射（拋物線、擊倒）'],['←+必殺','後躍射（邊跳開邊射）'],['空中 必殺','箭雨（兩發）'],['↓+必殺','天羽箭雨（五發）']]},
+ {p:'巨體：體力 150、體型大、重攻擊霸體、幾乎打不退；但最慢、衝刺冷卻較長',m:[['必殺','巨人投（指令投）'],['→+必殺','震地波（下段）'],['←+必殺','巨掌衝（霸體）'],['空中 必殺','巨體墜（霸體）'],['↓+必殺','天崩地裂（指令投）']]},
+ {p:'玉碎：傷害全角色最高、低體力時再 +30%；但體力只有 68',m:[['必殺','燼閃（突進斬）'],['→+必殺','灰燼彈（燒傷）'],['←+必殺','捨身擊（扣自己 6 體力、霸體）'],['空中 必殺','墜燼'],['↓+必殺','玉碎（一擊重傷）']]},
+ {p:'神速：最快的移動與出招、體型小、二段跳、衝刺冷卻減半；但每下都輕、體力 80',m:[['必殺','音速突（三段突進）'],['→+必殺','燕翔蹴（跳躍四連踢）'],['←+必殺','殘像步（瞬移到背後）'],['空中 必殺','空中連蹴'],['↓+必殺','神速百連（十二段）']]},
+ {p:'後發：精準招架時間 12 幀（一般 7 幀）、招架成功多回 20 氣；但主動出手很弱',m:[['必殺','明鏡（反擊架勢）'],['→+必殺','流水掌（推遠）'],['←+必殺','映身（瞬移到背後）'],['空中 必殺','空鏡（空中反擊）'],['↓+必殺','萬華鏡（反擊成功後六連擊）']]}];
 // 指令技清單（每個角色不同）
 const CMDK=[['jab','→+輕拳'],['lunge','→+重拳'],['push','→+輕腳'],['spin','→+重腳'],['flip','←+重腳'],['upper','↓+輕拳'],['dhp','↓+重拳'],['dlk','↓+輕腳'],['blp','←+輕拳'],['bhp','←+重拳'],['ahp','空中 重拳']];
 const cmdTag=a=>a.burn?'（燃燒）':a.thru?'（穿身）':a.knock?'（擊倒）':a.launch&&!a.lift?'（擊飛）':a.gb?'（削防）':a.drain?'（吸氣）':a.chip?'（削血）':a.hs?'（麻痺）':a.ovh?'（中段）':a.low?'（下段）':a.hits?'（'+a.hits+'段）':a.arm?'（霸體）':a.nohit?'（閃避）':a.kb<0?'（拉近）':a.rev?'（打到身後）':a.psn?'（中毒）':a.wk?'（詛咒）':a.ls?'（吸血）':a.sl?'（緩速）':a.type==='proj'?'（射擊）':a.hop?'（跳起）':'';
@@ -3359,9 +3516,9 @@ $('b7').onclick=()=>{snd(500,.1);arcStart()};
 makeThumbs();makeHeads();makeStageThumbs();lab();rpLastBtn();rpHash();fitCanvas();qLabel();
 $('qbtn').onclick=()=>{QM=(QM+1)%QN.length;QA=0;try{localStorage.setItem('fd_q',QM)}catch(e){}fitCanvas();bg=makeBg(STG[G.stage]);qLabel()};
 // ===== 頭目戰：原創頭目「焰帝」=====
-// 不放進角色清單（選角、街機抽籤、平衡模擬都不會出現），用專屬編號 li=16 取外觀與特效。
+// 不放進角色清單（選角、街機抽籤、平衡模擬都不會出現），用專屬編號 li（＝角色數，接在各角色表後面）取外觀與特效。
 // 體型 1.5 倍、重攻擊霸體、幾乎不會被擊退；體力剩一半進入第二階段：更快、更痛、會放焰雨。
-const BOSS={n:'焰帝',ds:'頭目・烈焰之主',li:16,boss:1,col:'#ff3b1a',col2:'#ffd27a',spd:3,jmp:11,hp:320,w:1.35,armor:1,ar:.35,kbr:.25,
+const BOSS={n:'焰帝',ds:'頭目・烈焰之主',li:CH.length,boss:1,col:'#ff3b1a',col2:'#ffd27a',spd:3,jmp:11,hp:320,w:1.35,armor:1,ar:.35,kbr:.25,
  sp:{type:'strike',tgt:1,d:13,su:24,ac:1,rc:22,launch:1},                        // 焰柱：追著玩家落下
  sp2:{type:'proj',d:12,su:16,ac:1,rc:22,spd:7,low:1,knock:1},                    // 炎浪：貼地前進（下段）
  sp3:{d:18,su:14,ac:14,rc:26,vx:11,r:120,h:-80,st:26,kb:14,knock:1,arm:1},      // 衝撞：霸體
@@ -3370,8 +3527,9 @@ const BOSS={n:'焰帝',ds:'頭目・烈焰之主',li:16,boss:1,col:'#ff3b1a',col
      hp:{rep:1,d:17,su:10,ac:5,rc:18,r:140,h:-75,st:24,kb:10,arm:1,cn:2,anim:'hammer',fx:'fire'},
      lk:{rep:1,d:9,su:8,ac:4,rc:14,r:140,h:-20,st:18,kb:6,low:1,cn:1,anim:'stomp',fx:'rock'},
      hk:{rep:1,d:17,su:11,ac:6,rc:20,r:170,h:-70,st:24,kb:12,knock:1,cn:2,anim:'round',fx:'fire'}},nm:{}};
+if(LOOK.length!==BOSS.li||PGL.length!==BOSS.li||QUO.length!==BOSS.li)console.error('角色外觀表長度和角色數不一致');
 LOOK.push({skin:'#7a4030',top:'#2a0a0a',dk:'#120404',top2:'#ff7a2a',ua:'#3a1a14',fa:'#2a0a0a',hand:'#ffb020',th:'#1a0606',sn:'#2a0a0a',shoe:'#ffb020',belt:'#ffd23d',hair:'#ff3b1a',hb:'#ffd23d',acc:'#ffd23d',glow:'#ff5a1a'});
-LOOKA.push(Object.assign({},LOOK[16],{col:BOSS.col,col2:BOSS.col2}));LOOK2.push({bag:1.3,wrap:'#ffb020',sole:'#2a0a0a'});
+LOOKA.push(Object.assign({},LOOK[BOSS.li],{col:BOSS.col,col2:BOSS.col2}));LOOK2.push({bag:1.3,wrap:'#ffb020',sole:'#2a0a0a'});
 PGL.push('#ff5a1a');QUO.push('此焰，永不熄滅。');
 let BOSSF=null;
 function bossBest(){try{return+(localStorage.getItem('fd_boss')||0)}catch(e){return 0}}
@@ -3404,7 +3562,7 @@ function bossDeco(hx,hy,d){ctx.save();const t=G.frame*.25;
  ctx.globalCompositeOperation='source-over';ctx.fillStyle='#ffd23d';ctx.strokeStyle='#3a1a06';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(hx-14,hy-10);for(let i=0;i<=4;i++){const x=hx-14+i*7;ctx.lineTo(x,hy-(i%2?18:24));ctx.lineTo(x+3.5,hy-12)}ctx.lineTo(hx+14,hy-10);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.fillStyle='#ff3b1a';ctx.beginPath();ctx.arc(hx,hy-15,2.5,0,6.3);ctx.fill();ctx.restore()}
 // 頭像（第一次進頭目戰時產生）
-function bossHead(){if(HEAD[16])return;const c=document.createElement('canvas');c.width=c.height=200;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,240,460);portrait(BOSS,'',92,356,2.3,1);ctx.restore();c.getContext('2d').drawImage(cv,0,0,200,200,0,0,200,200);HEAD[16]=c;ctx.clearRect(0,0,W,H)}
+function bossHead(){if(HEAD[BOSS.li])return;const c=document.createElement('canvas');c.width=c.height=200;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,240,460);portrait(BOSS,'',92,356,2.3,1);ctx.restore();c.getContext('2d').drawImage(cv,0,0,200,200,0,0,200,200);HEAD[BOSS.li]=c;ctx.clearRect(0,0,W,H)}
 // ===== 2 對 2 換人戰 =====
 // 每方 2 位角色：投技＋輕腳 換人（冷卻 3 秒），投技＋重腳 呼叫場外隊友援護（冷卻 7 秒）。
 // 場上的人被打倒時，場外隊友自動上場；兩人都倒下才輸掉回合；時間到比兩人的剩餘體力總和。

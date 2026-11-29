@@ -5,7 +5,7 @@
 // 附加效果強的角色刻意較低（目標值寫在下面的 TARGET，和 src/js/12c-routes.js 的 FIN 對應）。
 const { chromium } = require('playwright');
 const path = require('path');
-const TARGET = [12, 15.5, 14.5, 15, 15.5, 14.5, 15.5, 15.5, 15.5, 9, 14, 15.5, 15.5, 13, 14, 15];
+const TARGET = [12, 15.5, 14.5, 15, 15.5, 14.5, 15.5, 15.5, 15.5, 9, 14, 15.5, 15.5, 13, 14, 15, 16, 17, 14.5, 14];
 (async () => {
   const b = await chromium.launch();
   const pg = await b.newPage();

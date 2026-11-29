@@ -1,7 +1,7 @@
 // ===== 頭目戰：原創頭目「焰帝」=====
-// 不放進角色清單（選角、街機抽籤、平衡模擬都不會出現），用專屬編號 li=16 取外觀與特效。
+// 不放進角色清單（選角、街機抽籤、平衡模擬都不會出現），用專屬編號 li（＝角色數，接在各角色表後面）取外觀與特效。
 // 體型 1.5 倍、重攻擊霸體、幾乎不會被擊退；體力剩一半進入第二階段：更快、更痛、會放焰雨。
-const BOSS={n:'焰帝',ds:'頭目・烈焰之主',li:16,boss:1,col:'#ff3b1a',col2:'#ffd27a',spd:3,jmp:11,hp:320,w:1.35,armor:1,ar:.35,kbr:.25,
+const BOSS={n:'焰帝',ds:'頭目・烈焰之主',li:CH.length,boss:1,col:'#ff3b1a',col2:'#ffd27a',spd:3,jmp:11,hp:320,w:1.35,armor:1,ar:.35,kbr:.25,
  sp:{type:'strike',tgt:1,d:13,su:24,ac:1,rc:22,launch:1},                        // 焰柱：追著玩家落下
  sp2:{type:'proj',d:12,su:16,ac:1,rc:22,spd:7,low:1,knock:1},                    // 炎浪：貼地前進（下段）
  sp3:{d:18,su:14,ac:14,rc:26,vx:11,r:120,h:-80,st:26,kb:14,knock:1,arm:1},      // 衝撞：霸體
@@ -10,8 +10,9 @@ const BOSS={n:'焰帝',ds:'頭目・烈焰之主',li:16,boss:1,col:'#ff3b1a',col
      hp:{rep:1,d:17,su:10,ac:5,rc:18,r:140,h:-75,st:24,kb:10,arm:1,cn:2,anim:'hammer',fx:'fire'},
      lk:{rep:1,d:9,su:8,ac:4,rc:14,r:140,h:-20,st:18,kb:6,low:1,cn:1,anim:'stomp',fx:'rock'},
      hk:{rep:1,d:17,su:11,ac:6,rc:20,r:170,h:-70,st:24,kb:12,knock:1,cn:2,anim:'round',fx:'fire'}},nm:{}};
+if(LOOK.length!==BOSS.li||PGL.length!==BOSS.li||QUO.length!==BOSS.li)console.error('角色外觀表長度和角色數不一致');
 LOOK.push({skin:'#7a4030',top:'#2a0a0a',dk:'#120404',top2:'#ff7a2a',ua:'#3a1a14',fa:'#2a0a0a',hand:'#ffb020',th:'#1a0606',sn:'#2a0a0a',shoe:'#ffb020',belt:'#ffd23d',hair:'#ff3b1a',hb:'#ffd23d',acc:'#ffd23d',glow:'#ff5a1a'});
-LOOKA.push(Object.assign({},LOOK[16],{col:BOSS.col,col2:BOSS.col2}));LOOK2.push({bag:1.3,wrap:'#ffb020',sole:'#2a0a0a'});
+LOOKA.push(Object.assign({},LOOK[BOSS.li],{col:BOSS.col,col2:BOSS.col2}));LOOK2.push({bag:1.3,wrap:'#ffb020',sole:'#2a0a0a'});
 PGL.push('#ff5a1a');QUO.push('此焰，永不熄滅。');
 let BOSSF=null;
 function bossBest(){try{return+(localStorage.getItem('fd_boss')||0)}catch(e){return 0}}
@@ -44,4 +45,4 @@ function bossDeco(hx,hy,d){ctx.save();const t=G.frame*.25;
  ctx.globalCompositeOperation='source-over';ctx.fillStyle='#ffd23d';ctx.strokeStyle='#3a1a06';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(hx-14,hy-10);for(let i=0;i<=4;i++){const x=hx-14+i*7;ctx.lineTo(x,hy-(i%2?18:24));ctx.lineTo(x+3.5,hy-12)}ctx.lineTo(hx+14,hy-10);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.fillStyle='#ff3b1a';ctx.beginPath();ctx.arc(hx,hy-15,2.5,0,6.3);ctx.fill();ctx.restore()}
 // 頭像（第一次進頭目戰時產生）
-function bossHead(){if(HEAD[16])return;const c=document.createElement('canvas');c.width=c.height=200;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,240,460);portrait(BOSS,'',92,356,2.3,1);ctx.restore();c.getContext('2d').drawImage(cv,0,0,200,200,0,0,200,200);HEAD[16]=c;ctx.clearRect(0,0,W,H)}
+function bossHead(){if(HEAD[BOSS.li])return;const c=document.createElement('canvas');c.width=c.height=200;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,240,460);portrait(BOSS,'',92,356,2.3,1);ctx.restore();c.getContext('2d').drawImage(cv,0,0,200,200,0,0,200,200);HEAD[BOSS.li]=c;ctx.clearRect(0,0,W,H)}
