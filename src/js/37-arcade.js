@@ -122,3 +122,12 @@ function fgDraw(){
   if(st===3){ctx.globalAlpha=.6+.3*Math.sin(G.frame*.1);ctx.strokeStyle='#ff6a2a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(20,-40);ctx.lineTo(44,-30);ctx.lineTo(60,-36);ctx.stroke()}
   ctx.restore()}
  ctx.restore()}
+// ---- 連段奧義的演出：停格、閃光、名稱橫幅
+function finFx(f){const c=colOf(f);G.finEnd=performance.now()+1000;G.finName=f.ch.nm.fin;G.finCol=c;G.finSide=sideOf(f);flash(c,.35,220);G.shake=Math.max(G.shake,12);
+ P({ring:1,x:f.x,y:f.y-70,c:'#ffffff',l:22,rs:10,lw:7});P({ring:1,x:f.x,y:f.y-70,c,l:28,rs:7,lw:5});emb(f.x,f.y-70,c,24,7,22,5,2);snd(220,.5,'sawtooth',.1,880);snd(880,.4,'triangle',.06,1320)}
+function finBanner(k){const al=Math.min(1,k*4,(1-k)*8),sd=G.finSide?-1:1,sl=Math.min(1,(1-k)*6);ctx.save();ctx.globalAlpha=al;
+ ctx.translate(W/2+(1-sl)*sd*-W*.5,H*.3);ctx.transform(1,0,-.25,1,0,0);
+ const bw=280,gb=ctx.createLinearGradient(-bw,0,bw,0);gb.addColorStop(0,'rgba(0,0,0,0)');gb.addColorStop(.18,'rgba(0,0,0,.72)');gb.addColorStop(.82,'rgba(0,0,0,.72)');gb.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gb;ctx.fillRect(-bw,-34,bw*2,62);
+ ctx.globalAlpha=al*.9;ctx.fillStyle=G.finCol||'#ffd21a';ctx.fillRect(-bw*.8,-34,bw*1.6,4);ctx.fillRect(-bw*.8,24,bw*1.6,4);ctx.globalAlpha=al;
+ ctx.font='bold 14px '+FONT;ctx.textAlign='center';ctx.fillStyle='#ffd27a';ctx.fillText('連段奧義',0,-14);
+ ctx.font='italic 900 34px '+FONT;ctx.lineWidth=7;ctx.strokeStyle='#120400';ctx.lineJoin='round';ctx.strokeText(G.finName||'',0,18);ctx.fillStyle=vgrad(-10,30,['#fffbe0','#ffd21a','#ff8a1a']);ctx.fillText(G.finName||'',0,18);ctx.restore()}

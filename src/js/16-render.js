@@ -389,6 +389,7 @@ function draw(){
   if(ART)arcMsg(el,al);else{ctx.save();ctx.globalAlpha=al;ctx.translate(W/2,G.phase==='over'?168:H/2-20);ctx.scale(pop*(G.phase==='over'?.6:1),pop*(G.phase==='over'?.6:1));ctx.font='900 76px '+FONT;ctx.textAlign='center';ctx.lineWidth=9;ctx.strokeStyle='#000';ctx.lineJoin='round';ctx.strokeText(G.msg,0,0);ctx.fillStyle='#ffe14d';ctx.fillText(G.msg,0,0);ctx.restore();}
  }
  if(now<G.supEnd)supCine((G.supEnd-now)/850);
+ if(now<G.finEnd)finBanner((G.finEnd-now)/1000);
  if(G.mode===4&&NET.watch&&G.phase!=='menu'){ctx.save();ctx.textAlign='right';ctx.font='bold 13px '+FONT;ctx.fillStyle='#ff6b6b';ctx.fillText('● 觀戰中　Esc 離開',W-14,H-10);ctx.restore()}
  if(G.mode===4&&NET.on&&G.phase!=='menu'){
   ctx.save();ctx.textAlign='right';ctx.font='12px '+FONT;ctx.fillStyle=NET.desync?'#ff6b6b':'#ffffffaa';ctx.fillText('延遲 '+Math.round(NET.rtt)+'ms・輸入延遲 '+(NET.DL|0)+' 幀'+(NET.via==='relay'?'・經由中繼':'')+(NET.desync?'　⚠ 狀態不同步，重新同步中…':performance.now()-NET.rsT<2500?'　✔ 已重新同步':''),W-12,H-10);

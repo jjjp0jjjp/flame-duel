@@ -72,6 +72,7 @@ function aiInput(me,op){
   else if(ad>220&&lv&&h.prj>2&&r<.35){a.mv=1;a.act={u:1,[to]:1}}
   else if(ad>220){a.mv=1;if(me.mt>=100&&pj&&r<.3)a.act={d:1,sp:1};else if(me.mt>=50&&pj&&r<.4)a.act={sp:1};else if(r<.12)a.act={dash:sg};else if(r<.18)a.act={u:1}}
   else if(ad>115){a.mv=1;if(r<.14)a.act={dash:sg};else if(r<.22)a.act={u:1}}
+  else if(ad<100&&lv&&r<.18&&ROUTE[chi(me.ch)]&&!me.fu)a.act=routeInput(ROUTE[chi(me.ch)][0],me);
   else if(r<.5+.1*lv){const L=op.st==='block'?[{th:1},{th:1},{d:1,hk:1}]:[{lp:1},{lk:1},{hp:1},{hk:1},{d:1,hk:1},{[to]:1,hp:1},{[to]:1,hk:1},{[to]:1,lp:1},{[aw]:1,hk:1}].concat(me.mt>=50?[{[to]:1,sp:1},{[aw]:1,sp:1}]:[]).concat(me.ch.mv&&me.ch.mv.th?[{th:1},{th:1},{sp:1}]:[]);a.act=L[rnd(0,L.length)]}
   else if(r<.6)a.mv=-1;
   else if(r<.75&&me.mt>=50)a.act={sp:1};
@@ -79,6 +80,8 @@ function aiInput(me,op){
  if(a.blk>0){a.blk--;const oa=op.atk,hi=op.y<GY-2||!!(oa&&oa.ovh);if(hi!==!!a.bw)i[aw]=1;else i.d=1}else{if(a.mv>0)i[to]=1;if(a.mv<0)i[aw]=1}
  if(a.act){Object.assign(i,a.act);a.act=null}
  if(i.u)a.uh=12;else if(a.uh>0){a.uh--;i.u=1}
+ // 連段奧義：打中路線的前幾招後，依難度接下一招
+ if(me.st==='atk'&&me.hit&&op.st==='hit'&&!me.fu&&me.t>me.atk.su){const R=ROUTE[chi(me.ch)],n=me.cl.length;if(R&&n<R.length&&R.slice(0,n).every((k,j)=>me.cl[j]===k)){if(a.rq!==me.atk){a.rq=me.atk;a.rgo=Math.random()<[.1,.4,.75][lv]}if(a.rgo)return Object.assign(i,routeInput(R[n],me))}}
  if(me.st==='atk'&&me.hit&&me.atk.cn&&Math.random()<[0,.1,.25][lv]){if(me.atk.cn===4){if(me.mt>=100){i.d=1;i.sp=1}}else if(me.atk.cn===1)i.hk=1;else if(me.mt>=50)i.sp=1}
  return i;
 }

@@ -236,6 +236,32 @@ const ok = (name, cond, detail) => {
   ok('換人戰：援護會打中對手；場上的人倒下由隊友接替，兩人都倒下才結束回合', tag.assist && tag.ko);
   ok('換人戰：快照載入後重跑結果相同（連線回滾）、可以正確重播', tag.rollback && tag.replay);
   ok('換人戰：電腦對電腦能打完一整場、回選單清乾淨', tag.ai && tag.clean);
+  const fin = await pg.evaluate(() => {
+    const out = {}, H0 = human;
+    // 機器人照路線出招（和連段挑戰相同的節奏）；blk＝對手一直防禦
+    const go = (c, blk) => { sel[0] = c; sel[1] = 4; startGame(2); G.vs = 0; while (G.phase !== 'fight') step(); p1.x = 380; p2.x = 450; p1.mt = 0;
+      const seq = ROUTE[c]; let idx = 0, last = null, wait = false, used = 0, dmg = 0;
+      human = (k) => { const i = Object.assign({}, NI); if (k !== K1) { if (blk) i[p2.dir > 0 ? 'l' : 'r'] = 1; return i } if (idx >= seq.length) return i;
+        if (wait) { if (p1.atk && p1.atk !== last) { last = p1.atk; wait = false } else return i }
+        if (!(idx === 0 || (p1.atk === last && p1.hit && p1.t > p1.atk.su) || actable(p1))) return i;
+        Object.assign(i, routeInput(seq[idx], p1)); idx++; wait = true; return i };
+      const h0 = p2.hp; let fh = 0; for (let f = 0; f < 240; f++) { const hp = p2.hp; step(); if (p1.atk && p1.atk.key === 'fin') { used = 1; if (p2.hp < hp) fh += hp - p2.hp } }
+      human = H0; return { used, fu: p1.fu, fh, total: h0 - p2.hp } };
+    const a = go(0, false); out.trigger = a.used === 1 && a.fu === 1 && a.fh > 5;
+    // 同一回合再打一次路線不會再觸發
+    let again = 0; { const seq = ROUTE[0]; let idx = 0, last = null, wait = false; p1.x = 380; p2.x = 450; p2.st = 'idle'; p2.stun = 0; p1.st = 'idle'; p1.atk = null;
+      human = (k) => { const i = Object.assign({}, NI); if (k !== K1 || idx >= seq.length) return i; if (wait) { if (p1.atk && p1.atk !== last) { last = p1.atk; wait = false } else return i }
+        if (!(idx === 0 || (p1.atk === last && p1.hit && p1.t > p1.atk.su) || actable(p1))) return i; Object.assign(i, routeInput(seq[idx], p1)); idx++; wait = true; return i };
+      for (let f = 0; f < 200; f++) { step(); if (p1.atk && p1.atk.key === 'fin') again = 1 } human = H0 }
+    out.once = again === 0;
+    const b = go(0, true); out.blocked = b.used === 0;
+    // 困難的電腦在實戰中會打出奧義
+    NOFX = 1; let uses = 0; for (let m = 0; m < 6; m++) { sel[0] = m; sel[1] = (m + 5) % 16; G.diff = 2; startGame(1); G.vs = 0; human = (k) => (k === K1 ? aiInput(p1, p2) : NI); let n = 0; while (G.phase !== 'over' && n++ < 20000) { step(); if ((p1.atk && p1.atk.key === 'fin') || (p2.atk && p2.atk.key === 'fin')) { uses++; while ((p1.atk && p1.atk.key === 'fin') || (p2.atk && p2.atk.key === 'fin')) step() } } human = H0 }
+    NOFX = 0; G.diff = 0; toMenu(); out.ai = uses > 0; out.uses = uses;
+    return out;
+  });
+  ok('連段奧義：照路線打中會接出奧義、同回合只能一次、被擋不會觸發', fin.trigger && fin.once && fin.blocked, JSON.stringify(fin));
+  ok('連段奧義：困難的電腦在實戰中會打出奧義', fin.ai, '6 場共 ' + fin.uses + ' 次');
   ok('爬塔：贏了出現 3 張不同的強化卡，選了之後效果套用', tower.pick);
   ok('爬塔：帶強化的對戰可以正確重播', tower.replay);
   ok('爬塔：輸了保存最高層數、回選單清乾淨', tower.lose && tower.clean);
@@ -353,13 +379,13 @@ const ok = (name, cond, detail) => {
 
   // ---- 連段挑戰
   const tr = await pg.evaluate(() => {
-    const KM = { lp: ['lp'], hp: ['hp'], lk: ['lk'], hk: ['hk'], jab: ['f', 'lp'], lunge: ['f', 'hp'], push: ['f', 'lk'], spin: ['f', 'hk'], flip: ['b', 'hk'], upper: ['d', 'lp'], sweep: ['d', 'lk'], sp: ['sp'], sp2: ['f', 'sp'], sp3: ['b', 'sp'], ex: ['d', 'sp'], ap: ['lp'], ak: ['lk'], asp: ['sp'] };
+    const KM = { lp: ['lp'], hp: ['hp'], lk: ['lk'], hk: ['hk'], jab: ['f', 'lp'], lunge: ['f', 'hp'], push: ['f', 'lk'], spin: ['f', 'hk'], flip: ['b', 'hk'], upper: ['d', 'lp'], sweep: ['d', 'lk'], dlk: ['d', 'lk'], dhp: ['d', 'hp'], blp: ['b', 'lp'], bhp: ['b', 'hp'], sp: ['sp'], sp2: ['f', 'sp'], sp3: ['b', 'sp'], ex: ['d', 'sp'], ap: ['lp'], ak: ['lk'], asp: ['sp'] };
     const H0 = human, out = [];
     function run(c, ti, dist, o) {
       sel[0] = c; sel[1] = o; startGame(3); G.vs = 0;
       while (G.phase !== 'fight') step();
       TR.tr = ti; TR.seq = []; TR.ok = 0; p1.x = 380; p2.x = 380 + dist;
-      const seq = TRIALS[c][ti]; let idx = 0, last = null, wait = false;
+      const seq = TRIALS[c][ti].filter((k) => k !== 'fin'); let idx = 0, last = null, wait = false; // 奧義是自動接出的，不用按
       human = (k) => {
         const i = Object.assign({}, NI); if (k !== K1 || idx >= seq.length) return i;
         if (wait) { if (p1.atk && p1.atk !== last) { last = p1.atk; wait = false } else return i }
