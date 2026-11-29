@@ -30,7 +30,7 @@ CH.push(
  sp2:{type:'proj',d:10,su:8,ac:1,rc:16,spd:14,cost:50},
  sp3:{d:6,su:8,ac:14,rc:22,r:116,h:-70,st:20,kb:-8,around:1,hits:2,gap:7,cost:50},
  asp:{d:6,su:4,ac:14,rc:6,r:70,h:-50,st:16,kb:4,air:1,around:1,hits:3,gap:4,cost:50}},
-{n:'月',ds:'長棍・間合',col:'#f0c674',col2:'#fff4d6',spd:3.7,jmp:14,hp:94,w:1.05,staff:1,
+{n:'月',ds:'長棍・間合',col:'#f0c674',col2:'#fff4d6',spd:3.7,jmp:14,hp:96,w:1.05,staff:1,
  mv:{lp:{r:92,su:4},hp:{r:116,su:9,d:12},lk:{r:90},hk:{r:108,su:10},jab:{r:124,su:6},lunge:{r:120}},
  sp:{d:14,su:10,ac:6,rc:22,r:150,h:-78,st:22,kb:10,cost:50},
  ex:{d:30,su:10,ac:16,rc:30,vx:6,r:150,h:-72,st:30,kb:16,launch:1,ex:1,cost:100,name:'千峰棍'},
@@ -266,7 +266,7 @@ function supCine(k){
  ctx.restore();
  ctx.fillStyle='#fff';ctx.fillRect(-W,-84,W*2,3);ctx.fillRect(-W,81,W*2,3);
  ctx.textAlign='center';ctx.font='900 70px '+FONT;ctx.lineWidth=9;ctx.strokeStyle='#000';ctx.lineJoin='round';const tx=sd*(130-e*30);ctx.strokeText(G.supName,tx,26);ctx.fillStyle='#fff';ctx.fillText(G.supName,tx,26);
- ctx.font='bold 18px '+FONT;ctx.fillStyle=ch.col2;ctx.fillText(ch.n+'・超必殺',tx,58);
+ ctx.font='bold 18px '+FONT;ctx.fillStyle=ch.col2;ctx.fillText(ch.n+'・'+(G.supSub||'超必殺'),tx,58);
  ctx.restore()}
 // ---- 出場（VS）畫面
 function vsScreen(){

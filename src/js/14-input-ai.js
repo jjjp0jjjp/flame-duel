@@ -19,7 +19,9 @@ function aiInput(me,op){
   if(free&&ok&&T.cd[k]<=0&&me.hp<mhp(me)*.35&&r.hp>me.hp*1.4&&Math.random()<.06)return Object.assign({},NI,{th:1,lk:1});
   if(ok&&T.ac[k]<=0&&ad>120&&ad<420&&Math.random()<[.004,.01,.02][lv])return Object.assign({},NI,{th:1,hk:1})}
  if(me.kd&&me.y<GY){if(!a.tk){a.tk=1;if(Math.random()<[.1,.4,.7][lv]){i.lp=1;return i}}}else a.tk=0;
- if(me.st==='hit'&&me.combo>=3&&me.bu){if(!a.bd){a.bd=1;if(Math.random()<[0,.4,.7][lv]){i.th=1;i.sp=1;return i}}}else if(me.combo===0)a.bd=0;
+ // 對手的連段奧義只差最後一招：困難／普通的電腦會趁機爆氣
+ if(me.st==='hit'&&me.bu&&!a.bdr&&!(G.hitstop>0)){const R=ROUTE[chi(op.ch)];if(R&&routeProg(op)>=R.length-1){a.bdr=1;if(Math.random()<[0,.35,.6][lv]){i.th=1;i.sp=1;return i}}}else if(me.combo===0)a.bdr=0;
+ if(me.st==='hit'&&me.combo>=3&&me.bu&&!(G.hitstop>0)){if(!a.bd){a.bd=1;if(Math.random()<[0,.4,.7][lv]){i.th=1;i.sp=1;return i}}}else if(me.combo===0)a.bd=0;
  // 學習對手習慣（會慢慢遺忘）：常跳、常投、常放飛行道具、常防禦
  const h=a.h||(a.h={jmp:0,thr:0,prj:0,blk:0});
  if(G.frame%10===0)for(const k in h)h[k]*=.985;
@@ -80,6 +82,8 @@ function aiInput(me,op){
  if(a.blk>0){a.blk--;const oa=op.atk,hi=op.y<GY-2||!!(oa&&oa.ovh);if(hi!==!!a.bw)i[aw]=1;else i.d=1}else{if(a.mv>0)i[to]=1;if(a.mv<0)i[aw]=1}
  if(a.act){Object.assign(i,a.act);a.act=null}
  if(i.u)a.uh=12;else if(a.uh>0){a.uh--;i.u=1}
+ // 極・奧義：奧義打出來且氣滿時，依難度按必殺升級
+ if(me.st==='atk'&&me.atk&&me.atk.fin===1&&me.mt>=100){if(a.f2!==me.atk){a.f2=me.atk;a.f2go=Math.random()<[0,.35,.75][lv]}if(a.f2go)return Object.assign(i,{sp:1})}
  // 連段奧義：打中路線的前幾招後，依難度接下一招
  if(me.st==='atk'&&me.hit&&op.st==='hit'&&!me.fu&&me.t>me.atk.su){const R=ROUTE[chi(me.ch)],n=me.cl.length;if(R&&n<R.length&&R.slice(0,n).every((k,j)=>me.cl[j]===k)){if(a.rq!==me.atk){a.rq=me.atk;a.rgo=Math.random()<[.1,.4,.75][lv]}if(a.rgo)return Object.assign(i,routeInput(R[n],me))}}
  if(me.st==='atk'&&me.hit&&me.atk.cn&&Math.random()<[0,.1,.25][lv]){if(me.atk.cn===4){if(me.mt>=100){i.d=1;i.sp=1}}else if(me.atk.cn===1)i.hk=1;else if(me.mt>=50)i.sp=1}

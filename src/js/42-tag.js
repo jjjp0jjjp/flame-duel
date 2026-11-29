@@ -23,6 +23,12 @@ function tagSwap(k,forced){const T=G.tag,o=k?p2:p1,n=T.r[k];
 function tagAssist(k){const T=G.tag,f=k?p2:p1,d=f.dir;T.ac[k]=420;
  projs.push({k:'ast',x:f.x-d*70,y:GY-70,vx:d*10,vy:0,own:f,side:k,ci:CH.indexOf(T.r[k].ch),life:60,big:1,a:{d:9,kb:10,st:22,key:'ast',knock:1}});
  if(!NOFX){const r=T.r[k];pp({x:f.x,y:f.y-170,vx:0,vy:-.6,l:40,m:40,txt:r.ch.n+' 援護！',c:colOf(r),text:1})}snd(660,.1,'triangle',.05,990)}
+// 合體奧義：打出連段奧義時，若場外隊友援護已就緒，隊友從對手背後夾擊（消耗援護冷卻），附帶隊友奧義的屬性效果
+function tagFin(f){const T=G.tag,k=sideOf(f),r=T.r[k];if(!(r.hp>0&&r.st!=='ko')||T.ac[k]>0)return;
+ const o=k?p1:p2,d=o.x>=f.x?1:-1,ci=CH.indexOf(r.ch),fe=FIN[ci]?FIN[ci][1]:{},a={d:12,kb:4,st:34,key:'ast',tj:1};
+ for(const q of['burn','psn','sl','wk','drain','gb'])if(fe[q])a[q]=fe[q];
+ T.ac[k]=420;projs.push({k:'ast',x:Math.max(16,Math.min(W-16,o.x+d*170)),y:GY-70,vx:-d*11,vy:0,own:f,side:k,ci,life:30,big:1,a});
+ if(!NOFX){G.finSub='合體奧義';G.finName=f.ch.nm.fin+' × '+r.ch.n;achEv('tagfin',f)}snd(760,.12,'triangle',.06,1140)}
 // 每幀處理換人與援護：按鍵組合 4 幀內都算；若先按到的投技或輕腳／重腳已經起手，取消它
 function tagStep(i1,i2){const T=G.tag,out=[i1,i2];
  for(const k of[0,1]){const f=k?p2:p1,r=T.r[k],pr=T.pr[k];let i=out[k];

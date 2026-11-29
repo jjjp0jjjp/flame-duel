@@ -262,6 +262,37 @@ const ok = (name, cond, detail) => {
   });
   ok('連段奧義：照路線打中會接出奧義、同回合只能一次、被擋不會觸發', fin.trigger && fin.once && fin.blocked, JSON.stringify(fin));
   ok('連段奧義：困難的電腦在實戰中會打出奧義', fin.ai, '6 場共 ' + fin.uses + ' 次');
+  const fin2 = await pg.evaluate(() => {
+    const out = {}, H0 = human;
+    // 照路線打、奧義途中一直按必殺；mt＝開打時的氣、tag＝2 對 2（等援護冷卻結束）
+    const go = (c, mt, tag) => { if (tag) { tagStart([c, 9], [4, 1], 2) } else { sel[0] = c; sel[1] = 4; startGame(2) } G.vs = 0; while (G.phase !== 'fight') step(); if (tag) for (let j = 0; j < 70; j++) step();
+      p1.x = 380; p2.x = 450; p1.mt = mt; p2.mt = 0;
+      const seq = ROUTE[c]; let idx = 0, last = null, wait = false; const r = { f2: 0, kd: 0, ast: 0, prog: [] };
+      human = (k) => { const i = Object.assign({}, NI); if (k !== K1) return i; if (p1.atk && p1.atk.key === 'fin') { i.sp = 1; return i } if (idx >= seq.length) return i;
+        if (wait) { if (p1.atk && p1.atk !== last) { last = p1.atk; wait = false } else return i }
+        if (!(idx === 0 || (p1.atk === last && p1.hit && p1.t > p1.atk.su) || actable(p1))) return i;
+        Object.assign(i, routeInput(seq[idx], p1)); idx++; wait = true; return i };
+      for (let f = 0; f < 400; f++) { const m0 = p1.mt; step(); if (p1.atk && p1.atk.key === 'fin2' && p1.t === 0 && r.drop === undefined) r.drop = Math.round(m0 - p1.mt); const pr = routeProg(p1); if (pr && r.prog[r.prog.length - 1] !== pr) r.prog.push(pr); if (p1.atk && p1.atk.key === 'fin2') { r.f2 = 1; if (p2.kd) r.kd = 1 } if (projs.some((p) => p.k === 'ast' && p.a.tj) && !r.ast) { r.ast = 1; r.ac = G.tag.ac[0] } }
+      r.mt = Math.round(p1.mt); human = H0; return r };
+    const bad = []; let mt1 = true; for (let c = 0; c < 16; c++) { const r = go(c, 100); if (!r.f2 || !r.kd) bad.push(c + ':' + r.f2 + r.kd); if (!(r.drop >= 95)) mt1 = false }
+    out.all = bad.length === 0; out.bad = bad.join(' '); out.cost = mt1;
+    out.nomt = go(0, 0).f2 === 0;
+    const p = go(3, 0); out.prog = p.prog.join(',');
+    const t = go(0, 0, 1); out.tag = t.ast === 1 && t.ac > 380;
+    // 困難電腦看到路線只差一招時會爆氣
+    sel[0] = 0; sel[1] = 4; G.diff = 2; startGame(1); G.vs = 0; while (G.phase !== 'fight') step(); let br = 0, fins = 0;
+    for (let n = 0; n < 12; n++) { p1.x = 380; p2.x = 450; p1.st = p2.st = 'idle'; p1.atk = p2.atk = null; p1.stun = p2.stun = 0; p1.fu = 0; p2.bu = 1; p1.hp = p1.ch.hp; p2.hp = p2.ch.hp; projs = []; p2.ai.bdr = 0; p2.ai.bd = 0;
+      const seq = ROUTE[0]; let idx = 0, last = null, wait = false, b = 0;
+      human = (k) => { if (k !== K1) return aiInput(p2, p1); const i = Object.assign({}, NI); if (idx >= seq.length) return i; if (wait) { if (p1.atk && p1.atk !== last) { last = p1.atk; wait = false } else return i }
+        if (!(idx === 0 || (p1.atk === last && p1.hit && p1.t > p1.atk.su) || actable(p1))) return i; Object.assign(i, routeInput(seq[idx], p1)); idx++; wait = true; return i };
+      for (let f = 0; f < 120; f++) { step(); if (p2.atk && p2.atk.key === 'burst') b = 1; if (p1.atk && p1.atk.key === 'fin') { fins++; break } } br += b }
+    human = H0; G.diff = 0; out.burst = br;
+    G.tag = null; toMenu(); return out;
+  });
+  ok('極・奧義：16 位角色奧義途中按必殺都會升級並擊倒、消耗 100 氣；氣不夠不會升級', fin2.all && fin2.cost && fin2.nomt, JSON.stringify(fin2));
+  ok('連段奧義路線進度依序增加', fin2.prog === '1,2,3', fin2.prog);
+  ok('合體奧義：2 對 2 打出奧義時隊友夾擊並消耗援護', fin2.tag);
+  ok('困難電腦會在路線最後一招前爆氣破解', fin2.burst >= 2, '12 次中爆氣 ' + fin2.burst + ' 次');
   ok('爬塔：贏了出現 3 張不同的強化卡，選了之後效果套用', tower.pick);
   ok('爬塔：帶強化的對戰可以正確重播', tower.replay);
   ok('爬塔：輸了保存最高層數、回選單清乾淨', tower.lose && tower.clean);
@@ -385,9 +416,9 @@ const ok = (name, cond, detail) => {
       sel[0] = c; sel[1] = o; startGame(3); G.vs = 0;
       while (G.phase !== 'fight') step();
       TR.tr = ti; TR.seq = []; TR.ok = 0; p1.x = 380; p2.x = 380 + dist;
-      const seq = TRIALS[c][ti].filter((k) => k !== 'fin'); let idx = 0, last = null, wait = false; // 奧義是自動接出的，不用按
+      const seq = TRIALS[c][ti].filter((k) => k !== 'fin' && k !== 'fin2'), f2 = TRIALS[c][ti].includes('fin2'); let idx = 0, last = null, wait = false; // 奧義是自動接出的；極・奧義是奧義途中按必殺
       human = (k) => {
-        const i = Object.assign({}, NI); if (k !== K1 || idx >= seq.length) return i;
+        const i = Object.assign({}, NI); if (k !== K1) return i; if (f2 && p1.atk && p1.atk.key === 'fin') { i.sp = 1; return i } if (idx >= seq.length) return i;
         if (wait) { if (p1.atk && p1.atk !== last) { last = p1.atk; wait = false } else return i }
         if (!(idx === 0 || (p1.atk === last && p1.hit && p1.t > p1.atk.su) || actable(p1))) return i;
         for (const x of KM[seq[idx]]) { if (x === 'f') i[p1.dir > 0 ? 'r' : 'l'] = 1; else if (x === 'b') i[p1.dir > 0 ? 'l' : 'r'] = 1; else i[x] = 1 }

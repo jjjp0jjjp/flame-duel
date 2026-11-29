@@ -15,15 +15,20 @@ const ACH=[
  ['online','連線勝利','在連線對戰中獲勝'],
  ['allchar','全角色制霸','用全部 16 位角色各贏過一場'],
  ['style','流派使用者','用流派贏下一場對戰'],
- ['mut','逆境求生','在突變規則下獲勝']];
+ ['mut','逆境求生','在突變規則下獲勝'],
+ ['fin','連段奧義','照路線打出一次連段奧義'],
+ ['fin2','極・奧義','奧義後按必殺升級成極・奧義'],
+ ['tagfin','合體奧義','在 2 對 2 換人戰打出合體奧義'],
+ ['finall','奧義全集','用全部 16 位角色各打出一次連段奧義']];
 let ACS={};try{ACS=JSON.parse(localStorage.getItem('fd_ach')||'{}')||{}}catch(e){ACS={}}
-ACS.u=ACS.u||{};ACS.n=ACS.n||{};ACS.w=ACS.w||[];
+ACS.u=ACS.u||{};ACS.n=ACS.n||{};ACS.w=ACS.w||[];ACS.f=ACS.f||[];
 const achSave=()=>{try{localStorage.setItem('fd_ach',JSON.stringify(ACS))}catch(e){}};
 function achGet(id){if(ACS.u[id])return;ACS.u[id]=Date.now();achSave();const a=ACH.find(x=>x[0]===id);if(a&&typeof toast==='function')toast('🏆 成就解鎖：'+a[1]+'　'+a[2]);snd(880,.15,'triangle',.06,1320);achLabel()}
 const achMe=f=>!RP&&!NET.watch&&G.mode!==3&&!TUT&&(G.mode===4?f===(NET.slot?p2:p1):f===p1);
 // 事件：match（整場結束）、round（回合結束）、combo、parry、rc、arc、surv、tower、daily
 function achEv(t,x){
  if(t==='parry'||t==='rc'){if(!achMe(x))return;ACS.n[t]=(ACS.n[t]||0)+1;achSave();if(t==='parry'&&ACS.n.parry>=10)achGet('parry10');if(t==='rc'&&ACS.n.rc>=20)achGet('rc20');return}
+ if(t==='fin'||t==='fin2'||t==='tagfin'){if(!achMe(x))return;achGet(t);if(t==='fin'){const L=ACS.f||(ACS.f=[]),c=CH.indexOf(x.ch);if(c>=0&&!L.includes(c)){L.push(c);achSave()}if(L.length>=CH.length)achGet('finall')}return}
  if(t==='combo'){if(achMe(x.src)&&x.n>=10)achGet('combo10');return}
  if(t==='round'){const w=x;if(!w||!achMe(w))return;if(w.hp>=w.ch.hp*(w.hm||1))achGet('perfect');if(w.atk&&w.atk.ex&&(p1.st==='ko'||p2.st==='ko'))achGet('exko');return}
  if(t==='match'){const w=x;if(!w||!achMe(w))return;achGet('win');if(G.mode===4)achGet('online');if(w.sty)achGet('style');if(G.mu)achGet('mut');
@@ -35,6 +40,6 @@ function achEv(t,x){
 }
 function achLabel(){const b=$('bach');if(b)b.textContent='🏆 成就 '+ACH.filter(a=>ACS.u[a[0]]).length+'／'+ACH.length}
 function achPanel(){const d=document.createElement('div');d.id='tpick';
- d.innerHTML='<div class="tp" style="width:min(620px,94vw);max-width:none"><b>成就（'+ACH.filter(a=>ACS.u[a[0]]).length+'／'+ACH.length+'）</b><div class="achl">'+ACH.map(([id,n,ds])=>{const u=ACS.u[id],p=id==='parry10'?' （'+Math.min(10,ACS.n.parry||0)+'／10）':id==='rc20'?' （'+Math.min(20,ACS.n.rc||0)+'／20）':id==='allchar'?' （'+ACS.w.length+'／'+CH.length+'）':'';return'<div class="'+(u?'on':'')+'"><b>'+(u?'🏆':'🔒')+' '+n+'</b><small>'+ds+p+'</small></div>'}).join('')+'</div><div class="row"><button id="achx">關閉</button></div></div>';
+ d.innerHTML='<div class="tp" style="width:min(620px,94vw);max-width:none"><b>成就（'+ACH.filter(a=>ACS.u[a[0]]).length+'／'+ACH.length+'）</b><div class="achl">'+ACH.map(([id,n,ds])=>{const u=ACS.u[id],p=id==='parry10'?' （'+Math.min(10,ACS.n.parry||0)+'／10）':id==='rc20'?' （'+Math.min(20,ACS.n.rc||0)+'／20）':id==='allchar'?' （'+ACS.w.length+'／'+CH.length+'）':id==='finall'?' （'+(ACS.f||[]).length+'／'+CH.length+'）':'';return'<div class="'+(u?'on':'')+'"><b>'+(u?'🏆':'🔒')+' '+n+'</b><small>'+ds+p+'</small></div>'}).join('')+'</div><div class="row"><button id="achx">關閉</button></div></div>';
  document.body.appendChild(d);$('achx').onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove()}}
 $('bach').onclick=()=>{snd(500,.08);achPanel()};achLabel();

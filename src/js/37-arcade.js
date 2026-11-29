@@ -31,7 +31,7 @@ function artHud(){
   // 文字（不鏡像）
   const tx=k?W-(XL+14):XL+14;ctx.save();ctx.textAlign=k?'right':'left';ctx.font='italic 900 19px '+FONT;ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.lineJoin='round';
   const nm=(k?(G.mode===1?'CPU ':G.mode===3?'木樁 ':'P2 '):'P1 ')+f.ch.n+(f.sty?'・'+STY[chi(f.ch)].n:'')+(G.mode===4&&k===NET.slot?'（你）':'')+(f.sm?'　簡易':'')+(k&&G.mode===1&&!RP&&PTN[f.ai.pt]?'　'+PTN[f.ai.pt]:'');ctx.strokeText(nm,tx,Y+BH+26);ctx.fillStyle='#fff';ctx.fillText(nm,tx,Y+BH+26);
-  {const bx2=k?W-(XR-BW*.5-18):XR-BW*.5-18,by2=Y+BH+9;ctx.beginPath();ctx.arc(bx2,by2,8,0,6.3);ctx.fillStyle=f.bu?'#ff4d6d':'#333a';ctx.fill();ctx.strokeStyle=f.bu?'#ffe14d':'#555';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=f.bu?'#fff':'#777';ctx.font='bold 10px '+FONT;ctx.textAlign='center';ctx.fillText('爆',bx2,by2+4);dashIcon(k?bx2+22:bx2-22,by2,f)}
+  {const bx2=k?W-(XR-BW*.5-18):XR-BW*.5-18,by2=Y+BH+9;ctx.beginPath();ctx.arc(bx2,by2,8,0,6.3);ctx.fillStyle=f.bu?'#ff4d6d':'#333a';ctx.fill();ctx.strokeStyle=f.bu?'#ffe14d':'#555';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=f.bu?'#fff':'#777';ctx.font='bold 10px '+FONT;ctx.textAlign='center';ctx.fillText('爆',bx2,by2+4);dashIcon(k?bx2+22:bx2-22,by2,f);finIcon(k?bx2-22:bx2+22,by2,f)}
   // 連段數
   const o=k?p1:p2;if(o.combo>=2){const cx=k?W-40:40,el=Math.min(1,(G.frame%1000)),sz=46;ctx.save();ctx.translate(cx,180);ctx.transform(1,0,-.2,1,0,0);ctx.textAlign=k?'right':'left';ctx.font='italic 900 '+sz+'px '+FONT;ctx.lineWidth=8;ctx.strokeStyle='#000';ctx.strokeText(o.combo,0,0);ctx.fillStyle=vgrad(-sz,sz,['#fff6a8','#ffb020','#e04010']);ctx.fillText(o.combo,0,0);
    const w0=ctx.measureText(String(o.combo)).width;ctx.font='italic 900 22px '+FONT;const hx=k?-w0-6:w0+6;ctx.strokeStyle='#000';ctx.lineWidth=5;ctx.strokeText('HITS',hx,0);ctx.fillStyle='#fff';ctx.fillText('HITS',hx,0);ctx.font='bold 14px '+FONT;ctx.strokeText(Math.round(o.cd)+' DMG',0,22);ctx.fillStyle='#ffd27a';ctx.fillText(Math.round(o.cd)+' DMG',0,22);ctx.restore()}
@@ -123,11 +123,26 @@ function fgDraw(){
   ctx.restore()}
  ctx.restore()}
 // ---- 連段奧義的演出：停格、閃光、名稱橫幅
-function finFx(f){const c=colOf(f);G.finEnd=performance.now()+1000;G.finName=f.ch.nm.fin;G.finCol=c;G.finSide=sideOf(f);flash(c,.35,220);G.shake=Math.max(G.shake,12);
+function finFx(f){const c=colOf(f);G.finEnd=performance.now()+1000;G.finName=f.ch.nm.fin;G.finSub='';G.finCol=c;G.finSide=sideOf(f);flash(c,.35,220);G.shake=Math.max(G.shake,12);
  P({ring:1,x:f.x,y:f.y-70,c:'#ffffff',l:22,rs:10,lw:7});P({ring:1,x:f.x,y:f.y-70,c,l:28,rs:7,lw:5});emb(f.x,f.y-70,c,24,7,22,5,2);snd(220,.5,'sawtooth',.1,880);snd(880,.4,'triangle',.06,1320)}
 function finBanner(k){const al=Math.min(1,k*4,(1-k)*8),sd=G.finSide?-1:1,sl=Math.min(1,(1-k)*6);ctx.save();ctx.globalAlpha=al;
  ctx.translate(W/2+(1-sl)*sd*-W*.5,H*.3);ctx.transform(1,0,-.25,1,0,0);
  const bw=280,gb=ctx.createLinearGradient(-bw,0,bw,0);gb.addColorStop(0,'rgba(0,0,0,0)');gb.addColorStop(.18,'rgba(0,0,0,.72)');gb.addColorStop(.82,'rgba(0,0,0,.72)');gb.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gb;ctx.fillRect(-bw,-34,bw*2,62);
  ctx.globalAlpha=al*.9;ctx.fillStyle=G.finCol||'#ffd21a';ctx.fillRect(-bw*.8,-34,bw*1.6,4);ctx.fillRect(-bw*.8,24,bw*1.6,4);ctx.globalAlpha=al;
- ctx.font='bold 14px '+FONT;ctx.textAlign='center';ctx.fillStyle='#ffd27a';ctx.fillText('連段奧義',0,-14);
+ ctx.font='bold 14px '+FONT;ctx.textAlign='center';ctx.fillStyle='#ffd27a';ctx.fillText(G.finSub||'連段奧義',0,-14);
  ctx.font='italic 900 34px '+FONT;ctx.lineWidth=7;ctx.strokeStyle='#120400';ctx.lineJoin='round';ctx.strokeText(G.finName||'',0,18);ctx.fillStyle=vgrad(-10,30,['#fffbe0','#ffd21a','#ff8a1a']);ctx.fillText(G.finName||'',0,18);ctx.restore()}
+// 極・奧義：金色閃光、大圓環與「極」字（超必殺過場由 supCine 負責，副標題是「極・奧義」）
+function fin2Fx(f){const c=colOf(f);flash('#ffe14d',.4,260);G.shake=Math.max(G.shake,16);G.finEnd=0;
+ P({ring:1,x:f.x,y:f.y-70,c:'#fff6a8',l:30,rs:12,lw:9});P({ring:1,x:f.x,y:f.y-70,c,l:36,rs:8,lw:6});emb(f.x,f.y-70,'#ffe14d',30,8,26,6,2);emb(f.x,f.y-70,c,20,6,22,5,1);
+ pp({x:f.x,y:f.y-190,vx:0,vy:-.4,l:70,m:70,txt:'極',c:'#ffe14d',text:1,big:1});snd(140,.7,'sawtooth',.12,1100);snd(1320,.5,'triangle',.06,1760)}
+// 奧義狀態圖示：還沒用過是金色「奧」，這回合用過就變暗（頭目沒有奧義就不畫）
+function finIcon(x,y,f){if(!ROUTE[chi(f.ch)])return;const on=!f.fu;ctx.save();ctx.beginPath();ctx.arc(x,y,8,0,6.3);ctx.fillStyle=on?'#ffb020':'#333a';ctx.fill();ctx.strokeStyle=on?'#fff6a8':'#555';ctx.lineWidth=2;ctx.stroke();
+ ctx.fillStyle=on?'#2a1000':'#777';ctx.font='bold 10px '+FONT;ctx.textAlign='center';ctx.fillText('奧',x,y+4);ctx.restore()}
+// 路線進度：連段數下方顯示「奧義 ◆◆◇」，雙方都看得到（被打的一方可以趁最後一招前爆氣）；訓練模式另外提示下一招
+function routeHud(){if(G.phase!=='fight'||!p1||!p2)return;[p1,p2].forEach((f,k)=>{const n=routeProg(f),R=ROUTE[chi(f.ch)];if(!n||!R||n>=R.length)return;const o=k?p1:p2;
+  if(o.st!=='hit')return;const x=k?W-40:40,y=ART?226:178,pul=CALM?1:.75+.25*Math.sin(G.frame*.4);ctx.save();ctx.textAlign=k?'right':'left';ctx.font='italic 900 15px '+FONT;ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.lineJoin='round';
+  const t='奧義 ';ctx.strokeText(t,x,y);ctx.fillStyle='#ffd27a';ctx.fillText(t,x,y);const tw=ctx.measureText(t).width;
+  for(let j=0;j<R.length;j++){const cx=k?x-tw-8-(R.length-1-j)*16:x+tw+8+j*16,cy=y-5,on=j<n;ctx.beginPath();ctx.moveTo(cx,cy-6);ctx.lineTo(cx+6,cy);ctx.lineTo(cx,cy+6);ctx.lineTo(cx-6,cy);ctx.closePath();
+   ctx.globalAlpha=on?1:.9;ctx.fillStyle=on?(j===n-1?'rgba(255,225,77,'+pul+')':'#ffb020'):'#1a1a2a';ctx.fill();ctx.strokeStyle=on?'#fff':'#777';ctx.lineWidth=1.5;ctx.stroke()}
+  ctx.globalAlpha=1;if(G.mode===3&&!k){ctx.font='bold 13px '+FONT;const s='下一招：'+routeName(R[n]);ctx.strokeText(s,x,y+20);ctx.fillStyle='#fff';ctx.fillText(s,x,y+20)}
+  ctx.restore()})}
