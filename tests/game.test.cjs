@@ -270,13 +270,26 @@ const ok = (name, cond, detail) => {
       const seq = ROUTE[c]; let idx = 0, wt = 0, used = 0, maxp = 0, near = 1;
       human = (k) => { const i = Object.assign({}, NI); if (k !== K1 || idx >= seq.length) return i; if (!actable(p1)) { wt = 0; return i } if (wt++ < gap) return i;
         if (Math.abs(p2.x - p1.x) > 90) { i[p1.dir > 0 ? 'r' : 'l'] = 1; return i } Object.assign(i, routeInput(seq[idx], p1)); idx++; wt = 0; return i };
-      for (let f = 0; f < 400; f++) { step(); maxp = Math.max(maxp, routeProg(p1)); if (p1.atk && p1.atk.key === 'fin') used = 1 }
+      for (let f = 0; f < 800; f++) { step(); maxp = Math.max(maxp, routeProg(p1)); if (p1.atk && p1.atk.key === 'fin') used = 1 }
       human = H0; return { used, maxp } };
-    const link = CH.map((_, c) => go(c, 0)), late = go(0, 75);
+    const link = CH.map((_, c) => go(c, 0)), late = go(0, 170);
     toMenu(); return { link: link.every((r) => r.used), late: !late.used && late.maxp <= 1, detail: [link, late] };
   });
-  ok('連段奧義：不取消、收招後再出也能接（1 秒內打中下一招）', finw.link, JSON.stringify(finw.detail[0]));
-  ok('連段奧義：兩招間隔超過 1 秒就重算', finw.late, JSON.stringify(finw.detail[1]));
+  ok('連段奧義：不取消、收招後再出也能接（2.5 秒內打中下一招）', finw.link, JSON.stringify(finw.detail[0]));
+  ok('連段奧義：兩招間隔超過 2.5 秒就重算', finw.late, JSON.stringify(finw.detail[1]));
+  const finx = await pg.evaluate(() => {
+    const H0 = human;
+    // seq＝依序出的招（可夾別的招）；hitAt＝第幾招之後讓木樁打中自己
+    const go = (seq, hitAt) => { sel[0] = 0; sel[1] = 4; startGame(3); G.vs = 0; while (G.phase !== 'fight') step(); TR.dm = 0; p1.x = 380; p2.x = 450; let idx = 0, used = 0, hit = 0;
+      human = (k) => { const i = Object.assign({}, NI); if (k !== K1 || idx >= seq.length || !actable(p1) || !(p2.st === 'idle' || p2.st === 'hit')) return i; if (Math.abs(p2.x - p1.x) > 62) { i[p1.dir > 0 ? 'r' : 'l'] = 1; return i }
+        if (hitAt && idx === hitAt && !hit) { hit = 1; p2.st = 'idle'; p2.stun = 0; p2.dir = p1.x > p2.x ? 1 : -1; p2.start('lp'); return i } Object.assign(i, routeInput(seq[idx], p1)); idx++; return i };
+      for (let f = 0; f < 700; f++) { step(); if (p1.atk && p1.atk.key === 'fin') used = 1 }
+      human = H0; return used };
+    const out = { mix: go(['lp', 'hk', 'jab', 'lk', 'lunge'], 0), hitReset: go(['lp', 'jab', 'lunge'], 2) };
+    toMenu(); return out;
+  });
+  ok('連段奧義：路線招式中間夾別的招也能接出奧義', finx.mix === 1, JSON.stringify(finx));
+  ok('連段奧義：途中自己被打中，路線重算', finx.hitReset === 0, JSON.stringify(finx));
   const fperk = await pg.evaluate(() => {
     const H0 = human;
     // pk＝強化卡、gap＝兩招之間等幾幀、mt＝開打的氣、twice＝路線打兩次；回傳奧義次數、極・奧義、奧義傷害
@@ -289,7 +302,7 @@ const ok = (name, cond, detail) => {
     const out = {};
     out.base2 = go([], { twice: 1 }).fins; out.fn2 = go(['fn2'], { twice: 1 }).fins;
     out.f2c = go(['f2c'], { mt: 10, f2: 1 }).f2; out.f2no = go([], { mt: 10, f2: 1 }).f2;
-    out.rpw = go(['rpw'], { gap: 75 }).fins; out.rpw0 = go([], { gap: 75 }).fins;
+    out.rpw = go(['rpw'], { gap: 170 }).fins; out.rpw0 = go([], { gap: 170 }).fins;
     const d0 = go([], {}).fd, d1 = go(['fdm'], {}).fd; out.fdm = +(d1 / d0).toFixed(2);
     toMenu(); return out;
   });
@@ -315,7 +328,7 @@ const ok = (name, cond, detail) => {
   ok('簡易操作：每位角色只連按輕拳也能打出連段奧義', fmore.simple === '', fmore.simple);
   ok('用奧義／極・奧義打倒對手顯示專屬字樣', fmore.ko1 === '奧義 K.O.' && fmore.ko2 === '極・奧義 K.O.', fmore.ko1 + '／' + fmore.ko2);
   ok('訓練模式：奧義示範自動打出奧義與極・奧義，結束後交還操作', fmore.demo, fmore.demoN + ' 幀');
-  ok('爬塔奧義強化卡：奧義連發、極意（50 氣）、連綿（2 秒）、奧義強化（+30%）', fperk.base2 === 1 && fperk.fn2 === 2 && fperk.f2c === 1 && fperk.f2no === 0 && fperk.rpw === 1 && fperk.rpw0 === 0 && fperk.fdm > 1.25 && fperk.fdm < 1.35, JSON.stringify(fperk));
+  ok('爬塔奧義強化卡：奧義連發、極意（50 氣）、連綿（時間加倍）、奧義強化（+30%）', fperk.base2 === 1 && fperk.fn2 === 2 && fperk.f2c === 1 && fperk.f2no === 0 && fperk.rpw === 1 && fperk.rpw0 === 0 && fperk.fdm > 1.25 && fperk.fdm < 1.35, JSON.stringify(fperk));
   const fin2 = await pg.evaluate(() => {
     const out = {}, H0 = human;
     // 照路線打、奧義途中一直按必殺；mt＝開打時的氣、tag＝2 對 2（等援護冷卻結束）
@@ -346,6 +359,20 @@ const ok = (name, cond, detail) => {
   });
   ok('極・奧義：每位角色奧義途中按必殺都會升級並擊倒、消耗 100 氣；氣不夠不會升級', fin2.all && fin2.cost && fin2.nomt, JSON.stringify(fin2));
   ok('連段奧義路線進度依序增加', fin2.prog === '1,2,3', fin2.prog);
+  const f2u = await pg.evaluate(() => {
+    // 每位角色都有極・奧義：名稱不重複、有專屬演出、和奧義至少有一項效果不同
+    const SAME = ['d', 'd2', 'hits', 'ac', 'name', 'ex', 'cost', 'fin', 'su', 'rc', 'st', 'kb', 'mkb', 'hs', 'knock', 'rep', 'launch', 'thru', 'vx', 'gap', 'h'];
+    const bad = [], names = new Set();
+    CH.forEach((c, i) => { const a = c.mv.fin, b = c.mv.fin2; if (!b) { bad.push(c.n + '沒有'); return } names.add(c.nm.fin2); if (typeof F2A[i] !== 'function') bad.push(c.n + '沒演出');
+      const diff = Object.keys(b).filter((k) => !SAME.includes(k) && JSON.stringify(a[k]) !== JSON.stringify(b[k])); if (!diff.length) bad.push(c.n + '和奧義一樣') });
+    // 晚按也能升級：鋼的奧義會擊倒，等對手倒地後才按必殺
+    const H0 = human; sel[0] = 1; sel[1] = 4; startGame(2); G.vs = 0; while (G.phase !== 'fight') step(); p1.x = 380; p2.x = 450; p1.mt = 100; const seq = ROUTE[1]; let late = 0, pressed = 0;
+    human = (k) => { const i = Object.assign({}, NI); if (k !== K1) return i; if (p1.atk && p1.atk.key === 'fin') { if (p2.st === 'down') { i.sp = 1; pressed = 1 } return i } if (!actable(p1)) return i; if (Math.abs(p2.x - p1.x) > 62) { i[p1.dir > 0 ? 'r' : 'l'] = 1; return i } return Object.assign(i, routeInput(seq[Math.min(p1.rp | 0, 2)], p1)) };
+    for (let f = 0; f < 500 && !late; f++) { step(); if (p1.atk && p1.atk.key === 'fin2') late = 1 } human = H0; toMenu();
+    return { bad: bad.join('、'), uniq: names.size === CH.length, art: F2A.length === CH.length, late, pressed };
+  });
+  ok('每位角色都有專屬的極・奧義（名稱、演出、效果都不同）', !f2u.bad && f2u.uniq && f2u.art, f2u.bad);
+  ok('極・奧義：對手被奧義打倒地後才按必殺也來得及', f2u.late === 1 && f2u.pressed === 1, JSON.stringify(f2u));
   ok('合體奧義：2 對 2 打出奧義時隊友夾擊並消耗援護', fin2.tag);
   ok('困難電腦會在路線最後一招前爆氣破解', fin2.burst >= 2, '12 次中爆氣 ' + fin2.burst + ' 次');
   const ntag = await pg.evaluate(() => {

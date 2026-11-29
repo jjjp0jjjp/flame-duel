@@ -16,7 +16,7 @@ const FIN=[
  ['絕對零度',{d:17.3,d2:22.8,ac:5,r:100,h:-84,hs:32,sl:150,anim:'palm',fx:'ice'}],
  ['颶風亂舞',{d:5.1,d2:6.6,hits:5,gap:4,ac:22,r:100,h:-60,launch:1,anim:'spin',fx:'wind'}],
  ['月輪棍舞',{d:5.8,d2:7.7,hits:4,gap:5,ac:20,r:130,h:-80,kb:10,anim:'swing',fx:'staff'}],
- ['疾風連打',{d:4.5,d2:5.7,hits:6,gap:3,ac:20,r:92,h:-86,launch:1,anim:'double',fx:'impact'}],
+ ['疾風連打',{d:4.5,d2:4.6,hits:6,gap:3,ac:20,r:92,h:-86,launch:1,anim:'double',fx:'impact'}],
  ['萬毒穿心',{d:10.7,d2:15.2,ac:5,r:104,h:-84,psn:100,anim:'claw',fx:'poison'}],
  ['蝶舞千華',{d:5.25,d2:7,hits:4,gap:5,ac:28,r:104,h:-80,drain:40,anim:'fan',fx:'petal'}],
  ['全彈發射',{d:18.5,d2:24.2,ac:8,r:110,h:-84,vx:8,kb:16,knock:1,anim:'straight',fx:'jet'}],
@@ -34,23 +34,46 @@ FIN.forEach((f,i)=>{const ch=CH[i];if(!ch)return;ch.nm.fin=f[0];ch.mv.fin=Object
 // 開場會「鎖定」對手（拉回地面、拉到身前），保證接得上；效果是奧義的強化版，最後一定擊倒。
 const FIN2=['極・紅蓮龍皇','極・金剛崩天','極・影縫無間','極・萬雷天罰','極・大地震怒','極・永劫冰獄','極・天嵐神威','極・滿月天輪',
  '極・百裂流星','極・千毒地獄','極・百花繚亂','極・終焉砲火','極・無我一閃','極・冥府招魂','極・百獸王咆','極・天穹神射','極・巨神天崩','極・燼滅玉碎','極・千鳥疾風','極・鏡花無影'];
+// 極・奧義和奧義不同的地方（每位角色一種）：瞬移到背後、更強的屬性、強化自己、偷氣、吸血等
+const FIN2X=[
+ {burn:150},                 // 烈：燒得更久
+ {anim:'stomp',sl:90,kb:20}, // 鋼：踏碎大地，對手暈眩緩速
+ {tele:1,sl:150},            // 影：瞬移到背後連斬
+ {drain:30,mg:3},            // 雷：偷走對手 30 氣，自己集氣三倍
+ {anim:'stomp',kb:18},       // 岩：震地
+ {sl:300},                   // 霜：長時間凍結緩速
+ {kb:18,sl:60},              // 嵐：龍捲把人捲飛
+ {r:150},                    // 月：棍長延伸
+ {buff:300},                 // 拳：打完進入燃魂（5 秒傷害 +25%）
+ {psn:360,wk:180},           // 蠍：劇毒加弱化
+ {drain:60},                 // 蝶：吸走 60 氣
+ {kb:22,drain:40},           // 機：轟到牆邊，電磁脈衝吸走 40 氣
+ {tele:1},                   // 刃：一閃穿到背後
+ {ls:.6,wk:480},             // 巫：大量吸血、長時間弱化
+ {ls:.4,drain:30},           // 獸：吸血、咆哮吸氣
+ {sl:180},                   // 羽：釘住對手
+ {kb:24,wk:240},             // 巨：砸飛到牆邊，對手 4 秒內傷害降低
+ {burn:180},                 // 燼：餘燼長時間燃燒
+ {tele:1},                   // 隼：瞬移到背後連擊
+ {sl:180,mg:2}];             // 鏡：映出破綻（緩速、集氣兩倍）
 FIN.forEach((f,i)=>{const ch=CH[i];if(!ch)return;const b=f[1],m=Object.assign({},b,{rep:1,su:8,rc:30,st:30,kb:12,mkb:b.hits?1.5:undefined,cn:0,fin:2,ex:1,cost:100,name:FIN2[i],knock:1,hs:Math.max(b.hs||0,18)});
  delete m.launch;delete m.thru;delete m.vx;delete m.d2;
  // d2＝極・奧義每段傷害（tools 校準：直接傷害約為對手體力的「奧義 +2%」）
  if(b.hits){m.hits=b.hits+2;m.ac=m.hits*(b.gap||4)+6}else m.ac=Math.max(b.ac,8);m.d=b.d2||b.d*1.3;
  for(const k of['burn','psn','sl','wk','drain'])if(b[k])m[k]=Math.round(b[k]*1.25);
- ch.nm.fin2=FIN2[i];ch.mv.fin2=m});
+ Object.assign(m,FIN2X[i]||{});ch.nm.fin2=FIN2[i];ch.mv.fin2=m});
 const SPM=m=>m==='sp'||m==='sp2'||m==='sp3'||m==='sp4'||m==='ex'||m==='asp';
 // 開場鎖定：把對手拉到身前的地面，維持挨打
 function finLock(f,o){f.dir=o.x>=f.x?1:-1;o.x=Math.max(40,Math.min(W-40,f.x+f.dir*70));if(Math.abs(o.x-f.x)<50){f.x=Math.max(40,Math.min(W-40,o.x-f.dir*70))}
  o.y=GY;o.vy=0;o.vx=0;o.kd=0;o.st='hit';o.stun=Math.max(o.stun,40);o.dir=-f.dir}
-// 路線進度：路線的招式依序「打中」就前進一格（不必取消，接普通技、重新出招都算），
-// 每招之間要在 RPW 幀（1 秒）內打中；被擋、打中別的招或超過時間就重算。f.rp＝已打中幾招、f.rpt＝剩餘時間、f.rps＝進度變化次數（電腦用）
-const RPW=60;
-function routeHit(f,a,o){const R=ROUTE[chi(f.ch)];if(!R||f.fu||a.fin||(f.hc|0)!==1)return;
- if(o.st!=='hit'){if(o.st==='block'){f.rp=0;f.rpt=0}return}
- const k=a.key,n=f.rp|0;f.rps=(f.rps|0)+1;
- const w=RPW*(f.prw||1);if(n>0&&n<R.length&&f.rpt>0&&R[n]===k){f.rp=n+1;f.rpt=w}else if(R[0]===k){f.rp=1;f.rpt=w}else{f.rp=0;f.rpt=0}}
+// 路線進度：路線的招式依序「打中」就前進一格（不必連在同一套連段裡，中間打中別的招也不影響），
+// 每招之間要在 RPW 幀（2.5 秒）內打中；被擋的招不算但也不重算；自己被打中或超過時間才重算。
+// f.rp＝已打中幾招、f.rpt＝剩餘時間、f.rps＝進度變化次數（電腦用）
+const RPW=150;
+function routeHit(f,a,o){const R=ROUTE[chi(f.ch)];if(!R||f.fu||a.fin||(f.hc|0)!==1||o.st!=='hit')return;
+ const k=a.key,n=f.rp|0,w=RPW*(f.prw||1);
+ if(n>0&&n<R.length&&f.rpt>0){if(R[n]===k){f.rp=n+1;f.rpt=w;f.rps=(f.rps|0)+1}}
+ else if(R[0]===k){f.rp=1;f.rpt=w;f.rps=(f.rps|0)+1}}
 // 目前路線打中了幾招（畫面提示、電腦用；奧義用過或時間到就是 0）
 function routeProg(f){const R=f&&ROUTE[chi(f.ch)];return R&&!f.fu&&f.rpt>0?Math.min(R.length,f.rp|0):0}
 function routeDone(f){const R=ROUTE[chi(f.ch)];return!!R&&(f.rp|0)>=R.length}
