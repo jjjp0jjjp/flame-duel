@@ -16,7 +16,7 @@ CH.push(
  sp3:{d:0,su:3,ac:22,rc:16,r:60,h:-70,st:0,kb:0,counter:1,ctr:{d:17,su:2,ac:3,rc:18,r:84,h:-70,st:32,kb:14,launch:1,cn:4},cost:50},
  asp:{d:16,su:6,ac:40,rc:8,r:66,h:-24,st:26,kb:7,knock:1,air:1,dive:1,quake:1,cost:50}});
 CH.push(
-{n:'霜',ds:'冰結・遠攻',col:'#7fe3ff',col2:'#e0fbff',spd:3.8,jmp:14.5,hp:97,w:.98,
+{n:'霜',ds:'冰結・遠攻',col:'#7fe3ff',col2:'#e0fbff',spd:3.8,jmp:14.5,hp:100,w:.98,
  mv:{lk:{r:96},hk:{r:116}},
  sp:{type:'proj',d:14,su:12,ac:1,rc:20,spd:7.5,cost:50},
  ex:{type:'proj',d:12,su:14,ac:1,rc:28,spd:4.5,big:1,ph:4,launch:1,ex:1,cost:100,name:'絕對零度'},
