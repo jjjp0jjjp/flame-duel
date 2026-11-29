@@ -293,6 +293,16 @@ const ok = (name, cond, detail) => {
   ok('連段奧義路線進度依序增加', fin2.prog === '1,2,3', fin2.prog);
   ok('合體奧義：2 對 2 打出奧義時隊友夾擊並消耗援護', fin2.tag);
   ok('困難電腦會在路線最後一招前爆氣破解', fin2.burst >= 2, '12 次中爆氣 ' + fin2.burst + ' 次');
+  const ntag = await pg.evaluate(() => {
+    // 連線 2 對 2 的再戰：房主把第一位換成原本的隊友，隊友自動換成原本的第一位；對手換角不影響隊友
+    const keep = { on: NET.on, slot: NET.slot }; NET.slot = 0;
+    beginNet(0, 5, 2, 2, 1, [0, 0], 0, 0, [0, 0], [[0, 9], [5, 14]]); const a = G.tag ? G.tag.tm.map((x) => x.slice()) : null;
+    G.phase = 'over'; NET.pk = 9; NET.rpk = 6; NET.reL = 1; NET.reR = 1; netCheckRe(); const b = G.tag ? G.tag.tm : null, rst = NET.rst && NET.rst.tm;
+    const bad = valTm([[1, 1], [2, 3]]) === null && valTm([[1, 2]]) === null && valTm([[1, 99], [2, 3]]) === null;
+    NET.on = keep.on; NET.slot = keep.slot; NET.started = false; NET.rst = null; NET.tm = null; G.tag = null; toMenu();
+    return { a, b, rst, bad };
+  });
+  ok('連線 2 對 2：開局建立雙方隊伍、再戰換角時隊友自動調整', JSON.stringify(ntag.a) === '[[0,9],[5,14]]' && JSON.stringify(ntag.b) === '[[9,0],[6,14]]' && JSON.stringify(ntag.rst) === '[[9,0],[6,14]]' && ntag.bad, JSON.stringify(ntag));
   ok('爬塔：贏了出現 3 張不同的強化卡，選了之後效果套用', tower.pick);
   ok('爬塔：帶強化的對戰可以正確重播', tower.replay);
   ok('爬塔：輸了保存最高層數、回選單清乾淨', tower.lose && tower.clean);

@@ -154,7 +154,7 @@ function specPump(){
  const C=Math.min(NET.remHigh,NET.tick-1);
  for(const sp of NET.specs){if(!sp.ok||sp.ch.readyState!=='open')continue;
   try{
-   if(sp.m!==NET.m){if(C>=0&&NET.snaps[C]){sp.ch.send(JSON.stringify({t:'wst',m:NET.m,c:NET.c,g:NET.g,s:NET.sm,hz:NET.hz,f:C,snap:NET.snaps[C]}));sp.m=NET.m;sp.sent=C-1}continue}
+   if(sp.m!==NET.m){if(C>=0&&NET.snaps[C]){sp.ch.send(JSON.stringify({t:'wst',m:NET.m,c:NET.c,g:NET.g,s:NET.sm,hz:NET.hz,mu:NET.mu,st:NET.st,tm:NET.tm,f:C,snap:NET.snaps[C]}));sp.m=NET.m;sp.sent=C-1}continue}
    if(C>sp.sent){const a=[],b=[];for(let k=sp.sent+1;k<=C;k++){a.push(NET.loc[k]|0);b.push(NET.rem[k]|0)}sp.ch.send(JSON.stringify({t:'win',m:NET.m,f:sp.sent+1,a,b}));sp.sent=C}
   }catch(e){}}
 }
@@ -196,8 +196,8 @@ function watchChannel(ch){
 function watchStart(d){
  let snap;try{snap=JSON.parse(d.snap);if(!snap||!Array.isArray(snap.g))return}catch(e){return}
  const cl=v=>Math.max(0,Math.min(CH.length-1,v|0)),sv=[sel[0],sel[1],G.stage];
- sel[0]=cl(d.c[0]);sel[1]=cl(d.c[1]);G.stage=Math.max(0,Math.min(STG.length-1,d.g|0));G.smo=Array.isArray(d.s)?d.s:[0,0];G.hzo=d.hz?1:0;
- $('net').style.display='none';startGame(4);REC=null;sel[0]=sv[0];sel[1]=sv[1];G.stage=sv[2];
+ sel[0]=cl(d.c[0]);sel[1]=cl(d.c[1]);G.stage=Math.max(0,Math.min(STG.length-1,d.g|0));G.smo=Array.isArray(d.s)?d.s:[0,0];G.hzo=d.hz?1:0;G.muo=(d.mu|0)&255;G.sto=Array.isArray(d.st)?d.st:[0,0];
+ $('net').style.display='none';startGame(4);REC=null;{const tm=valTm(d.tm);if(tm)tagSetup(tm[0],tm[1])}sel[0]=sv[0];sel[1]=sv[1];G.stage=sv[2];
  loadAll(d.snap);NET.slot=-1;NET.watch={m:d.m,next:d.f,a:{},b:{},h:{}};
 }
 // 觀戰者的主迴圈：有輸入就照著算；落後太多就一次多算幾幀追上
@@ -213,3 +213,7 @@ $('rw').onclick=()=>watchJoin($('rc2').value);
 $('rwl').onclick=async()=>{if(!NET.code)return;const link=baseURL()+'#w='+NET.code;try{await navigator.clipboard.writeText(link);setNs('已複製觀戰連結，打開的人可以觀看這個房間的對戰。')}catch(e){setNs('瀏覽器不允許自動複製，請把代碼 '+NET.code+' 告訴觀眾，讓他們按「觀戰」。')}};
 function watchHash(){const m=location.hash.match(/^#w=(\d{4})$/);if(!m)return;history.replaceState(null,'',baseURL());if(G.mode===4&&(NET.on||NET.watch))return;$('menu').style.display='flex';$('net').style.display='block';$('rc2').value=m[1];watchJoin(m[1])}
 addEventListener('hashchange',watchHash);watchHash();
+// 2 對 2 的隊友選單（連線用）：列出全部角色，預設是自己角色的下一位
+{const m=$('nmate');if(m){m.innerHTML=CH.map((c,i)=>'<option value="'+i+'">'+c.n+'</option>').join('');m.value=String((sel[0]+1)%CH.length);
+ try{const v=localStorage.getItem('fd_mate');if(v!==null&&+v>=0&&+v<CH.length)m.value=v;const t=localStorage.getItem('fd_ntag');if(t==='1')$('ntag').checked=true}catch(e){}
+ m.onchange=()=>{try{localStorage.setItem('fd_mate',m.value)}catch(e){}};$('ntag').onchange=()=>{try{localStorage.setItem('fd_ntag',$('ntag').checked?'1':'0')}catch(e){}}}}

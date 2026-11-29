@@ -10,7 +10,7 @@ const sideDown=k=>{const f=k?p2:p1;return f.st==='ko'&&!(G.tag&&G.tag.r[k].hp>0&
 const sideHP=k=>(k?p2:p1).hp+(G.tag?Math.max(0,G.tag.r[k].hp):0);
 function tagSetup(A,B){
  G.tag={tm:[A.slice(),B.slice()],r:[new F(CH[A[1]],0),new F(CH[B[1]],1)],cd:[0,0],ac:[60,60],pr:[[0,0,0],[0,0,0]]};
- G.tag.r.forEach((r,k)=>{const f=k?p2:p1;r.sm=f.sm;r.ai.pt=typeof aiPers==='function'?aiPers(r):'bal'});
+ G.tag.r.forEach((r,k)=>{const f=k?p2:p1;r.sm=f.sm;r.ai.pt=typeof aiPers==='function'&&G.mode!==4?aiPers(r):'bal'});
  if(REC)REC.tm=[A.slice(),B.slice()]}
 // 每回合開始：各方由第一位角色先上場，兩人都回滿；勝場數兩人同步
 function tagRound(){const T=G.tag;[0,1].forEach(k=>{const L=[k?p2:p1,T.r[k]],first=L.find(f=>f.ch===CH[T.tm[k][0]])||L[0],second=L[0]===first?L[1]:L[0],w=Math.max(L[0].wins,L[1].wins);

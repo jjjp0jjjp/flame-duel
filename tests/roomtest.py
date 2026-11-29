@@ -144,6 +144,27 @@ with sync_playwright() as p:
     W3.keyboard.press('Escape'); W3.wait_for_timeout(500)
     ok('觀戰者按 Esc 離開，不影響對戰', W3.evaluate("G.phase==='menu'&&!NET.watch") and W1.evaluate("NET.on&&G.mode===4"))
     W1.keyboard.press('Escape'); W2.wait_for_timeout(3500)
+    # 11. 2 對 2 連線：房主勾選，雙方各自選隊友；對戰中換人、觀戰都和雙方一致
+    T1 = page(); T2 = page(); T3 = page()
+    T1.evaluate("sel[0]=0;G.stage=2;lab()"); T2.evaluate("sel[0]=5;lab()")
+    T1.click('#b4'); T1.check('#ntag'); T1.select_option('#nmate', '9'); T1.check('#wopen'); T1.click('#rh')
+    T1.wait_for_function("document.getElementById('rcode').textContent.length===4", timeout=8000); tc = T1.inner_text('#rcode')
+    T2.click('#b4'); T2.select_option('#nmate', '14'); T2.fill('#rc2', tc); T2.click('#rj')
+    T1.wait_for_function("G.mode===4&&G.phase!=='menu'&&!!G.tag", timeout=15000); T2.wait_for_function("G.mode===4&&G.phase!=='menu'&&!!G.tag", timeout=15000)
+    tm = [T1.evaluate("G.tag.tm"), T2.evaluate("G.tag.tm")]
+    ok('2 對 2 連線：房主勾選後雙方都進入換人戰，隊伍一致', tm[0] == tm[1] == [[0, 9], [5, 14]], tm)
+    T3.goto(BASE + '#w=' + tc); T3.wait_for_function("NET.watch&&G.mode===4&&G.phase!=='menu'", timeout=20000)
+    ok('2 對 2 連線：觀戰者也看到換人戰', T3.evaluate("G.tag?G.tag.tm:null") == [[0, 9], [5, 14]], T3.evaluate("G.tag?G.tag.tm:null"))
+    T1.wait_for_function("G.phase==='fight'", timeout=15000); T1.wait_for_timeout(1500)
+    # 房主按 投技＋輕腳 換人
+    T1.evaluate("for(const k of ['KeyL','KeyJ']){keys[k]=1;pend[k]=1}"); T1.wait_for_timeout(250); T1.evaluate("for(const k of Object.keys(keys))keys[k]=0"); T1.wait_for_timeout(800)
+    sw = [T1.evaluate("CH.indexOf(p1.ch)"), T2.evaluate("CH.indexOf(p1.ch)")]
+    ok('2 對 2 連線：換人後雙方畫面一致', sw[0] == sw[1] == 9, sw)
+    play([T1, T2], 100); T1.wait_for_timeout(2500)
+    ha = T1.evaluate("NET.hash"); hb = T2.evaluate("NET.hash"); hw = T3.evaluate("NET.watch?NET.watch.h:{}")
+    com = [k for k in ha if k in hb]; mm = [k for k in com if ha[k] != hb[k]]; cw = [k for k in hw if k in ha]; mw = [k for k in cw if ha[k] != hw[k]]
+    ok('2 對 2 連線：雙方與觀戰者狀態同步', len(com) >= 5 and not mm and len(cw) >= 3 and not mw and not T2.evaluate("NET.resyncs"), f'對戰檢查點 {len(com)} 不一致 {len(mm)}、觀戰檢查點 {len(cw)} 不一致 {len(mw)}')
+    T1.keyboard.press('Escape'); T2.wait_for_timeout(3500)
     print('\n'.join(res)); print('頁面錯誤:', errs or '無')
     print('RESULT', 'PASS' if all(r.startswith('PASS') for r in res) and not errs else 'FAIL')
     b.close()
