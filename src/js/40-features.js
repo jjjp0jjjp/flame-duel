@@ -78,7 +78,7 @@ const SPI={sp:0,sp2:1,sp3:2,asp:3,ex:4,sp4:5};
 const mvName=(f,k)=>(f.ch.nm&&f.ch.nm[k])||(k==='sp4'&&f.ch.sp4n?f.ch.sp4n.replace(/（.*）/,''):0)||MVN[k]||(SPI[k]!==undefined?CHM[chi(f.ch)].m[SPI[k]][1].replace(/（.*）/,''):k);
 const actable=f=>f.y>=GY&&(f.st==='idle'||f.st==='walk'||(f.st==='block'&&f.stun===0));
 function trainTick(){
- fmRec();if(p2.combo===0&&p1.st!=='atk')p1.fu=0; // 訓練模式：每次連段結束就能再練一次奧義
+ fmRec();if(p2.combo===0&&p1.st!=='atk'){p1.fu=0;p1.fn=0} // 訓練模式：每次連段結束就能再練一次奧義
  if(G.phase!=='fight')return;
  if(TUT)tutTick();
  const a=p1.atk;

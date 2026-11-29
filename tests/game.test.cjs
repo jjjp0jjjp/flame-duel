@@ -276,6 +276,23 @@ const ok = (name, cond, detail) => {
   });
   ok('連段奧義：不取消、收招後再出也能接（1 秒內打中下一招）', finw.link, JSON.stringify(finw.detail[0]));
   ok('連段奧義：兩招間隔超過 1 秒就重算', finw.late, JSON.stringify(finw.detail[1]));
+  const fperk = await pg.evaluate(() => {
+    const H0 = human;
+    // pk＝強化卡、gap＝兩招之間等幾幀、mt＝開打的氣、twice＝路線打兩次；回傳奧義次數、極・奧義、奧義傷害
+    const go = (pk, o) => { G.pko = [pk, []]; sel[0] = 0; sel[1] = 4; startGame(2); G.vs = 0; while (G.phase !== 'fight') step(); p1.x = 380; p2.x = 450; p1.mt = o.mt || 0;
+      const seq = o.twice ? ROUTE[0].concat(ROUTE[0]) : ROUTE[0]; let idx = 0, wt = 0, fins = 0, f2 = 0, fd = 0, inFin = 0;
+      human = (k) => { const i = Object.assign({}, NI); if (k !== K1) return i; if (p1.atk && p1.atk.key === 'fin' && o.f2) { i.sp = 1; return i } if (idx >= seq.length || !actable(p1)) { wt = 0; return i } if (wt++ < (o.gap || 0)) return i;
+        if (Math.abs(p2.x - p1.x) > 90) { i[p1.dir > 0 ? 'r' : 'l'] = 1; return i } Object.assign(i, routeInput(seq[idx], p1)); idx++; wt = 0; return i };
+      for (let f = 0; f < 700; f++) { const hp = p2.hp; step(); const fk = p1.atk && p1.atk.key === 'fin'; if (fk && !inFin) fins++; inFin = fk; if (fk) fd += hp - p2.hp; if (p1.atk && p1.atk.key === 'fin2') f2 = 1; if (!o.f2 && (p2.st === 'down' || p2.kd)) { p2.st = 'idle'; p2.kd = 0; p2.y = GY; p2.vy = 0; p2.stun = 0 } }
+      human = H0; return { fins, f2, fd: +fd.toFixed(2), mt: Math.round(p1.mt) } };
+    const out = {};
+    out.base2 = go([], { twice: 1 }).fins; out.fn2 = go(['fn2'], { twice: 1 }).fins;
+    out.f2c = go(['f2c'], { mt: 10, f2: 1 }).f2; out.f2no = go([], { mt: 10, f2: 1 }).f2;
+    out.rpw = go(['rpw'], { gap: 75 }).fins; out.rpw0 = go([], { gap: 75 }).fins;
+    const d0 = go([], {}).fd, d1 = go(['fdm'], {}).fd; out.fdm = +(d1 / d0).toFixed(2);
+    toMenu(); return out;
+  });
+  ok('爬塔奧義強化卡：奧義連發、極意（50 氣）、連綿（2 秒）、奧義強化（+30%）', fperk.base2 === 1 && fperk.fn2 === 2 && fperk.f2c === 1 && fperk.f2no === 0 && fperk.rpw === 1 && fperk.rpw0 === 0 && fperk.fdm > 1.25 && fperk.fdm < 1.35, JSON.stringify(fperk));
   const fin2 = await pg.evaluate(() => {
     const out = {}, H0 = human;
     // 照路線打、奧義途中一直按必殺；mt＝開打時的氣、tag＝2 對 2（等援護冷卻結束）

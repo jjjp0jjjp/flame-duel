@@ -10,6 +10,10 @@ const PERKS={
  bu:{n:'不屈',d:'每回合可以爆氣兩次',f:f=>{f.pbu=2},once:1},
  th:{n:'荊棘',d:'被打中時反彈 15% 傷害給對手',f:f=>{f.pth=(f.pth||0)+.15}},
  dc:{n:'靈動',d:'衝刺冷卻減半',f:f=>{f.pdc=.5},once:1},
+ fn2:{n:'奧義連發',d:'每回合可以打出兩次連段奧義',f:f=>{f.pfn=2},once:1},
+ f2c:{n:'極意',d:'極・奧義只需要 50 氣',f:f=>{f.pf2c=50},once:1},
+ rpw:{n:'連綿',d:'奧義路線每招的時間延長為 2 秒',f:f=>{f.prw=2},once:1},
+ fdm:{n:'奧義強化',d:'連段奧義與極・奧義傷害 +30%',f:f=>{f.pfd=(f.pfd||1)*1.3}},
  heal:{n:'休整',d:'立刻回復 50% 體力（不佔強化）',heal:1}};
 let TOWER=null;
 function perkApply(){const L=G.pko||[TOWER&&G.mode===1?TOWER.perks:[],[]];G.pko=null;

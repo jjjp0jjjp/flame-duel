@@ -43,7 +43,7 @@ const RPW=60;
 function routeHit(f,a,o){const R=ROUTE[chi(f.ch)];if(!R||f.fu||a.fin||(f.hc|0)!==1)return;
  if(o.st!=='hit'){if(o.st==='block'){f.rp=0;f.rpt=0}return}
  const k=a.key,n=f.rp|0;f.rps=(f.rps|0)+1;
- if(n>0&&n<R.length&&f.rpt>0&&R[n]===k){f.rp=n+1;f.rpt=RPW}else if(R[0]===k){f.rp=1;f.rpt=RPW}else{f.rp=0;f.rpt=0}}
+ const w=RPW*(f.prw||1);if(n>0&&n<R.length&&f.rpt>0&&R[n]===k){f.rp=n+1;f.rpt=w}else if(R[0]===k){f.rp=1;f.rpt=w}else{f.rp=0;f.rpt=0}}
 // 目前路線打中了幾招（畫面提示、電腦用；奧義用過或時間到就是 0）
 function routeProg(f){const R=f&&ROUTE[chi(f.ch)];return R&&!f.fu&&f.rpt>0?Math.min(R.length,f.rp|0):0}
 function routeDone(f){const R=ROUTE[chi(f.ch)];return!!R&&(f.rp|0)>=R.length}
