@@ -106,10 +106,12 @@ let I_on2 = 1;
 function readInputs(hs) {
   I_on2 = 1;
   if (TEST) { testIn(1); if (G_mode == 1) { if (hs) I_on2 = 0; else aiInput(p2, p1, 2) } else testIn(2); return }
+  if (RP_ON) { rpIn(); return }
   if (DEMO) aiInput(p1, p2, 1); else keysP1(1);
   if (G_mode == 1) { if (hs) I_on2 = 0; else aiInput(p2, p1, 2) }
   else if (G_mode == 2) keysP2(2);
   else dummyIn(1, 2);
+  if (RP_REC) recPush();
 }
 // 頓幀中也記住按鍵（原版 step 的 bf）
 function bufIn(f, i) {
@@ -211,6 +213,7 @@ function startGame(m) {
   G_mode = m; G_frame = 0; G_tag = 0; G_hitstop = 0; G_shake = 0; pvClear();
   fNew(p1, SEL1, 0); fNew(p2, SEL2, 1);
   applyRules(m);
+  recStart(m);
   G_round = 1; G_si = 0; G_pause = 0;
   startRound();
   G_vs = m == 3 ? 0 : 110; G_vm = 110;

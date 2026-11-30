@@ -1,5 +1,5 @@
 // ===== 模式：街機、生存、隊伍戰、爬塔、每日挑戰、頭目、2 對 2 換人戰（移植自 35-modes、40-features、39d-tower、39-mutators、41-boss、42-tag）=====
-let ARC_ON = 0, ARC_I = 0, ARC_ME = 0, ARC_CONT = 0, ARC_RES = '', ARC_DONE = 0, ARC_D0 = 0, ARC_G0 = 0;
+let ARC_D1 = '', ARC_D2 = '', ARC_ON = 0, ARC_I = 0, ARC_ME = 0, ARC_CONT = 0, ARC_RES = '', ARC_DONE = 0, ARC_D0 = 0, ARC_G0 = 0;
 let ARC_L = list([]);
 let SURV_ON = 0, SURV_ME = 0, SURV_N = 0, SURV_HP = -1, SURV_D0 = 0, SURV_LAST = -1, SURV_RES = '', SURV_DONE = 0;
 let TEAM_ON = 0, TEAM_IA = 1, TEAM_IB = 1, TEAM_HA = -1, TEAM_HB = -1, TEAM_MODE = 1, TEAM_RES = '', TEAM_DONE = 0;
@@ -28,7 +28,8 @@ function arcFight() {
   SEL1 = ARC_ME; SEL2 = ARC_L[ARC_I]; G_diff = boss ? 2 : Math.min(2, ARC_D0 + (ARC_I >= 3 ? 1 : 0)); G_stage = ARC_I % 7; G_ft = 2;
   startGame(1);
   if (boss) { p2.hm = p2.hm * 1.3; fReset(p2) }
-  ARC_RES = '';
+  ARC_RES = ''; G_vs = 200; G_vm = 200;
+  ARC_D1 = boss ? 'dlgb0' : join('dlg', ARC_ME - 1, '_0'); ARC_D2 = boss ? 'dlgb1' : join('dlg', SEL2 - 1, '_1');
 }
 function arcNext() {
   if (ARC_DONE) { toMenu(); return }
@@ -135,10 +136,9 @@ function bossStart() {
   fNew(p2, NCH + 1, 1); p2.sc = 1.5; p2.boss = 1; p2.aipt = 'boss'; G_ft = 1;
   startRound(); G_time = 99; G_msg = '焰帝 降臨'; G_mt = 100; G_mm = 100; G_vs = 110; G_vm = 110; BOSS_RES = '';
 }
-// ---- 新手教學：先用訓練模式（木樁不動）
-function tutStart() { MENU = 0; SEL2 = 2; startGame(3) }
 // ---- 一場結束（原版 step 的 over 分支）
 function matchOver() {
+  if (RP_REC) { RP_REC = 0; RP_HAS = 1 }
   let w = p1.wins > p2.wins ? p1 : p2.wins > p1.wins ? p2 : 0, r = w == p1 ? 'a' : 'b';
   if (ARC_ON) ARC_RES = w == p1 ? 'win' : 'lose';
   TEAM_RES = r; SURV_RES = r; DAILY_RES = r; TOWER_RES = r; BOSS_RES = r;
@@ -151,6 +151,7 @@ function chainEnd() {
   if (SURV_ON) G_diff = SURV_D0;
   if (TOWER_ON) { G_diff = TOWER_D0; G_stage = TOWER_G0 }
   ARC_ON = 0; SURV_ON = 0; TEAM_ON = 0; TOWER_ON = 0; DAILY_ON = 0; BOSS_ON = 0; G_tag = 0; G_ft = 2;
+  TUT_ON = 0; TR_DEMO = 0; TR_REC = 0; TR_TR = -1; TR_HB = 0; RP_ON = 0; RP_REC = 0;
 }
 // 結算畫面的提示字
 function overTip() {
@@ -161,7 +162,8 @@ function overTip() {
 }
 function overTick() {
   keysPoll(); uiReset();
-  if (G_mt > 100000) ui(overTip(), 0, -150, 50);
+  if (ARC_ON && ARC_DONE) ui(join('end', ARC_ME - 1), 0, 0, 100);
+  else if (G_mt > 100000) ui(overTip(), 0, -150, 50);
   let c = CLICK; CLICK = 0;
   if (ok1() || c) { if (ARC_ON || TEAM_ON || SURV_ON || TOWER_ON) chainNext(); else toMenu() }
   else if (kp('k')) toMenu();

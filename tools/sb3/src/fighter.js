@@ -322,6 +322,7 @@ function getHit(f, src, a, px) {
   let hi = a.ovh || (src.y < GY - 2 && !a.mk), lo = a.low || a.key == 'sweep', mis = f.st == 'block' && ((hi && f.bc) || (lo && !f.bc));
   if (mis) fxText(f.x, f.y - 150, hi ? '中段！' : '下段！', hi ? '#ffd23d' : '#7ec8ff');
   if (!a.throw && !mis && f.st == 'block' && f.y >= GY && f.dir * (px - f.x) > 0) {
+    if (TUT_ON && f == p1) TUT_BLK++;
     f.gd -= a.d * 2.2 * (a.gb ? 2 : 1);
     if (f.gd <= 0) { f.gd = 60; f.stun = 40; f.st = 'hit'; f.vx = sgn * 4; fxText(f.x, f.y - 150, '防禦崩潰！', '#ff6b6b'); fxRing(f.x, f.y - 70, '#ff6b6b'); sfx('ko'); G_hitstop = Math.max(G_hitstop, 12); return 1 }
     if (a.drain) f.mt = Math.max(0, f.mt - a.drain);
@@ -341,7 +342,7 @@ function getHit(f, src, a, px) {
   if (f.pth && src.hp > 1) src.hp = Math.max(1, src.hp - dm * f.pth);
   if (MU16 && src.hp > 0) src.hp = Math.min(src.ch.hp * src.hm, src.hp + dm * .35);
   f.cd += dm; f.combo++;
-  if (G_mode == 3 && f == p2 && src == p1) trHit(a, f.combo);
+  if (G_mode == 3 && f == p2 && src == p1) trHit(a, f.combo, src.atkn);
   f.stun = Math.max(10, a.st - Math.min(8, Math.max(0, f.combo - 4) * 2)) + (pun ? 4 : 0);
   f.st = 'hit'; f.atk = 0; f.flash = 5;
   if (a.rev) f.x = Math.max(50, Math.min(W - 50, 2 * px - f.x));

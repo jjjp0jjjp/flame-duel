@@ -23,7 +23,7 @@ function whenClone() {
 }
 // @sprite 角色
 let me = 0;
-function spawn() { me = 1; createClone(); me = 2; createClone(); me = 0 }
+function spawn() { let j = 1; while (j <= 8) { me = j; createClone(); j++ } me = 0 }
 function whenFlag() { hide(); rotStyle('left-right'); spawn() }
 function frameName(f) {
   let li = f.ch - 1, st = f.st;
@@ -49,14 +49,24 @@ function frameName(f) {
   if (G_phase == 'intro' && G_pt > 20) return join(li, '_intro');
   return join(li, '_idle');
 }
+// 殘影（原版 gho）：舞台把要留影子的角色放進 GH_ 清單，這裡用那一刻的造型畫一個淡出的影子
+function ghostLoop$nowarp() {
+  let j = me - 2;
+  while (true) {
+    if (!VIEW || GH_t[j] <= 0) hide();
+    else { costume(GH_c[j]); setSize(100 * CAMZ * GH_s[j]); pointDir(GH_d[j] > 0 ? 90 : -90); gotoXY((GH_x[j] - CAML) * CAMK - 240 + SHX, -180 + (540 - GH_y[j]) * CAMK + SHY); setEffect('ghost', 100 - 45 * GH_t[j] / 14); setEffect('brightness', 40); show() }
+  }
+}
 // 重複的影格（不同招式同一個姿勢）只建一個造型，用對照表換成那個名字
 function frameAlias(f) { let n = frameName(f), k = FRA_K.indexOf(n); if (k > 0) return FRA_V[k]; return n }
 function whenClone() {
+  if (me >= 3) ghostLoop$nowarp();
   while (true) {
     if (!VIEW) hide();
     else {
       let f = me == 1 ? p1 : p2;
-      costume(frameAlias(f));
+      let nm = frameAlias(f);
+      costume(nm); FC_n[me] = nm;
       setSize(100 * CAMZ * (f.sc ? f.sc : 1));
       pointDir(f.dir > 0 ? 90 : -90);
       let sx = (f.x - CAML) * CAMK - 240 + SHX;
@@ -146,7 +156,7 @@ function whenClone() {
 // @sprite 出場
 // 出場畫面（原版 vsScreen）：左右兩邊角色從外側滑入，中間 VS
 let me = 0;
-function spawn() { me = 4; createClone(); me = 1; createClone(); me = 2; createClone(); me = 3; createClone(); me = 0 }
+function spawn() { me = 4; createClone(); me = 1; createClone(); me = 2; createClone(); me = 3; createClone(); me = 5; createClone(); me = 6; createClone(); me = 0 }
 function whenFlag() { hide(); spawn() }
 function whenClone() {
   while (true) {
@@ -155,8 +165,14 @@ function whenClone() {
       let t = G_vm - G_vs, e = Math.min(1, t / 16), o = Math.min(1, G_vs / 12);
       setEffect('ghost', 100 - 100 * o);
       if (me == 4) { costume('dark'); setSize(100); gotoXY(0, 0) }
+      else if (me >= 5) {
+        // 街機的對白：P1 先說、P2 接著說
+        if (!ARC_ON) { hide(); return }
+        let k = me - 5, al = Math.max(0, Math.min(1, (t - 20 - k * 45) / 10));
+        costume(k ? ARC_D2 : ARC_D1); setSize(100); gotoXY(0, 0); setEffect('ghost', 100 - 100 * al * o);
+      }
       else if (me == 3) { costume('vslogo'); setSize(100 * (1 + Math.max(0, 1 - t / 10) * 1.4)); gotoXY(0, 0) }
-      else { let f = me == 1 ? p1 : p2; costume(join('vs', f.ch - 1, '_', me - 1)); setSize(133.4); gotoXY((me == 1 ? -1 : 1) * (1 - e) * 150, 0) }
+      else { let f = me == 1 ? p1 : p2; costume(join('vs', f.ch - 1, '_', me - 1)); setSize(100); gotoXY((me == 1 ? -1 : 1) * (1 - e) * 150, 0) }
       show(); front();
     }
   }
@@ -260,5 +276,24 @@ function whenClone() {
     let i = Math.floor(FX_t[me] / FX_s[me]);
     if (!VIEW || i >= FX_n[me]) hide();
     else { costume(join(FX_k[me], '_', i)); setSize(100 * CAMZ); pointDir(FX_d[me] < 0 ? -90 : 90); gotoXY((FX_x[me] - CAML) * CAMK - 240 + SHX, -180 + (540 - FX_y[me]) * CAMK + SHY); show() }
+  }
+}
+// @sprite 判定框
+// 訓練模式的判定框：受擊框（藍）與攻擊框（紅），大小用預先做好的外框造型
+let me = 0;
+function spawn() { me = 1; createClone(); me = 2; createClone(); me = 3; createClone(); me = 4; createClone(); me = 0 }
+function whenFlag() { hide(); spawn() }
+function boxAt(c, w, h, x, y) { costume(join(c, Math.max(4, Math.min(320, Math.round(w / 4) * 4)), '_', Math.round(h / 4) * 4)); setSize(100 * CAMZ); gotoXY((x - CAML) * CAMK - 240 + SHX, -180 + (540 - y) * CAMK + SHY); show() }
+function whenClone() {
+  while (true) {
+    if (!VIEW || !TR_HB || G_mode != 3) hide();
+    else {
+      let f = me % 2 ? p1 : p2, s = f.sc ? f.sc : 1, a = f.atk;
+      if (me <= 2) { let hh = (f.st == 'block' && f.bc) || (a && (a.key == 'sweep' || a.low)) ? 85 : 115; boxAt('hu', 48 * s, hh * s, f.x, f.y - hh * s / 2) }
+      else if (f.st == 'atk' && a && f.t > a.su && f.t <= a.su + a.ac && !a.counter && !a.nohit && a.type != 'proj' && a.type != 'strike') {
+        if (a.around) boxAt('hb', a.r * 2, 100, f.x, f.y + a.h);
+        else boxAt('hb', Math.abs(a.r - 18), 48, f.x + f.dir * (18 + a.r) / 2, f.y + a.h);
+      } else hide();
+    }
   }
 }

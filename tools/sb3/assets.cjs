@@ -67,7 +67,30 @@ async function renderAll(root, D) {
     ['hint_cpu', '選擇電腦的角色：W A S D 移動　J 確定　K 返回　Q 流派　R 隨機'], ['hint_stage', '選擇場景：A D 移動　J 確定　K 返回'], ['hint_perk', '按 1／2／3 或點卡片選擇'],
     ['tip_menu', '按 J／空白鍵 回到選單'], ['tip_next', '按 J／空白鍵 進入下一戰　K 回選單'], ['tip_retry', '輸了…按 J 接關再戰　K 回選單'], ['tip_clear', '恭喜通關！按 J 回選單'], ['tip_perk', '突破！按 J 選擇強化卡'],
     ['t_settings', '設定'], ['t_back', '返回選單'], ['t_perk', '突破！選一張強化卡'], ['t_pause', '暫停中（按 P 繼續）'],
-    ['sm1_0', 'P1 簡易操作：關'], ['sm1_1', 'P1 簡易操作：開'], ['sm2_0', 'P2 簡易操作：關'], ['sm2_1', 'P2 簡易操作：開'], ['snd_0', '音效：關'], ['snd_1', '音效：開'], ['mus_0', '音樂：關'], ['mus_1', '音樂：開'], ['styl0', '流派：標準（Q 切換）'], ['styl1', '流派：角色流派（Q 切換）']]) await BAR(k, s, 22);
+    ['sm1_0', 'P1 簡易操作：關'], ['sm1_1', 'P1 簡易操作：開'], ['sm2_0', 'P2 簡易操作：關'], ['sm2_1', 'P2 簡易操作：開'], ['hint_rp', 'R：觀看上一場重播'], ['rp_on', '● 重播中（按 0 離開）'], ['snd_0', '音效：關'], ['snd_1', '音效：開'], ['mus_0', '音樂：關'], ['mus_1', '音樂：開'], ['styl0', '流派：標準（Q 切換）'], ['styl1', '流派：角色流派（Q 切換）']]) await BAR(k, s, 22);
+  // 街機：對白（每位角色左右各一）、魔王戰的對白、通關結局
+  A.story = [];
+  const INTRO = await pg.evaluate(() => INTRO), BOSSL = await pg.evaluate(() => BOSSL);
+  for (let c = 0; c < 20; c++) { for (const k of [0, 1]) A.story.push(...await R('dlg', `dlg${c}_${k}`, INTRO[c] || '', k, D.CH[c].col)); A.story.push(...await R('ending', c)) }
+  for (const k of [0, 1]) A.story.push(...await R('dlg', 'dlgb' + k, BOSSL[k], k, '#ffd21a'));
+  // 訓練模式與教學的文字
+  const KN = ['A', 'D', 'W', 'S', 'U', 'I', 'J', 'K', 'O', 'L'];
+  const RN = await pg.evaluate(() => ROUTE.map((R) => R.map(routeName).join(' → ')));
+  const TUTS = ['用 A／D 左右走動', '按 W 跳躍', '快速連按兩下 D（或 A）衝刺', '走近木樁，按 U 輕拳打中它', '按 K 重腳打中木樁', '按 O 放必殺技（需要 50 氣）', '連段：U 輕拳打中後，馬上按 I 重拳',
+    '木樁會出拳：按住 S 蹲下防禦，擋下 3 次', '超必殺：按住 S 再按 O（需要 100 氣）'];
+  for (let i = 0; i < TUTS.length; i++) await BAR('tut' + i, TUTS[i], 22);
+  for (let c = 0; c < 20; c++) await BAR('tutr' + c, '連段奧義：依序打中 ' + RN[c] + '（每招 2.5 秒內）', 22);
+  for (let i = 0; i < 10; i++) await BAR('tutn' + i, '新手教學 ' + (i + 1) + '／10（按 0 離開）', 14, '#ffe14d');
+  await BAR('tutdone', '教學完成！去跟電腦打一場吧', 26, '#3ddc6a');
+  for (const [k, s2] of [['dm0', '木樁：站立'], ['dm1', '木樁：蹲下防禦'], ['dm2', '木樁：隨機防禦'], ['dm3', '木樁：跳躍'], ['dm4', '木樁：防禦後反擊'], ['dm5', '木樁：重播錄製的動作'], ['rec', '● 錄製中：用 P1 按鍵操作木樁（最多 15 秒），再按 2 停止'],
+    ['trhelp', '1 木樁行為　2 錄製　3 連段挑戰　4 奧義示範　5 判定框　6 重置　0 離開'], ['trok', '成功！'], ['frm_hit', '命中'], ['frm_blk', '被防'], ['frm_kd', '對手倒地']]) await BAR(k, s2, 18);
+  const TRL = await pg.evaluate(() => TRIALS.map((L, c) => L.map((t) => t.map((k) => (k === 'fin2' ? '必殺：' : '') + mvName({ ch: CH[c] }, k)).join(' → '))));
+  A.trials = TRL.map((L) => L.length);
+  for (let c = 0; c < 20; c++) for (let j = 0; j < TRL[c].length; j++) await BAR(`tri${c}_${j}`, TRL[c][j], 18);
+  for (let j = 0; j < 8; j++) await BAR('trn' + j, '連段挑戰 ' + (j + 1), 16, '#ffe14d');
+  // 幀數數字（-30～60）與標籤
+  for (let n = -30; n <= 60; n++) await T('fd' + n, (n > 0 ? '+' : '') + n, { size: 18, weight: 'bold', stroke: 4, color: n > 0 ? '#3ddc6a' : n < 0 ? '#ff6b6b' : '#fff' });
+  for (const [k, s2] of [['fdsu', '起手'], ['fdac', '持續'], ['fdrc', '收招'], ['fdadv', '優劣']]) await T(k, s2, { size: 16, weight: 'bold', stroke: 4, color: '#cfd2ff' });
   // 爬塔強化卡
   A.perks = [];
   for (const [id, p] of Object.entries(D.PERKS)) A.perks.push(...await R('card', 'perk_' + id, p.n, p.d));
@@ -117,8 +140,8 @@ async function getAssets(root, D) {
   if (fs.existsSync(cf)) return JSON.parse(fs.readFileSync(cf, 'utf8'));
   const t0 = Date.now();
   const A = await renderAll(root, D);
-  for (const x of [...A.fx, ...A.msg, ...A.cine]) x.half = 1;
-  const all = [...A.chars.flat(), ...A.bg, ...A.head, ...A.pbox, ...A.proj, ...A.cine, ...A.vs, ...A.hud, ...A.text, ...A.msg, ...A.ui, ...A.bars, ...A.perks, ...A.fx];
+  for (const x of [...A.fx, ...A.msg, ...A.cine, ...A.story.filter((x) => /^dlg/.test(x.name))]) x.half = 1;
+  const all = [...A.chars.flat(), ...A.bg, ...A.head, ...A.pbox, ...A.proj, ...A.cine, ...A.vs, ...A.hud, ...A.text, ...A.msg, ...A.ui, ...A.bars, ...A.perks, ...A.fx, ...A.story];
   quantize(all);
   fs.writeFileSync(cf, JSON.stringify(A));
   console.log(`美術渲染 ${all.length} 張，${((Date.now() - t0) / 1000).toFixed(0)} 秒`);

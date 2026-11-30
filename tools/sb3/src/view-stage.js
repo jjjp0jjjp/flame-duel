@@ -30,7 +30,7 @@ function fxStep() {
   // 彈出字往上飄
   let j = 1;
   while (j <= 12) { if (TX_l[j] > 0) { TX_y[j] -= .6; TX_l[j]-- } j++ }
-  fxAge();
+  fxAge(); ghAge();
   if (FL_t > 0) FL_t--;
   if (SUP_T > 0) SUP_T--;
   if (FIN_T > 0) FIN_T--;
@@ -58,10 +58,10 @@ function fxPlay(k, x, y, d) {
 function fxAge() { let j = 1; while (j <= 24) { if (FX_t[j] < 99) FX_t[j]++; j++ } }
 function fxSpark(x, y, c, n) { let k = SPK_C.indexOf(c); if (k > 0 && n >= 6) fxPlay(SPK_N[k], x, y, 1) }
 function fxRing(x, y, c) { let k = RNG_C.indexOf(c); if (k > 0) fxPlay(RNG_N[k], x, y, 1) }
-function fxSupRush(f) { fxPlay('suprush', f.x, f.y, f.dir); popWord(f.x, f.y - 170, '超奧義！'); sfx('suprush') }
+function fxSupRush(f) { fxGhost(f); fxPlay('suprush', f.x, f.y, f.dir); popWord(f.x, f.y - 170, '超奧義！'); sfx('suprush') }
 function fxSelf(f, n) { sfx('self') }
 function fxBurst(f) { fxPlay('burst', f.x, f.y, 1); flash('fw', .25, 8); popWord(f.x, f.y - 160, '爆氣！'); sfx('burst') }
-function fxRc(f) { fxPlay('rc', f.x, f.y, 1); popWord(f.x, f.y - 160, '迅移！'); sfx('rc') }
+function fxRc(f) { fxGhost(f); fxPlay('rc', f.x, f.y, 1); popWord(f.x, f.y - 160, '迅移！'); sfx('rc') }
 function fxLand(f) { fxPlay('land', f.x, GY, f.dir) }
 function fxTech(f) { fxPlay('tech', f.x, f.y, f.dir); popWord(f.x, f.y - 150, '受身'); sfx('tech') }
 function fxWall(f) { fxPlay('wall', f.x < W / 2 ? 36 : W - 36, f.y, f.x < W / 2 ? 1 : -1); sfx('wall') }
@@ -100,3 +100,15 @@ function whenFlag$bgm() {
     else wait(.1);
   }
 }
+
+// ===== 殘影（6 格輪流）：記下角色目前的造型、位置、方向，14 幀淡出 =====
+let GH_c = list([]), GH_x = list([]), GH_y = list([]), GH_d = list([]), GH_s = list([]), GH_t = list([]), GHI = 0;
+let FC_n = list(['', '']);
+function ghInit() { GH_c.clear(); GH_x.clear(); GH_y.clear(); GH_d.clear(); GH_s.clear(); GH_t.clear(); let j = 0; while (j < 6) { GH_c.push(''); GH_x.push(0); GH_y.push(0); GH_d.push(1); GH_s.push(1); GH_t.push(0); j++ } }
+function fxGhost(f) {
+  let k = f == p1 ? 1 : f == p2 ? 2 : 0;
+  if (!k || FC_n[k] == '') return;
+  GHI = GHI % 6 + 1;
+  GH_c[GHI] = FC_n[k]; GH_x[GHI] = f.x; GH_y[GHI] = f.y; GH_d[GHI] = f.dir; GH_s[GHI] = f.sc ? f.sc : 1; GH_t[GHI] = 14;
+}
+function ghAge() { let j = 1; while (j <= 6) { if (GH_t[j] > 0) GH_t[j]--; j++ } }

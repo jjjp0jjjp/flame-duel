@@ -10,10 +10,17 @@ const { Assets, project, pack } = require('./lib.cjs');
 const { exportData } = require('./export.cjs');
 const { getAssets } = require('./assets.cjs');
 // 選角游標：外框＋角落的 1P／2P 標籤；鎖定時加半透明底色
+// 判定框外框：寬 4～320、高 48／100（攻擊框）與受擊框的幾種大小，單位原版像素（舞台上是一半）
+function boxes(A) {
+  const L = [], sv = (c, w, h) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w / 2}" height="${h / 2}"><rect x=".5" y=".5" width="${w / 2 - 1}" height="${h / 2 - 1}" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="1"/></svg>`;
+  for (let w = 4; w <= 320; w += 4) for (const h of [48, 100]) L.push(A.svg(`hb${w}_${h}`, sv('#ff4040', w, h), w / 4, h / 4));
+  for (const s of [1, .86, 1.22, 1.5]) for (const hh of [85, 115]) { const w = Math.round(48 * s / 4) * 4, h = Math.round(hh * s / 4) * 4; L.push(A.svg(`hu${w}_${h}`, sv('#4d9bff', w, h), w / 4, h / 4)) }
+  return L;
+}
 const cursor = (c, t, lock) => `<svg xmlns="http://www.w3.org/2000/svg" width="46" height="46"><rect x="2" y="2" width="42" height="42" rx="4" fill="${lock ? c : 'none'}" fill-opacity=".3" stroke="${c}" stroke-width="3"/><rect x="${t === '1P' ? 2 : 26}" y="2" width="18" height="11" rx="2" fill="${c}"/><text x="${t === '1P' ? 11 : 35}" y="11" font-family="Sans Serif" font-size="9" font-weight="bold" fill="#fff" text-anchor="middle">${t}</text></svg>`;
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SRC = ['fighter.js', 'game.js', 'ai.js', 'hazards.js', 'boss.js', 'rules.js', 'tag.js', 'modes.js', 'menu.js', 'view-stage.js', 'stubs.js', 'main.js'];
+const SRC = ['fighter.js', 'game.js', 'ai.js', 'hazards.js', 'boss.js', 'rules.js', 'tag.js', 'modes.js', 'training.js', 'replay.js', 'menu.js', 'view-stage.js', 'stubs.js', 'main.js'];
 
 async function make(out, noArt) {
   const D = await exportData(ROOT);
@@ -25,7 +32,7 @@ async function make(out, noArt) {
   P.struct('F', ['f', 'o', 'src', 'w', 'me', 'op', 'tg', 'p1', 'p2', 'TR1', 'TR2', 'r', 'l', 'own', 'sa', 'sb', 'fa', 'fb', 'first', 'second', 'nf'], 4, { ch: 'C', atk: 'M', pha: 'M' });
   P.struct('M', ['a', 'wa', 'cd', 'oa', 'at'], D.moves.length - 1, { ctrId: 'M' });
   P.struct('C', ['ch'], NCH);
-  P.struct('I', ['i'], 4);
+  P.struct('I', ['i', 'ia', 'ib'], 4);
   P.struct('P', ['p', 'q'], 0, { own: 'F', a: 'M', mv: 'M' });
   // 清單：招式鍵、招式編號表、路線
   P.list('KEYS', D.KEYS);
@@ -72,6 +79,10 @@ async function make(out, noArt) {
   P.list('FXK', FXL.map((e) => e.name)); P.list('FXN', FXL.map((e) => ART.fxn[e.name])); P.list('FXS', FXL.map((e) => e.step));
   P.list('SPK_C', ['#e3ccff', '#ffd23d', '#b9a8d8']); P.list('SPK_N', ['spke3ccff', 'spkffd23d', 'spkb9a8d8']);
   P.list('RNG_C', ['#fff', '#ffffff', '#e3ccff', '#ffd23d', '#ff6b6b', '#7fe3ff', '#b9a8d8', '#b46bff']); P.list('RNG_N', ['rngffffff', 'rngffffff', 'rnge3ccff', 'rngffd23d', 'rngff6b6b', 'rng7fe3ff', 'rngb9a8d8', 'rngb46bff']);
+  // 連段挑戰：每位角色最多 8 題（題目的招式鍵攤平成一個清單）
+  { const N = [], S = [], Ln = [], K = [];
+    D.CH.forEach((c, i) => { const L = (D.TRIALS[i] || []).slice(0, 8); N.push(L.length); for (let j = 0; j < 8; j++) { const t = L[j] || []; S.push(K.length + 1); Ln.push(t.length); K.push(...t) } });
+    P.list('TRI_N', N); P.list('TRI_S', S); P.list('TRI_L', Ln); P.list('TRI_K', K) }
   P.list('ELEMK', D.CH.map((c, i) => (D.ELEM && D.ELEM[i]) || 'fire'));
   P.list('SUPN', ART ? Object.keys(ART.supName) : []);
   // 每位角色每個招式鍵有幾格出招影格（0＝沒有，用待機）
@@ -106,14 +117,15 @@ async function make(out, noArt) {
       計時: { costumes: C(ART.text.filter((x) => /^(td|tminf)/.test(x.name))), layerOrder: 7 },
       字樣: { costumes: C(ART.msg), layerOrder: 7 },
       演出: { costumes: [dark, A.svg('fw', '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="#fff"/></svg>', 240, 180), A.svg('fg', '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="#ffe14d"/></svg>', 240, 180), ...C(ART.cine), ...C(ART.text.filter((x) => /^(sn|sub)/.test(x.name)))], layerOrder: 8 },
-      出場: { costumes: [dark, ...C(ART.vs, 1), ...C(ART.text.filter((x) => x.name === 'vslogo'))], layerOrder: 9 },
+      出場: { costumes: [dark, ...C(ART.vs, 1), ...C(ART.text.filter((x) => x.name === 'vslogo')), ...C(ART.story.filter((x) => /^dlg/.test(x.name)))], layerOrder: 9 },
       特效: { costumes: C(ART.fx), layerOrder: 5 },
+      判定框: { costumes: boxes(A), layerOrder: 6 },
       選單: { costumes: [A.svg('dim', '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><defs><radialGradient id="g" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#2a1640"/><stop offset="1" stop-color="#07070f"/></radialGradient></defs><rect width="480" height="360" fill="url(#g)"/></svg>', 240, 180),
         A.svg('dim2', '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="#07070f" fill-opacity=".8"/></svg>', 240, 180),
         A.svg('cur1', cursor('#ff4d6d', '1P', 0), 23, 23), A.svg('cur1L', cursor('#ff4d6d', '1P', 1), 23, 23), A.svg('cur2', cursor('#4d8bff', '2P', 0), 23, 23), A.svg('cur2L', cursor('#4d8bff', '2P', 1), 23, 23),
         A.svg('srow', '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="14"><path d="M1 1 L11 7 L1 13 Z" fill="#ffe14d"/></svg>', 6, 7),
         A.svg('scol', '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="4"><rect width="30" height="4" rx="2" fill="#ffe14d"/></svg>', 15, 2),
-        ...C(ART.ui, 1), ...C(ART.bars, 1), ...C(ART.perks, 1), ...C(ART.head, 1)], layerOrder: 20, visible: false },
+        ...C(ART.ui, 1), ...C(ART.bars, 1), ...C(ART.perks, 1), ...C(ART.head, 1), ...C(ART.story.filter((x) => /^end/.test(x.name)), 1), ...C(ART.text.filter((x) => /^fd/.test(x.name)))], layerOrder: 20, visible: false },
     });
   }
   if (!ART) { P.list('FRA_K', []); P.list('FRA_V', []) }

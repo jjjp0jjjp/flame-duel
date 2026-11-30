@@ -15,7 +15,7 @@ async function grab(page) {
       STY: clone(STY), PERKS: Object.fromEntries(Object.entries(PERKS).map(([k, v]) => [k, { n: v.n, d: v.d, once: v.once || 0, heal: v.heal || 0 }])),
       STG: STG.map((s) => ({ n: s.n, k: s.k || '' })),
       MVN: clone(MVN), FIN2: clone(FIN2), SUPN: clone(SUPN), QUO: clone(QUO),
-      SMC: typeof SMC !== 'undefined' ? clone(SMC) : {}, CHPT: clone(CHPT), ELEM: clone(ELEM),
+      SMC: typeof SMC !== 'undefined' ? clone(SMC) : {}, CHPT: clone(CHPT), ELEM: clone(ELEM), TRIALS: clone(TRIALS),
     };
   });
 }

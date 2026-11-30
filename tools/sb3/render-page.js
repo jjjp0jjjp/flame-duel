@@ -123,6 +123,26 @@
     [G.finName, G.finSub, G.finCol, G.finSide] = sv;
     return [crop('finb' + li, W / 2, H * .3, 0)];
   };
+  // 街機開打前的對白泡泡（原版 vsDialog：k＝0 左邊 P1、1 右邊 P2），錨點是泡泡的文字基準點
+  R.dlg = (name, ln, k, col) => {
+    clear(); const y = H - 132 + k * 50, x = k ? W - 40 : 40;
+    ctx.font = 'bold 19px ' + FONT; const w = Math.min(W * .6, ctx.measureText(ln).width + 40);
+    ctx.fillStyle = 'rgba(0,0,0,.72)'; ctx.beginPath(); ctx.moveTo(k ? x - w : x, y - 26); ctx.lineTo(k ? x : x + w, y - 26); ctx.lineTo(k ? x - 8 : x + w - 8, y + 12); ctx.lineTo(k ? x - w - 8 : x + 8, y + 12); ctx.fill();
+    ctx.fillStyle = col; ctx.fillRect(k ? x - 4 : x, y - 26, 4, 38); ctx.fillStyle = '#fff'; ctx.textAlign = k ? 'right' : 'left'; ctx.fillText('「' + ln + '」', k ? x - 20 : x + 20, y);
+    return [crop(name, W / 2, H / 2, 0)];
+  };
+  // 街機通關結局（原版 arcStory，整段文字直接顯示）：整個畫面，半解析度
+  R.ending = (c) => {
+    clear(); const ch = CH[c];
+    ctx.fillStyle = '#05040c'; ctx.fillRect(0, 0, W, H);
+    const g = ctx.createLinearGradient(0, 0, W, 0); g.addColorStop(0, ch.col + '55'); g.addColorStop(.5, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (HEAD[c]) ctx.drawImage(HEAD[c], 60, 120, 260, 260); ctx.strokeStyle = '#d9a640'; ctx.lineWidth = 3; ctx.strokeRect(60, 120, 260, 260);
+    ctx.textAlign = 'left'; ctx.font = 'italic 900 40px ' + FONT; ctx.lineWidth = 7; ctx.strokeStyle = '#000'; ctx.lineJoin = 'round'; const tt = ch.n + ' 的結局'; ctx.strokeText(tt, 360, 150); ctx.fillStyle = '#ffd21a'; ctx.fillText(tt, 360, 150);
+    ctx.font = '19px ' + FONT; ctx.fillStyle = '#f2f2f7'; wrapText(ENDING[c] || '', 540).forEach((ln, i) => ctx.fillText(ln, 360, 200 + i * 34));
+    ctx.font = 'bold 18px ' + FONT; ctx.fillStyle = '#ffd27a'; ctx.fillText('按 J／空白鍵 回到選單', 360, 470);
+    const o = mkc(W / 2, H / 2); o.getContext('2d').drawImage(cv, 0, 0, W, H, 0, 0, W / 2, H / 2);
+    return [out('end' + c, o, W / 4, H / 4)];
+  };
   // 卡片（爬塔強化）：深色圓角框、金邊、名稱與說明
   R.card = (name, title, desc) => {
     clear(); const w = 260, h = 150, x = W / 2 - w / 2, y = H / 2 - h / 2;

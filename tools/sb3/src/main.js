@@ -9,7 +9,7 @@ function tick() {
   DONE += due;
 }
 function whenFlag() {
-  G_phase = 'menu'; MENU = 1; resetTimer(); DONE = 0; uiInit(); fxClear(); fxInit(); projClear();
+  G_phase = 'menu'; MENU = 1; resetTimer(); DONE = 0; uiInit(); fxClear(); fxInit(); ghInit(); projClear();
   while (true) {
     if (TEST == 1) { TQi = 1; startGame(TESTM); TEST = 2 }
     else if (TEST == 2) step();
@@ -17,7 +17,7 @@ function whenFlag() {
       if (DEMO == 1) { DEMO = 2; MENU = 0; startGame(1) }
       if (MENU > 0) menuTick();
       else if (G_phase == 'over') overTick();
-      else { keysPoll(); uiReset(); if (kp('p') && G_phase != 'menu') G_pause = 1 - G_pause; if (G_pause) { ui('dim2', 0, 0, 100); ui('t_pause', 0, 0, 60) } }
+      else { keysPoll(); uiReset(); if (kp('p') && G_phase != 'menu') G_pause = 1 - G_pause; if (G_mode == 3 && G_phase != 'menu') { trainKeys(); trainHud() } if (RP_ON && G_phase != 'menu') { ui('rp_on', 0, 70, 50); if (kp('0')) toMenu() } if (G_pause) { ui('dim2', 0, 0, 100); ui('t_pause', 0, 0, 60) } }
       tick();
     }
     viewPrep();

@@ -4,12 +4,12 @@
 let MENU = 1, MS = 0, SROW = 0, SCOL = 0, PICK = 0, CUR1 = 0, CUR2 = 1, LOCK1 = 0, LOCK2 = 0, MMODE = '', NTEAM = 0, CLICK = 0, STGSEL = 0, MBACK = 2;
 let UI_c = list([]), UI_x = list([]), UI_y = list([]), UI_s = list([]), UI_g = list([]), UIN = 0;
 let TP_A = list([]), TP_B = list([]);
-let KN = list(['w', 'a', 's', 'd', 'j', 'k', 'q', 'r', 'up arrow', 'down arrow', 'left arrow', 'right arrow', 'z', 'x', 'c', 'space', 'enter', '1', '2', '3', 'p']);
+let KN = list(['w', 'a', 's', 'd', 'j', 'k', 'q', 'r', 'up arrow', 'down arrow', 'left arrow', 'right arrow', 'z', 'x', 'c', 'space', 'enter', '1', '2', '3', 'p', '0', '4', '5', '6']);
 let KV = list([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]), KE = list([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
 let MODEK = list(['cpu', 'arc', 'team', 'surv', 'daily', 'tower', 'boss', 'tag', 'vs2', 'train', 'tut', 'set']);
 let MODEB = list(['b1', 'b7', 'b8', 'b9', 'b10', 'b11', 'b12', 'b13', 'b2', 'b3', 'b5', 'bset2']);
 // 清單要先有項目，「替換第 N 項」才有作用
-function uiInit() { UI_c.clear(); UI_x.clear(); UI_y.clear(); UI_s.clear(); UI_g.clear(); let j = 0; while (j < 70) { UI_c.push('dim'); UI_x.push(0); UI_y.push(0); UI_s.push(100); UI_g.push(0); j++ } UIN = 0 }
+function uiInit() { KV.clear(); KE.clear(); let q = 0; while (q < KN.length) { KV.push(0); KE.push(0); q++ } UI_c.clear(); UI_x.clear(); UI_y.clear(); UI_s.clear(); UI_g.clear(); let j = 0; while (j < 70) { UI_c.push('dim'); UI_x.push(0); UI_y.push(0); UI_s.push(100); UI_g.push(0); j++ } UIN = 0 }
 function keysPoll() { let j = 1; while (j <= KN.length) { let now = key(KN[j]) ? 1 : 0; KE[j] = now && !KV[j] ? 1 : 0; KV[j] = now; j++ } }
 function kp(k) { return KE[KN.indexOf(k)] }
 function ok1() { return kp('j') || kp('space') || kp('enter') }
@@ -37,6 +37,8 @@ function menuModes(c) {
   let j = 0;
   while (j < 12) { let k = ui(join('m_', MODEB[j + 1], '_', j == MS ? 1 : 0), j % 2 ? 72 : -72, 114 - Math.floor(j / 2) * 41, 54); if (c == k) { MS = j; c = -1 } j++ }
   ui('hint_mode', 0, -168, 50);
+  if (RP_HAS) ui('hint_rp', 150, 160, 45);
+  if (kp('r') && RP_HAS) { rpStart(); return }
   if (kp('w') || kp('up arrow')) MS = (MS + 10) % 12;
   if (kp('s') || kp('down arrow')) MS = (MS + 2) % 12;
   if (kp('a') || kp('left arrow') || kp('d') || kp('right arrow')) MS = MS % 2 ? MS - 1 : MS + 1;
