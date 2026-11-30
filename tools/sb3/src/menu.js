@@ -15,7 +15,7 @@ function kp(k) { return KE[KN.indexOf(k)] }
 function ok1() { return kp('j') || kp('space') || kp('enter') }
 function ui(c, x, y, s) { UIN++; UI_c[UIN] = c; UI_x[UIN] = x; UI_y[UIN] = y; UI_s[UIN] = s; UI_g[UIN] = 0; return UIN }
 function uiReset() { UIN = 0 }
-function sfxUi(n) { sfx(n) }
+function sfxUi(n) { sfx(n == 'tick' ? 'mtick' : n) }
 // ---- 每幀
 function menuTick() {
   keysPoll(); uiReset();
@@ -61,11 +61,13 @@ function menuSet(c) {
   while (j < 6) { let k = ui(join('ai', j, '_', AIPK[j + 1] == AIP ? 1 : 0), -150 + (j % 3) * 50, 0 - Math.floor(j / 3) * 22, 60); if (c == k) { AIP = AIPK[j + 1]; SROW = 3 } j++ }
   if (c == ui(join('sm1_', SIMPLE1), -90, -60, 50)) { SIMPLE1 = 1 - SIMPLE1; SROW = 4 }
   if (c == ui(join('sm2_', SIMPLE2), 90, -60, 50)) { SIMPLE2 = 1 - SIMPLE2; SROW = 4 }
-  if (c == ui('t_back', 0, -100, 50)) { MENU = 2; return }
+  if (c == ui(join('snd_', SND_ON), -90, -90, 50)) { SND_ON = 1 - SND_ON; SROW = 5 }
+  if (c == ui(join('mus_', MUS_ON), 90, -90, 50)) { MUS_ON = 1 - MUS_ON; SROW = 5 }
+  if (c == ui('t_back', 0, -125, 50)) { MENU = 2; return }
   ui('srow', -232, srowY(), 100);
   ui('hint_set', 0, -168, 50);
-  if (kp('w') || kp('up arrow')) SROW = (SROW + 5) % 6;
-  if (kp('s') || kp('down arrow')) SROW = (SROW + 1) % 6;
+  if (kp('w') || kp('up arrow')) SROW = (SROW + 6) % 7;
+  if (kp('s') || kp('down arrow')) SROW = (SROW + 1) % 7;
   let dx = (kp('d') || kp('right arrow') ? 1 : 0) - (kp('a') || kp('left arrow') ? 1 : 0);
   if (dx) {
     if (SROW == 0) G_diff = Math.max(0, Math.min(2, G_diff + dx));
@@ -73,13 +75,14 @@ function menuSet(c) {
     else if (SROW == 2) SCOL = (SCOL + dx + 9) % 9;
     else if (SROW == 3) { let k = AIPK.indexOf(AIP) - 1; AIP = AIPK[(k + dx + 6) % 6 + 1] }
     else if (SROW == 4) { if (dx < 0) SIMPLE1 = 1 - SIMPLE1; else SIMPLE2 = 1 - SIMPLE2 }
+    else if (SROW == 5) { if (dx < 0) SND_ON = 1 - SND_ON; else MUS_ON = 1 - MUS_ON }
     sfxUi('tick');
   }
   if (SROW == 2) ui('scol', -150 + (SCOL % 5) * 52, 44 - Math.floor(SCOL / 5) * 22, 100);
-  if (ok1()) { if (SROW == 2) muToggle(SCOL); else if (SROW == 1) SET_HZ = 1 - SET_HZ; else if (SROW == 5) MENU = 2 }
+  if (ok1()) { if (SROW == 2) muToggle(SCOL); else if (SROW == 1) SET_HZ = 1 - SET_HZ; else if (SROW == 6) MENU = 2 }
   if (kp('k')) MENU = 2;
 }
-function srowY() { if (SROW == 0) return 120; if (SROW == 1) return 88; if (SROW == 2) return 56; if (SROW == 3) return 0; if (SROW == 4) return -60; return -100 }
+function srowY() { if (SROW == 0) return 120; if (SROW == 1) return 88; if (SROW == 2) return 56; if (SROW == 3) return 0; if (SROW == 4) return -60; if (SROW == 5) return -90; return -125 }
 function pow2(j) { let b = 1; while (j > 0) { b *= 2; j-- } return b }
 function muToggle(j) {
   if (j == 8) { SET_MUR = 1 - SET_MUR; return }

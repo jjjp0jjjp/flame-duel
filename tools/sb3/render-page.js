@@ -13,6 +13,7 @@
     const c = mkc(x1 - x0 + 1, y1 - y0 + 1); c.getContext('2d').drawImage(cv, x0, y0, c.width, c.height, 0, 0, c.width, c.height);
     return out(name, c, ax - x0, ay - y0);
   }
+  window.__crop = (n, ax, ay) => crop(n, ax, ay, 2);
   function clear(w = W, h = H, s = 1) { cv.width = w * s; cv.height = h * s; ctx.setTransform(s, 0, 0, s, 0, 0); ctx.clearRect(0, 0, w, h); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over' }
   const R = (window.__R = {});
   // ---- 場景背景：上方多 180 像素（Scratch 舞台比較高，用天空最上面的顏色補滿）
@@ -115,6 +116,13 @@
     piece('timer', () => { const x0 = W / 2 - 44, x1 = W / 2 + 44, y0 = 16, y1 = 74; ctx.beginPath(); ctx.moveTo(x0 - 6, y0); ctx.lineTo(x1 + 6, y0); ctx.lineTo(x1 - 4, y1); ctx.lineTo(x0 + 4, y1); ctx.closePath(); ctx.fillStyle = vgrad(y0, y1 - y0, ['#1a1a30', '#07070f']); ctx.fill(); ctx.strokeStyle = GOLD; ctx.lineWidth = 2.5; ctx.stroke() }, W / 2, 45);
     return res;
   };
+  // 連段奧義橫幅（原版 finBanner，停在畫面中間的那一刻）
+  R.finb = (li) => {
+    clear(); const ch = li < CH.length ? CH[li] : BOSS, sv = [G.finName, G.finSub, G.finCol, G.finSide];
+    G.finName = ch.nm && ch.nm.fin || ''; G.finSub = ''; G.finCol = ch.col; G.finSide = 0; finBanner(.5);
+    [G.finName, G.finSub, G.finCol, G.finSide] = sv;
+    return [crop('finb' + li, W / 2, H * .3, 0)];
+  };
   // 卡片（爬塔強化）：深色圓角框、金邊、名稱與說明
   R.card = (name, title, desc) => {
     clear(); const w = 260, h = 150, x = W / 2 - w / 2, y = H / 2 - h / 2;
@@ -136,5 +144,56 @@
     const ch = li < CH.length ? CH[li] : BOSS, BW = 336, Y = 30, XR = W / 2 - 54, XL = XR - BW, bx = XL - 76, by = Y - 14, bw = 66, bh = 56;
     clear(); para(bx, bx + bw, by, bh, 8); ctx.fillStyle = vgrad(by, bh, [ch.col + 'cc', '#0b0b1e']); ctx.fill(); ctx.save(); ctx.clip(); if (HEAD[li]) ctx.drawImage(HEAD[li], bx - 10, by - 8, bw + 24, bw + 24); ctx.restore(); para(bx, bx + bw, by, bh, 8); ctx.strokeStyle = GOLD; ctx.lineWidth = 2.5; ctx.stroke();
     return [crop('pbox' + li, XR, Y, 0)];
+  };
+})();
+// ---- 音效：照原版 snd()／noise() 的參數，用離線音訊錄成 WAV（單聲道 22050 Hz、16 位元）
+//   ev：[['snd', 開始秒, 頻率, 長度, 波形, 音量, 滑到的頻率], ['noise', 開始秒, 長度, 音量, 濾波頻率, 濾波種類, 滑到的頻率]]
+(function () {
+  window.__R.audio = async (ev, dur, gain) => {
+    const sr = 22050, ctx = new OfflineAudioContext(1, Math.ceil(sr * dur), sr), out = ctx.createGain();
+    out.gain.value = gain; out.connect(ctx.destination);
+    const nb = ctx.createBuffer(1, sr * 2, sr), a = nb.getChannelData(0);
+    let s = 12345; for (let i = 0; i < a.length; i++) { s = (s * 16807) % 2147483647; a[i] = s / 2147483647 * 2 - 1 }
+    for (const e of ev) {
+      if (e[0] === 'snd') {
+        const [, n, f, d, t, v, sl] = e, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = t || 'square'; o.frequency.setValueAtTime(f, n); if (sl) o.frequency.exponentialRampToValueAtTime(sl, n + d);
+        g.gain.setValueAtTime(v == null ? .05 : v, n); g.gain.exponentialRampToValueAtTime(.001, n + d); o.connect(g); g.connect(out); o.start(n); o.stop(n + d);
+      } else {
+        const [, n, d, v, fc, ty, sl] = e, src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+        src.buffer = nb; f.type = ty || 'lowpass'; f.frequency.setValueAtTime(fc || 2000, n); if (sl) f.frequency.exponentialRampToValueAtTime(sl, n + d);
+        g.gain.setValueAtTime(v == null ? .06 : v, n); g.gain.exponentialRampToValueAtTime(.001, n + d); src.connect(f); f.connect(g); g.connect(out); src.start(n, .3, d);
+      }
+    }
+    const buf = await ctx.startRendering(), x = buf.getChannelData(0), n = x.length, b = new DataView(new ArrayBuffer(44 + n * 2));
+    const w = (o, str) => { for (let i = 0; i < str.length; i++) b.setUint8(o + i, str.charCodeAt(i)) };
+    w(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
+    b.setUint32(24, sr, true); b.setUint32(28, sr * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x[i])) * 32767, true);
+    let bin = ''; const u = new Uint8Array(b.buffer); for (let i = 0; i < u.length; i += 8192) bin += String.fromCharCode.apply(null, u.subarray(i, i + 8192));
+    return { wav: btoa(bin), rate: sr, n };
+  };
+})();
+// ---- 特效翻頁動畫：用原版粒子系統觸發特效，每 step 幀拍一張（不含彈出字與殘影），錨點是 (ax, ay)
+(function () {
+  window.__R.flip = (name, code, ax, ay, max = 18, step = 3) => {
+    const sv = { nofx: NOFX, frame: G.frame, sh: G.shake, hs: G.hitstop };
+    NOFX = 0; parts.length = 0; G.frame = 1;
+    try { Function('ax', 'ay', code)(ax, ay) } catch (e) { NOFX = sv.nofx; return [{ name, err: String(e) }] }
+    parts = parts.filter((p) => !p.text && p.t !== 'gh');
+    const res = [];
+    for (let f = 0; f < max && parts.length; f++) {
+      if (f % step === 0) {
+        cv.width = W; cv.height = H; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+        try { drawParts(parts) } catch (e) { }
+        ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+        const d = ctx.getImageData(0, 0, W, H).data; let any = 0; for (let i = 3; i < d.length; i += 16) if (d[i] > 6) { any = 1; break }
+        if (any) { const w = window.__crop(name + '_' + res.length, ax, ay); res.push(w) }
+      }
+      for (const p of parts) { if (!p.ring) { p.x += p.vx; p.y += p.vy; p.vy += p.text ? 0 : (p.g === undefined ? .25 : p.g); p.vx *= (p.dr || .97); if (p.grow) p.s += p.grow; if (p.vr) p.rot += p.vr } p.l-- }
+      parts = parts.filter((p) => p.l > 0); G.frame++;
+    }
+    parts.length = 0; NOFX = sv.nofx; G.frame = sv.frame; G.shake = sv.sh; G.hitstop = sv.hs;
+    return res;
   };
 })();

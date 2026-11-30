@@ -363,7 +363,7 @@ function getHit(f, src, a, px) {
   fxHit(f, src, a, dm, big);
   G_hitstop = Math.max(G_hitstop, a.hits && !last ? 3 : a.ex ? 12 : big ? 8 : 5);
   if (a.hs) G_hitstop = Math.max(G_hitstop, a.hits && !last ? Math.min(a.hs, 6) : a.hs);
-  if (a.throw) sfx('throw'); else if (big) sfx('hitbig'); else sfx('hit');
+  if (a.throw) sfx('throw'); else sfx(join(big ? 'hitbig' : 'hit', Math.min(8, f.combo)));
   if (f.hp <= 0 && G_mode == 3 && f == p2) f.hp = f.ch.hp;
   else if (f.hp <= 0) { f.hp = 0; f.st = 'ko'; f.kt = 0; f.vy = -9; f.vx = sgn * 6; f.stun = 0; f.atk = 0; f.kd = 0 }
   return 1;

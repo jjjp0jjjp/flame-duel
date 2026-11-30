@@ -28,6 +28,7 @@ async function renderAll(root, D) {
     A.head.push(...await R('head', li)); A.pbox.push(...await R('pbox', li));
     A.proj.push(...await R('proj', li, D.KEYS));
     for (const s of [0, 1]) { A.cine.push(...await R('cine', li, s)); A.vs.push(...await R('vs', li, s)) }
+    if (li < 20) A.cine.push(...await R('finb', li));
   }
   for (let i = 0; i < D.STG.length; i++) A.bg.push(...await R('bg', i));
   A.hud = await R('hud');
@@ -66,7 +67,7 @@ async function renderAll(root, D) {
     ['hint_cpu', '選擇電腦的角色：W A S D 移動　J 確定　K 返回　Q 流派　R 隨機'], ['hint_stage', '選擇場景：A D 移動　J 確定　K 返回'], ['hint_perk', '按 1／2／3 或點卡片選擇'],
     ['tip_menu', '按 J／空白鍵 回到選單'], ['tip_next', '按 J／空白鍵 進入下一戰　K 回選單'], ['tip_retry', '輸了…按 J 接關再戰　K 回選單'], ['tip_clear', '恭喜通關！按 J 回選單'], ['tip_perk', '突破！按 J 選擇強化卡'],
     ['t_settings', '設定'], ['t_back', '返回選單'], ['t_perk', '突破！選一張強化卡'], ['t_pause', '暫停中（按 P 繼續）'],
-    ['sm1_0', 'P1 簡易操作：關'], ['sm1_1', 'P1 簡易操作：開'], ['sm2_0', 'P2 簡易操作：關'], ['sm2_1', 'P2 簡易操作：開'], ['styl0', '流派：標準（Q 切換）'], ['styl1', '流派：角色流派（Q 切換）']]) await BAR(k, s, 22);
+    ['sm1_0', 'P1 簡易操作：關'], ['sm1_1', 'P1 簡易操作：開'], ['sm2_0', 'P2 簡易操作：關'], ['sm2_1', 'P2 簡易操作：開'], ['snd_0', '音效：關'], ['snd_1', '音效：開'], ['mus_0', '音樂：關'], ['mus_1', '音樂：開'], ['styl0', '流派：標準（Q 切換）'], ['styl1', '流派：角色流派（Q 切換）']]) await BAR(k, s, 22);
   // 爬塔強化卡
   A.perks = [];
   for (const [id, p] of Object.entries(D.PERKS)) A.perks.push(...await R('card', 'perk_' + id, p.n, p.d));
@@ -78,6 +79,19 @@ async function renderAll(root, D) {
   for (let n = 1; n <= 30; n++) MSG.push('止步第 ' + n + ' 層');
   A.msgs = MSG;
   for (let i = 0; i < MSG.length; i++) A.msg.push(...await R('msg', 'msg' + i, MSG[i]));
+  // 音效（背景音樂用音樂音量 0.7×0.8，其他用音效音量 0.9×0.8）
+  A.sounds = [];
+  for (const [name, [dur, ...ev]] of Object.entries(require('./sounds.cjs').table())) {
+    const r = await pg.evaluate(([ev, dur, g]) => window.__R.audio(ev, dur, g), [ev, dur, /^bgm/.test(name) ? .56 : .72]);
+    A.sounds.push(Object.assign({ name }, r));
+  }
+  // 特效翻頁動畫
+  A.fx = []; A.fxn = {};
+  for (const e of require('./effects.cjs').list(D)) {
+    const fr = await pg.evaluate(([n, c, ax, ay, mx, st]) => window.__R.flip(n, c, ax, ay, mx, st), [e.name, e.code, e.ax, e.ay, e.max, e.step]);
+    if (fr[0] && fr[0].err) { console.log('特效錯誤', e.name, fr[0].err); continue }
+    A.fx.push(...fr); A.fxn[e.name] = fr.length;
+  }
   A.ui = await captureUI(pg, D);
   await b.close();
   if (errs.length) console.log('渲染時頁面錯誤：', errs.slice(0, 3).join(' | '));
@@ -88,21 +102,23 @@ async function renderAll(root, D) {
 function quantize(list) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fdq-'));
   const items = list.filter((x) => x.png && x.fmt !== 'jpg');
-  items.forEach((x, i) => fs.writeFileSync(path.join(dir, i + '.png'), Buffer.from(x.png, 'base64')));
-  const py = `import sys,os\nfrom PIL import Image\nd=sys.argv[1]\nfor f in os.listdir(d):\n  p=os.path.join(d,f);im=Image.open(p).convert('RGBA')\n  q=im.quantize(colors=128,method=Image.Quantize.FASTOCTREE,dither=Image.Dither.NONE)\n  q.save(p,'PNG',optimize=True)\n`;
+  // 檔名 h_ 開頭的先縮成一半（特效、回合字樣、超必殺色帶：大圖但不需要高解析度）
+  items.forEach((x, i) => fs.writeFileSync(path.join(dir, (x.half ? 'h_' : '') + i + '.png'), Buffer.from(x.png, 'base64')));
+  const py = `import sys,os\nfrom PIL import Image\nd=sys.argv[1]\nfor f in os.listdir(d):\n  p=os.path.join(d,f);im=Image.open(p).convert('RGBA')\n  if f.startswith('h_'): im=im.resize((max(1,im.width//2),max(1,im.height//2)),Image.LANCZOS)\n  q=im.quantize(colors=128,method=Image.Quantize.FASTOCTREE,dither=Image.Dither.NONE)\n  q.save(p,'PNG',optimize=True)\n`;
   execFileSync('python3', ['-c', py, dir], { stdio: 'inherit' });
-  items.forEach((x, i) => { x.png = fs.readFileSync(path.join(dir, i + '.png')).toString('base64') });
+  items.forEach((x, i) => { const b = fs.readFileSync(path.join(dir, (x.half ? 'h_' : '') + i + '.png')); x.png = b.toString('base64'); if (x.half) { x.w = b.readUInt32BE(16); x.h = b.readUInt32BE(20); x.cx /= 2; x.cy /= 2; x.scale = 1 } });
   fs.rmSync(dir, { recursive: true, force: true });
 }
 
 async function getAssets(root, D) {
-  const key = md5(Buffer.concat([fs.readFileSync(path.join(root, 'index.html')), fs.readFileSync(path.join(__dirname, 'render-page.js')), fs.readFileSync(path.join(__dirname, 'render.cjs')), fs.readFileSync(__filename)]));
+  const key = md5(Buffer.concat([fs.readFileSync(path.join(root, 'index.html')), fs.readFileSync(path.join(__dirname, 'render-page.js')), fs.readFileSync(path.join(__dirname, 'render.cjs')), fs.readFileSync(path.join(__dirname, 'sounds.cjs')), fs.readFileSync(path.join(__dirname, 'effects.cjs')), fs.readFileSync(path.join(__dirname, 'ui.cjs')), fs.readFileSync(__filename)]));
   fs.mkdirSync(CACHE, { recursive: true });
   const cf = path.join(CACHE, key + '.json');
   if (fs.existsSync(cf)) return JSON.parse(fs.readFileSync(cf, 'utf8'));
   const t0 = Date.now();
   const A = await renderAll(root, D);
-  const all = [...A.chars.flat(), ...A.bg, ...A.head, ...A.pbox, ...A.proj, ...A.cine, ...A.vs, ...A.hud, ...A.text, ...A.msg, ...A.ui, ...A.bars, ...A.perks];
+  for (const x of [...A.fx, ...A.msg, ...A.cine]) x.half = 1;
+  const all = [...A.chars.flat(), ...A.bg, ...A.head, ...A.pbox, ...A.proj, ...A.cine, ...A.vs, ...A.hud, ...A.text, ...A.msg, ...A.ui, ...A.bars, ...A.perks, ...A.fx];
   quantize(all);
   fs.writeFileSync(cf, JSON.stringify(A));
   console.log(`美術渲染 ${all.length} 張，${((Date.now() - t0) / 1000).toFixed(0)} 秒`);

@@ -18,6 +18,11 @@ class Assets {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${sw}" height="${sh}" viewBox="0 0 ${sw} ${sh}"><image width="${sw}" height="${sh}" xlink:href="data:image/${fmt === 'jpg' ? 'jpeg' : 'png'};base64,${b64}"/></svg>`;
     return this.svg(name, svg, +(cx * scale).toFixed(3), +(cy * scale).toFixed(3));
   }
+  // 點陣造型：scale＝圖片像素 → 舞台單位（0.5 → bitmapResolution 2；1 → 1），旋轉中心用圖片像素
+  bmp(name, b64, w, h, cx, cy, scale = .5, fmt = 'png') {
+    const buf = Buffer.from(b64, 'base64'), ext = fmt === 'jpg' ? 'jpg' : 'png', id = this.put(buf, ext);
+    return { name, bitmapResolution: scale === .5 ? 2 : 1, dataFormat: ext, assetId: id, md5ext: id + '.' + ext, rotationCenterX: cx, rotationCenterY: cy };
+  }
   wav(name, w) { const id = this.put(w.data, 'wav'); return { name, assetId: id, dataFormat: 'wav', format: '', rate: w.rate, sampleCount: w.sampleCount, md5ext: id + '.wav' } }
 }
 

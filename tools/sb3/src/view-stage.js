@@ -17,6 +17,8 @@ function fxClear() {
   SUP_T = 0; FIN_T = 0;
 }
 function fxHit(f, src, a, dm, big) {
+  if (a.ex) flash('fw', .3, 13); else if (a.d > 12) flash('fw', .12, 5);
+  fxPlay(join('hit', src.ch - 1, '_', a.d > 12 || a.ex ? 1 : 0), f.x, f.y, src.dir);
   let n = Math.round(dm);
   if (n > 60) n = 60;
   popText(f.x + Math.floor(Math.random() * 40) - 20, f.y - 120, join(big ? 'dmgb' : 'dmg', n));
@@ -28,6 +30,8 @@ function fxStep() {
   // 彈出字往上飄
   let j = 1;
   while (j <= 12) { if (TX_l[j] > 0) { TX_y[j] -= .6; TX_l[j]-- } j++ }
+  fxAge();
+  if (FL_t > 0) FL_t--;
   if (SUP_T > 0) SUP_T--;
   if (FIN_T > 0) FIN_T--;
   // 攝影機：兩人越近越放大（1～1.3 倍），中心跟著兩人中間
@@ -40,4 +44,59 @@ function viewPrep() {
   CAMK = .5 * CAMZ;
   if (G_shake > .5) { SHX = (Math.random() - .5) * G_shake * .5; SHY = (Math.random() - .5) * G_shake * .5 } else { SHX = 0; SHY = 0 }
   VIEW = G_phase != 'menu' ? 1 : 0;
+}
+
+// ===== 特效翻頁動畫（原版粒子特效錄下來的影格）：24 格輪流使用 =====
+let FX_k = list([]), FX_x = list([]), FX_y = list([]), FX_d = list([]), FX_t = list([]), FX_n = list([]), FX_s = list([]), FXI = 0;
+function fxInit() { FX_k.clear(); FX_x.clear(); FX_y.clear(); FX_d.clear(); FX_t.clear(); FX_n.clear(); FX_s.clear(); let j = 0; while (j < 24) { FX_k.push('block'); FX_x.push(0); FX_y.push(0); FX_d.push(1); FX_t.push(99); FX_n.push(0); FX_s.push(3); j++ } }
+function fxPlay(k, x, y, d) {
+  let j = FXK.indexOf(k);
+  if (j < 1) return;
+  FXI = FXI % 24 + 1;
+  FX_k[FXI] = k; FX_x[FXI] = x; FX_y[FXI] = y; FX_d[FXI] = d; FX_t[FXI] = 0; FX_n[FXI] = FXN[j]; FX_s[FXI] = FXS[j];
+}
+function fxAge() { let j = 1; while (j <= 24) { if (FX_t[j] < 99) FX_t[j]++; j++ } }
+function fxSpark(x, y, c, n) { let k = SPK_C.indexOf(c); if (k > 0 && n >= 6) fxPlay(SPK_N[k], x, y, 1) }
+function fxRing(x, y, c) { let k = RNG_C.indexOf(c); if (k > 0) fxPlay(RNG_N[k], x, y, 1) }
+function fxSupRush(f) { fxPlay('suprush', f.x, f.y, f.dir); popWord(f.x, f.y - 170, '超奧義！'); sfx('suprush') }
+function fxSelf(f, n) { sfx('self') }
+function fxBurst(f) { fxPlay('burst', f.x, f.y, 1); flash('fw', .25, 8); popWord(f.x, f.y - 160, '爆氣！'); sfx('burst') }
+function fxRc(f) { fxPlay('rc', f.x, f.y, 1); popWord(f.x, f.y - 160, '迅移！'); sfx('rc') }
+function fxLand(f) { fxPlay('land', f.x, GY, f.dir) }
+function fxTech(f) { fxPlay('tech', f.x, f.y, f.dir); popWord(f.x, f.y - 150, '受身'); sfx('tech') }
+function fxWall(f) { fxPlay('wall', f.x < W / 2 ? 36 : W - 36, f.y, f.x < W / 2 ? 1 : -1); sfx('wall') }
+function fxFin(f, n) {
+  fxPlay(join('fin', f.ch - 1), f.x, f.y, f.dir);
+  if (n == 1) { sfx('fin'); FIN_T = 60; FIN_LI = f.ch - 1; FIN_SIDE = f.side ? 1 : 0; flash('fg', .35, 13) } else { sfx(join('fin2_', ELEMK[f.ch])); flash('fg', .4, 16) }
+}
+// 全畫面閃光（原版 flash(顏色, 不透明度, 毫秒)）：白或金
+let FL_c = 'fw', FL_a = 0, FL_t = 0, FL_m = 1, FIN_LI = 0;
+function flash(c, a, n) { FL_c = c; FL_a = a; FL_t = n; FL_m = n }
+function fxFinKo(f) { fxPlay('finko', f.x, f.y, f.dir); sfx('finko') }
+function fxTele(f) { fxPlay('tele', f.x, f.y, 1) }
+function fxHeal(f, n) { fxPlay('heal', f.x, f.y, 1); sfx('heal') }
+function fxBuff(f) { fxPlay('buff', f.x, f.y, 1); popWord(f.x, f.y - 160, '燃魂！'); sfx('buff') }
+function fxPfx(f) { fxPlay('pfx', f.x, f.y, 1); popWord(f.x, f.y - 160, '心眼'); sfx('pfx') }
+function fxParry(f, px) { fxPlay('parry', f.x, f.y, px >= f.x ? 1 : -1); popWord(f.x, f.y - 150, '招架！'); sfx('parry') }
+function fxCtr(f) { popWord(f.x, f.y - 145, '反擊！'); sfx('counter') }
+function fxShield(f) { fxPlay('block', f.x, f.y, f.dir) }
+function fxStrike(p) { fxPlay(join('strk', p.own.ch - 1), p.x, GY, 1) }
+function fxProjEnd(p) { fxPlay(join('pend', p.own.ch - 1), p.x, p.y, p.vx < 0 ? -1 : 1) }
+function fxClash(x, y) { fxPlay('clash', x, y + 70, 1); sfx('block') }
+function fxLava(f) { fxPlay('lava', f.x, f.y, 1) }
+function fxRail(f) { fxPlay('rail', f.x, f.y, 1) }
+function fxRune(f, x) { fxPlay('rune', x, GY, 1); popWord(f.x, f.y - 160, '神殿祝福！') }
+function fxBell() { popWord(W / 2, 140, '鐘聲：雙方氣 +15') }
+function fxCrate(f) { fxPlay('crate', f.x < W / 2 ? 20 : W - 20, f.y, f.x < W / 2 ? 1 : -1); popWord(f.x, f.y - 160, '破牆！') }
+function fxBossWake(f) { fxPlay('wake', f.x, f.y, 1); popWord(f.x, f.y - 230, '焰帝 覺醒！') }
+function fxTag(f, forced) { fxPlay('tagin', f.x, f.y, 1); popWord(f.x, f.y - 160, forced ? '上場！' : '換人！') }
+// ===== 音效（舞台上的聲音；SND_ON／MUS_ON 是設定裡的開關）=====
+let SND_ON = 1, MUS_ON = 1;
+function sfx(n) { if (SND_ON) sound(n) }
+// 背景音樂：開打與回合開場時播（原版每 0.2 秒一拍的低音＋琶音，最後 10 秒加快）
+function whenFlag$bgm() {
+  while (true) {
+    if (MUS_ON && MENU == 0 && !G_pause && (G_phase == 'intro' || G_phase == 'fight') && G_vs <= 0) soundWait(G_phase == 'fight' && G_time <= 10 ? 'bgmfast' : 'bgm');
+    else wait(.1);
+  }
 }

@@ -67,6 +67,12 @@ async function make(out, noArt) {
   const MSGS = ART ? ART.msgs : ['FIGHT!'];
   P.list('MSGS', MSGS);
   P.list('POPW', ART ? ART.POPW.map((x) => x[0]) : []);
+  // 特效：名稱 → 影格數、每格幾幀；通用火花／光環的顏色對照
+  const FXL = require('./effects.cjs').list(D).filter((e) => ART && ART.fxn[e.name]);
+  P.list('FXK', FXL.map((e) => e.name)); P.list('FXN', FXL.map((e) => ART.fxn[e.name])); P.list('FXS', FXL.map((e) => e.step));
+  P.list('SPK_C', ['#e3ccff', '#ffd23d', '#b9a8d8']); P.list('SPK_N', ['spke3ccff', 'spkffd23d', 'spkb9a8d8']);
+  P.list('RNG_C', ['#fff', '#ffffff', '#e3ccff', '#ffd23d', '#ff6b6b', '#7fe3ff', '#b9a8d8', '#b46bff']); P.list('RNG_N', ['rngffffff', 'rngffffff', 'rnge3ccff', 'rngffd23d', 'rngff6b6b', 'rng7fe3ff', 'rngb9a8d8', 'rngb46bff']);
+  P.list('ELEMK', D.CH.map((c, i) => (D.ELEM && D.ELEM[i]) || 'fire'));
   P.list('SUPN', ART ? Object.keys(ART.supName) : []);
   // 每位角色每個招式鍵有幾格出招影格（0＝沒有，用待機）
   P.list('FRN', D.CH.flatMap((c, li) => KEYS2.map((k) => { if (!ART) return 0; const L = ART.chars[li]; return L.some((x) => x.name === k + '_a3') ? 3 : L.some((x) => x.name === k + '_a1') ? 1 : 0 })));
@@ -80,7 +86,8 @@ async function make(out, noArt) {
   const order = [];
   for (const sec of sprites) { const name = sec.slice(0, sec.indexOf('\n')).trim(); order.push(name); P.add(name, sec.slice(sec.indexOf('\n') + 1), 'view-sprites.js:' + name) }
   if (ART) {
-    const C = (list, scale = .5, pre = '') => list.map((x) => A.wrap(pre + x.name, x.png, x.w, x.h, x.cx, x.cy, scale, x.fmt));
+    // 全部用點陣造型（包成 SVG 的版本在 Scratch 載入時慢很多）；縮過一半的圖 scale 是 1
+    const C = (list, scale = .5, pre = '') => list.map((x) => A.bmp(pre + x.name, x.png, x.w, x.h, x.cx, x.cy, x.scale || scale, x.fmt));
     const charCost = [], FK = [], FV = [];
     // 角色動作：預設用 PNG 點陣造型（載入快）；BITMAP=0 改包成 SVG（只有顯示過的造型才佔記憶體，但載入慢很多）
     const bmp = process.env.BITMAP !== '0';
@@ -93,13 +100,14 @@ async function make(out, noArt) {
       背景: { costumes: C(ART.bg), layerOrder: 1 },
       影子: { costumes: [shadow], layerOrder: 2 },
       角色: { costumes: charCost, layerOrder: 3 },
-      飛行道具: { costumes: [...C(ART.proj), quake, ...ART.chars.map((L, li) => { let x = L.find((t) => t.name === 'dashf'); if (!x.png) x = L.find((t) => t.name === x.same); return A.wrap(li + '_dashf', x.png, x.w, x.h, x.cx, x.cy, .5) })], layerOrder: 4 },
+      飛行道具: { costumes: [...C(ART.proj), quake, ...ART.chars.map((L, li) => { let x = L.find((t) => t.name === 'dashf'); if (!x.png) x = L.find((t) => t.name === x.same); return A.bmp(li + '_dashf', x.png, x.w, x.h, x.cx, x.cy, .5) })], layerOrder: 4 },
       彈出字: { costumes: C(ART.text.filter((x) => /^(pop|dmg)/.test(x.name))), layerOrder: 5 },
       介面: { costumes: C([...ART.hud, ...ART.pbox, ...ART.text.filter((x) => /^(pre|cn|sty|tag_|cg|cs|hits|dmgl)/.test(x.name))]), layerOrder: 6 },
       計時: { costumes: C(ART.text.filter((x) => /^(td|tminf)/.test(x.name))), layerOrder: 7 },
       字樣: { costumes: C(ART.msg), layerOrder: 7 },
-      演出: { costumes: [dark, ...C(ART.cine), ...C(ART.text.filter((x) => /^(sn|sub)/.test(x.name)))], layerOrder: 8 },
+      演出: { costumes: [dark, A.svg('fw', '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="#fff"/></svg>', 240, 180), A.svg('fg', '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="#ffe14d"/></svg>', 240, 180), ...C(ART.cine), ...C(ART.text.filter((x) => /^(sn|sub)/.test(x.name)))], layerOrder: 8 },
       出場: { costumes: [dark, ...C(ART.vs, 1), ...C(ART.text.filter((x) => x.name === 'vslogo'))], layerOrder: 9 },
+      特效: { costumes: C(ART.fx), layerOrder: 5 },
       選單: { costumes: [A.svg('dim', '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><defs><radialGradient id="g" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#2a1640"/><stop offset="1" stop-color="#07070f"/></radialGradient></defs><rect width="480" height="360" fill="url(#g)"/></svg>', 240, 180),
         A.svg('dim2', '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="#07070f" fill-opacity=".8"/></svg>', 240, 180),
         A.svg('cur1', cursor('#ff4d6d', '1P', 0), 23, 23), A.svg('cur1L', cursor('#ff4d6d', '1P', 1), 23, 23), A.svg('cur2', cursor('#4d8bff', '2P', 0), 23, 23), A.svg('cur2L', cursor('#4d8bff', '2P', 1), 23, 23),
@@ -110,7 +118,8 @@ async function make(out, noArt) {
   }
   if (!ART) { P.list('FRA_K', []); P.list('FRA_V', []) }
   const ts = build(P);
-  props.Stage = { costumes: [A.svg('黑', '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="#000"/></svg>', 240, 180)] };
+  props.Stage = { costumes: [A.svg('黑', '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360"><rect width="480" height="360" fill="#000"/></svg>', 240, 180)],
+    sounds: ART ? ART.sounds.map((x) => A.wav(x.name, { data: Buffer.from(x.wav, 'base64'), rate: x.rate, sampleCount: x.n })) : [] };
   const proj = project(ts, props, A);
   const buf = pack(proj, A);
   fs.mkdirSync(path.dirname(out), { recursive: true });

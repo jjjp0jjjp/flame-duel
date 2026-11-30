@@ -105,7 +105,7 @@ function whenClone() {
 function whenFlag() {
   hide();
   while (true) {
-    if (!VIEW || G_mt <= 0 || G_vs > 0) hide();
+    if (!VIEW || G_mt <= 0 || G_vs > 0 || G_pause) hide();
     else {
       let k = MSGS.indexOf(G_msg);
       if (k == 0) hide();
@@ -121,16 +121,24 @@ function whenFlag() {
 // @sprite 演出
 // 超必殺演出（原版 supCine）：暗幕＋色帶＋招式名稱
 let me = 0;
-function spawn() { me = 1; createClone(); me = 2; createClone(); me = 3; createClone(); me = 0 }
+function spawn() { me = 5; createClone(); me = 4; createClone(); me = 1; createClone(); me = 2; createClone(); me = 3; createClone(); me = 0 }
 function whenFlag() { hide(); rotStyle('all around'); spawn() }
 function whenClone() {
   while (true) {
-    if (!VIEW || SUP_T <= 0) hide();
+    if (me == 4) {
+      // 連段奧義橫幅：從自己那一側滑進來、停一下、淡出
+      if (!VIEW || FIN_T <= 0) hide();
+      else { let k = FIN_T / 60, al = Math.min(1, k * 4, (1 - k) * 8), sl = Math.min(1, (1 - k) * 6), sd = FIN_SIDE ? -1 : 1; costume(join('finb', FIN_LI)); setSize(100); pointDir(90); setEffect('ghost', 100 - 100 * al); gotoXY((1 - sl) * sd * -240, -180 + (540 - 162) * .5); show(); front() }
+    } else if (me == 5) {
+      // 全畫面閃光
+      if (!VIEW || FL_t <= 0) hide();
+      else { costume(FL_c); setSize(100); pointDir(90); gotoXY(0, 0); setEffect('ghost', 100 - 100 * FL_a * FL_t / FL_m); show(); front() }
+    } else if (!VIEW || SUP_T <= 0) hide();
     else {
       let k = SUP_T / 51, sd = SUP_SIDE ? -1 : 1, e = 1 - k;
       if (me == 1) { costume('dark'); setSize(100); gotoXY(0, 0); setEffect('ghost', 100 - 62 * Math.min(1, k * 3)); pointDir(90) }
-      else if (me == 2) { costume(join('cine', SUP_LI, '_', SUP_SIDE)); setSize(50); pointDir(90); gotoXY(0, -180 + (540 - (270 - 30)) * .5); setEffect('ghost', 100 - 100 * Math.min(1, k * 4)) }
-      else { costume(join('sn', SUP_NAME)); setSize(50); pointDir(90 + 4.58 * sd); let tx = sd * (130 - e * 30); gotoXY(tx * .5, -180 + (540 - (270 - 30 + 2)) * .5); setEffect('ghost', 100 - 100 * Math.min(1, k * 4)) }
+      else if (me == 2) { costume(join('cine', SUP_LI, '_', SUP_SIDE)); setSize(100); pointDir(90); gotoXY(0, -180 + (540 - (270 - 30)) * .5); setEffect('ghost', 100 - 100 * Math.min(1, k * 4)) }
+      else { costume(join('sn', SUP_NAME)); setSize(100); pointDir(90 + 4.58 * sd); let tx = sd * (130 - e * 30); gotoXY(tx * .5, -180 + (540 - (270 - 30 + 2)) * .5); setEffect('ghost', 100 - 100 * Math.min(1, k * 4)) }
       show(); front();
     }
   }
@@ -242,3 +250,15 @@ function whenClone() {
   }
 }
 function whenClicked() { if (me > 0 && me <= UIN) CLICK = me }
+// @sprite 特效
+// 特效翻頁動畫：每格分身播一個（舞台的 FX_ 清單），往左時左右翻轉
+let me = 0;
+function spawn() { let j = 1; while (j <= 24) { me = j; createClone(); j++ } me = 0 }
+function whenFlag() { hide(); rotStyle('left-right'); spawn() }
+function whenClone() {
+  while (true) {
+    let i = Math.floor(FX_t[me] / FX_s[me]);
+    if (!VIEW || i >= FX_n[me]) hide();
+    else { costume(join(FX_k[me], '_', i)); setSize(100 * CAMZ); pointDir(FX_d[me] < 0 ? -90 : 90); gotoXY((FX_x[me] - CAML) * CAMK - 240 + SHX, -180 + (540 - FX_y[me]) * CAMK + SHY); show() }
+  }
+}

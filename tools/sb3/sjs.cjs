@@ -82,6 +82,7 @@ const STMT = {
   clearEffects: () => blk('looks_cleargraphiceffects'),
   say: (a) => blk('looks_say', { MESSAGE: inp(a[0]) }),
   sound: (a) => blk('sound_play', { SOUND_MENU: Object.assign(menu('sound_sounds_menu', 'SOUND_MENU', isLit(a[0]) ? String(a[0].v) : ''), isLit(a[0]) ? {} : { over: inp(a[0]) }) }),
+  soundWait: (a) => blk('sound_playuntildone', { SOUND_MENU: Object.assign(menu('sound_sounds_menu', 'SOUND_MENU', isLit(a[0]) ? String(a[0].v) : ''), isLit(a[0]) ? {} : { over: inp(a[0]) }) }),
   stopSounds: () => blk('sound_stopallsounds'),
   setVolume: (a) => blk('sound_setvolumeto', { VOLUME: inp(a[0], 4) }),
   setPitch: (a) => blk('sound_seteffectto', { VALUE: inp(a[0], 4) }, { EFFECT: ['PITCH'] }),

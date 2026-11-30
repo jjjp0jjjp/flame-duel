@@ -9,7 +9,7 @@ function tick() {
   DONE += due;
 }
 function whenFlag() {
-  G_phase = 'menu'; MENU = 1; resetTimer(); DONE = 0; uiInit(); fxClear(); projClear();
+  G_phase = 'menu'; MENU = 1; resetTimer(); DONE = 0; uiInit(); fxClear(); fxInit(); projClear();
   while (true) {
     if (TEST == 1) { TQi = 1; startGame(TESTM); TEST = 2 }
     else if (TEST == 2) step();
