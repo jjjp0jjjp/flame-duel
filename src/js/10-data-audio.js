@@ -62,6 +62,7 @@ function makeBg(S,flat){
  // 高畫質場景（12e-stage-art.js）：主圖＝天空到地面，c.mid＝中景透明圖層，c.gfade＝倒影淡出用的地面
  const sk=STG.indexOf(S);if(sk>=0&&sk<7){const mc=document.createElement('canvas');mc.width=c.width;mc.height=c.height;const mb=mc.getContext('2d');mb.scale(rs,rs);let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
   saPaint(sk,b,mb,S,r);
+  if(!flat&&'filter' in b){const t=document.createElement('canvas');t.width=c.width;t.height=Math.round((GY-8)*rs);t.getContext('2d').drawImage(c,0,0);b.save();b.setTransform(1,0,0,1,0,0);b.filter='blur('+(.75*rs).toFixed(2)+'px)';b.drawImage(t,0,0);b.restore()} // 遠景景深
   // 背景往後退一點（壓暗、帶場景色），讓角色更突出
   b.save();b.globalAlpha=.14;b.fillStyle=S.b[1];b.fillRect(0,0,W,GY);b.restore();mb.save();mb.globalCompositeOperation='source-atop';mb.globalAlpha=.2;mb.fillStyle=S.b[1];mb.fillRect(0,0,W,H);mb.restore();
   if(RS&&qHigh())bgLight(b,S);c.gfade=saGroundFade(c);if(flat)b.drawImage(mc,0,0,W,H);else{c.mid=mc;c.midY=saRows(mc)}return c}

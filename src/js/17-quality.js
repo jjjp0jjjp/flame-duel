@@ -34,6 +34,11 @@ function reflect(){
  if(bg.gfade){const rs=bg.gfade.width/W;ctx.drawImage(bg.gfade,0,GY*rs,bg.gfade.width,bg.gfade.height-GY*rs,0,GY,W,H-GY)}else{const g=ctx.createLinearGradient(0,GY,0,GY+110);g.addColorStop(0,rgba(S.g[0],0));g.addColorStop(1,rgba(S.g[0],.9));ctx.fillStyle=g;ctx.fillRect(-W,GY,W*3,H-GY)}
  ctx.restore();
 }
+// 地面投影：角色剪影壓扁、往背光方向斜（光源＝場景的月亮／太陽／主燈位置）；跳起來越高越淡
+function castShadow(){const lx=[740,700,220,640,480,480,760][G.stage];
+ for(const f of[p1,p2]){const h=Math.max(0,GY-f.y),sk=Math.max(-.55,Math.min(.55,(f.x-(lx==null?480:lx))/600));
+  ctx.save();ctx.translate(f.x,GY);ctx.transform(1,0,-sk,-.27,0,0);ctx.translate(-f.x,-GY);ctx.globalAlpha=Math.max(0,.22-h*.002);
+  drawF(Object.assign({},f,{tr:[],lt:-9,mt:0,ns:1,lo:1,tint:'#0a0610',rk:f,flash:0,pz:0,wk:0,sl:0,pw:0}));ctx.restore()}}
 function mkFX(){
  const S=STG[G.stage],mk=()=>{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const b=c.getContext('2d');b.scale(RS,RS);return[c,b]};
  const[v,vb]=mk(),g=vb.createRadialGradient(W/2,H*.55,H*.35,W/2,H*.55,W*.68);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.38)');vb.fillStyle=g;vb.fillRect(0,0,W,H);
