@@ -62,9 +62,9 @@ function drawStar(p,al){const pr=1-al,R=p.s*(.5+.6*Math.min(1,pr*2.2))*(CALM?.6:
 // 視差背景：天空與遠景比地面移動得慢
 function bgDraw(l){ctx.imageSmoothingQuality='low';bgDraw0(l);ctx.imageSmoothingQuality='high'}
 function bgDraw0(l){
- if(!ART||!l){ctx.drawImage(bg,0,0,W,H);midDraw(0);return}
+ if(!ART||!l){ctx.drawImage(bg,0,0,W,H);bgAnim(0);midDraw(0);return}
  const rs=bg.width/W,gy=GY-4;ctx.drawImage(bg,0,0,bg.width,gy*rs,l*.35,0,W,gy);ctx.drawImage(bg,0,gy*rs,bg.width,bg.height-gy*rs,0,gy,W,H-gy);
- midDraw(l)}
+ bgAnim(l);midDraw(l)}
 function midDraw(l){const m=bg.mid;if(!m)return;const[y0,y1]=bg.midY,rs=m.width/W;if(y1>y0)ctx.drawImage(m,0,y0*rs,m.width,(y1-y0)*rs,l*.15,y0,W,y1-y0)}
 // 觀眾：有衣服、膚色、髮色的人群（混入場景暗色做出景深）＋舞台色邊光，連段或重擊時歡呼、舉手
 let CROWD=null;const CRC=new Map();

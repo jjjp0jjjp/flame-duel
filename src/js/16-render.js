@@ -63,7 +63,7 @@ const tln=c=>{const key=c+'L';let v=TSH.get(key);if(!v){const q=rgbOf(c);v='rgb(
 function trim(c){const st=G.stage|0,key=c+'R'+st;let v=TSH.get(key);if(v)return v;const q=rgbOf(c),t=rgbOf((STG[st]||STG[0]).l);v='rgb('+q.map((x,i)=>Math.min(255,x*.55+t[i]*.5+12)|0).join(',')+')';TSH.set(key,v);return v}
 const IK=(A,B,l1,l2,s)=>{const dx=B[0]-A[0],dy=B[1]-A[1],dd=Math.hypot(dx,dy)||1;if(dd>=l1+l2-.5)return[A[0]+dx*l1/(l1+l2),A[1]+dy*l1/(l1+l2)];const a=(l1*l1-l2*l2+dd*dd)/(2*dd),h=Math.sqrt(Math.max(0,l1*l1-a*a));return[A[0]+dx*a/dd-dy/dd*h*s,A[1]+dy*a/dd+dx/dd*h*s]};
 function drawF(f){
- const d=f.dir,ch=f.ch,w=ch.w,li=chi(ch),AL=altOf(f),L=AL?LOOKA[li]:LOOK[li],CC=AL?L.col:ch.col,CC2=AL?L.col2:ch.col2,GA=ctx.globalAlpha,fl=f.flash>0||!!f.tint,C=c=>f.tint||(fl?'#fff':c),OUT='#0c0c1c';
+ const d=f.dir,ch=f.ch,w=ch.w,li=chi(ch),AL=altOf(f),L=AL?LOOKA[li]:LOOK[li],CC=AL?L.col:ch.col,CC2=AL?L.col2:ch.col2,GA=ctx.globalAlpha,fl=f.flash>0||!!f.tint,C=c=>f.tint||(fl?tsh(c,.68):c),OUT='#0c0c1c';
  if(!f.ns){ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(f.x,GY+3,Math.max(10,30-(GY-f.y)*.08),7,0,0,6.3);ctx.fill()}
  ctx.save();ctx.translate(f.x+(f.st==='hit'&&G.hitstop>0?(Math.random()-.5)*6:0),f.y);
  if(f.st==='ko')ctx.rotate(-d*Math.min(1.5,f.kt*.1));
@@ -100,7 +100,7 @@ function drawF(f){
  let stR=0;if(ch.staff&&f.st==='atk'&&a&&!kl&&!a.counter&&!a.throw&&!a.dive&&a.key!=='upper'&&a.key!=='sp3'&&a.type!=='proj'){const tt=a.su+a.ac,e2=f.t<=a.su?f.t/a.su*.7:f.t<=tt?1:Math.max(0,1-(f.t-tt)/a.rc),rch=24+(a.r-24)*e2,yy=Math.max(-104,Math.min(-24,a.h||-80));fh=[Math.min(rch,60),yy];bh=[fh[0]-24,yy+4];stR=Math.max(0,rch-60)}
  if(f.st==='idle'){const b=Math.sin(G.frame*.11+(f.side?1.3:0))*1.8;hip+=b*.9;sh+=b;fh=[fh[0],fh[1]+b];bh=[bh[0],bh[1]+b]}
  {const pz=f.pose||(f.st==='win'?'win':(G.phase==='intro'&&f.st==='idle'&&G.pt>20?'intro':null));if(pz){const q=POSE(li,pz,f);hip=q[0];sh=q[1];ff=q[2];bf=q[3];fh=q[4];bh=q[5];ln=q[6]}}
- if(f.st==='atk'&&f.hit&&a&&a.cn&&f.t>a.su){ctx.save();ctx.strokeStyle='#7fe3ff';ctx.globalAlpha=.35+.3*Math.sin(G.frame*.9);ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(0,-58,40,76,0,0,6.3);ctx.stroke();ctx.restore()}
+ if(f.st==='atk'&&f.hit&&a&&a.cn&&f.t>a.su){ctx.save();ctx.strokeStyle='#7fe3ff';ctx.globalAlpha=.4+.3*Math.sin(G.frame*.9);ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(0,-1,34,8,0,0,6.3);ctx.stroke();ctx.restore()} // 可取消：腳下的光圈
  // 氣槽光環
  // 氣槽光環：腳下的光圈＋沿身體往上竄的火焰（滿氣時更多更亮）
  if(f.mt>=50&&f.st!=='ko'){const hi=f.mt>=100,n=hi?9:5,t=G.frame,cs=hi?CC2:CC;ctx.save();ctx.globalCompositeOperation='lighter';
@@ -118,7 +118,7 @@ function drawF(f){
  const part=(p,c0,s)=>{
   if(!PS){ctx.strokeStyle=SIL;ctx.lineWidth=OW*2;ctx.stroke(p);return}
   const c=BK?tsh(c0,-.26):c0,cc=C(c);ctx.fillStyle=cc;
-  if(!dt){ctx.fill(p);if(!fl&&!f.lo){ctx.strokeStyle=tln(c);ctx.lineWidth=IW;ctx.stroke(p)}return}
+  if(!dt){ctx.fill(p);if(!f.tint&&!f.lo){ctx.strokeStyle=tln(c);ctx.lineWidth=IW;ctx.stroke(p)}return}
   const a=s*.13,b=s*.3,h=Math.max(.7,s*.1),r=Math.max(.5,s*.045);
   ctx.save();ctx.clip(p);
   if(s<8){ctx.fillStyle=tsh(c,-.4);ctx.fill(p);ctx.translate(lx*(a+b),ly*(a+b));ctx.fillStyle=cc;ctx.fill(p);ctx.restore()} // 小塊（拳、耳、帶結）只分兩階
