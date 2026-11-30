@@ -57,8 +57,14 @@ const STG=[
  {n:'地下鐵月台',k:'subway',s:['#07080f','#141a2a','#26324a'],b:['#1b2236','#10151f'],w:'#ffd86b',g:['#3a3f4a','#111318'],l:'#ffd23d',m:'#3a4258'},
  {n:'天空神殿',k:'sky',s:['#1b3a6b','#4a7fc0','#bfe3ff'],b:['#e8eef8','#c8d4e8'],w:'#fff3c0',g:['#d8c8a8','#7a6a50'],l:'#ffe9a0',m:'#fffbe0'}
 ];
-function makeBg(S){
+function makeBg(S,flat){
  const c=document.createElement('canvas'),rs=RS||1;c.width=Math.round(W*rs);c.height=Math.round(H*rs);const b=c.getContext('2d');b.scale(rs,rs);
+ // 高畫質場景（12e-stage-art.js）：主圖＝天空到地面，c.mid＝中景透明圖層，c.gfade＝倒影淡出用的地面
+ const sk=STG.indexOf(S);if(sk>=0&&sk<7){const mc=document.createElement('canvas');mc.width=c.width;mc.height=c.height;const mb=mc.getContext('2d');mb.scale(rs,rs);let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  saPaint(sk,b,mb,S,r);
+  // 背景往後退一點（壓暗、帶場景色），讓角色更突出
+  b.save();b.globalAlpha=.14;b.fillStyle=S.b[1];b.fillRect(0,0,W,GY);b.restore();mb.save();mb.globalCompositeOperation='source-atop';mb.globalAlpha=.2;mb.fillStyle=S.b[1];mb.fillRect(0,0,W,H);mb.restore();
+  if(RS&&qHigh())bgLight(b,S);c.gfade=saGroundFade(c);if(flat)b.drawImage(mc,0,0,W,H);else{c.mid=mc;c.midY=saRows(mc)}return c}
  let g=b.createLinearGradient(0,0,0,GY);g.addColorStop(0,S.s[0]);g.addColorStop(.6,S.s[1]);g.addColorStop(1,S.s[2]);b.fillStyle=g;b.fillRect(0,0,W,H);
  let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
  for(let i=0;i<70;i++){b.fillStyle=`rgba(255,255,255,${r()*.7})`;b.fillRect(r()*W,r()*220,2,2)}

@@ -60,21 +60,30 @@ function drawStar(p,al){const pr=1-al,R=p.s*(.5+.6*Math.min(1,pr*2.2))*(CALM?.6:
  const star=(rs,ri)=>{ctx.beginPath();for(let i=0;i<n*2;i++){const a=i/(n*2)*6.283,r=i%2?ri:rs*p.k[i>>1];i?ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r):ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath()};
  ctx.globalAlpha=al;star(R,R*.3);ctx.fillStyle=p.c;ctx.fill();ctx.globalAlpha=Math.min(1,al*1.4);star(R*.62,R*.2);ctx.fillStyle='#ffffff';ctx.fill();ctx.restore()}
 // 視差背景：天空與遠景比地面移動得慢
-function bgDraw(l){
- if(!ART||!l){ctx.drawImage(bg,0,0,W,H);return}
- const rs=bg.width/W,gy=GY-4;ctx.drawImage(bg,0,0,bg.width,gy*rs,l*.35,0,W,gy);ctx.drawImage(bg,0,gy*rs,bg.width,bg.height-gy*rs,0,gy,W,H-gy)}
-// 觀眾：剪影＋舞台色邊光，連段或重擊時歡呼
-let CROWD=null;
+function bgDraw(l){ctx.imageSmoothingQuality='low';bgDraw0(l);ctx.imageSmoothingQuality='high'}
+function bgDraw0(l){
+ if(!ART||!l){ctx.drawImage(bg,0,0,W,H);midDraw(0);return}
+ const rs=bg.width/W,gy=GY-4;ctx.drawImage(bg,0,0,bg.width,gy*rs,l*.35,0,W,gy);ctx.drawImage(bg,0,gy*rs,bg.width,bg.height-gy*rs,0,gy,W,H-gy);
+ midDraw(l)}
+function midDraw(l){const m=bg.mid;if(!m)return;const[y0,y1]=bg.midY,rs=m.width/W;if(y1>y0)ctx.drawImage(m,0,y0*rs,m.width,(y1-y0)*rs,l*.15,y0,W,y1-y0)}
+// 觀眾：有衣服、膚色、髮色的人群（混入場景暗色做出景深）＋舞台色邊光，連段或重擊時歡呼、舉手
+let CROWD=null;const CRC=new Map();
+const CR_SHIRT=['#c0392b','#2a6fd1','#e0a030','#3a8a5a','#8a3ab0','#d8d8e0','#2a2a3a','#d06a2a','#1d9a9a','#e05a8a'],CR_SKIN=['#f0c09a','#d9a37a','#b97a52','#8a5a3a','#f3d6c4'],CR_HAIR=['#1a1210','#3a2418','#6b4226','#d8b060','#2a2a3a','#a03020'];
+function crCol(c,st){const k=c+st;let v=CRC.get(k);if(!v){const S=STG[st];v=[saMix(c,S.b[1],.5),saMix(c,S.b[1],.68)];CRC.set(k,v)}return v}
 function crowdDraw(l){
  if(!ART||!p1||G.stage===3||G.stage===6||QM===3)return;
- if(!CROWD){CROWD=[];for(let i=0;i<44;i++)CROWD.push({x:-40+i*24+Math.random()*12,h:34+Math.random()*18,w:.85+Math.random()*.35,ph:Math.random()*6.3,c:Math.random()})}
- const S=STG[G.stage],hype=Math.min(1,G.shake/8+(Math.max(p1.combo,p2.combo)>=3?.6:0)+(G.phase==='ko'||G.phase==='over'?.8:0)),t=G.frame*.2,base=GY-1;
+ if(!CROWD){CROWD=[];for(let i=0;i<44;i++)CROWD.push({x:-40+i*24+Math.random()*12,h:34+Math.random()*18,w:.85+Math.random()*.35,ph:Math.random()*6.3,c:Math.random(),sh:CR_SHIRT[Math.random()*CR_SHIRT.length|0],sk:CR_SKIN[Math.random()*CR_SKIN.length|0],hr:CR_HAIR[Math.random()*CR_HAIR.length|0],cap:Math.random()<.2})}
+ const st=G.stage,S=STG[st],hype=Math.min(1,G.shake/8+(Math.max(p1.combo,p2.combo)>=3?.6:0)+(G.phase==='ko'||G.phase==='over'?.8:0)),t=G.frame*.2,base=GY-1;
  ctx.save();ctx.translate(l*.12,0);
- ctx.fillStyle=S.b[1];ctx.globalAlpha=.9;
- for(const m of CROWD){const b=Math.abs(Math.sin(t*(1+hype)+m.ph))*(1.5+hype*7),x=m.x,y=base-m.h-b,s=m.w;
-  ctx.beginPath();ctx.ellipse(x,y+m.h*.55,13*s,m.h*.5,0,Math.PI,0);ctx.rect(x-13*s,y+m.h*.55,26*s,m.h*.45+b);ctx.moveTo(x+7*s,y);ctx.arc(x,y,7*s,0,6.3);
-  if(hype>.3&&m.c<.6){const up=Math.sin(t*2+m.ph)*3;ctx.rect(x-12*s,y-12+up,3.5,18);ctx.rect(x+9*s,y-14-up,3.5,18)}ctx.fill()}
- ctx.globalAlpha=.55;ctx.strokeStyle=S.l;ctx.lineWidth=1.5;ctx.beginPath();for(const m of CROWD){const b=Math.abs(Math.sin(t*(1+hype)+m.ph))*(1.5+hype*7),y=base-m.h-b;ctx.moveTo(m.x-6*m.w,y-3);ctx.arc(m.x,y,7*m.w,Math.PI*1.15,Math.PI*1.85)}ctx.stroke();
+ // 後排（較暗、較小）先畫，前排後畫
+ for(let pass=0;pass<2;pass++)for(let i=pass;i<CROWD.length;i+=2){const m=CROWD[i],b=Math.abs(Math.sin(t*(1+hype)+m.ph))*(1.5+hype*7),x=m.x,s=m.w*(pass?1:.9),hh=m.h*(pass?1:.92),y=base-hh-b-(pass?0:6);
+  const cs=crCol(m.sh,st)[pass?0:1],ck=crCol(m.sk,st)[pass?0:1],ch=crCol(m.hr,st)[pass?0:1];
+  if(hype>.3&&m.c<.6){const up=Math.sin(t*2+m.ph)*3;ctx.fillStyle=cs;ctx.fillRect(x-12*s,y-10+up,4,16);ctx.fillRect(x+8*s,y-12-up,4,16);ctx.fillStyle=ck;ctx.beginPath();ctx.arc(x-10*s,y-11+up,2.8,0,6.3);ctx.arc(x+10*s,y-13-up,2.8,0,6.3);ctx.fill()}
+  ctx.fillStyle=cs;ctx.beginPath();ctx.ellipse(x,y+hh*.55,13*s,hh*.5,0,Math.PI,0);ctx.rect(x-13*s,y+hh*.55,26*s,hh*.45+b+2);ctx.fill();
+  ctx.fillStyle=ck;ctx.beginPath();ctx.arc(x,y,6.6*s,0,6.3);ctx.fill();
+  ctx.fillStyle=m.cap?cs:ch;ctx.beginPath();ctx.arc(x,y-.8,6.9*s,Math.PI*1.02,Math.PI*1.98);ctx.fill();if(m.cap){ctx.fillRect(x-1,y-3.5,8*s,2.2)}
+  ctx.globalAlpha=.6;ctx.strokeStyle=S.l;ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(x,y,6.6*s,Math.PI*1.15,Math.PI*1.85);ctx.moveTo(x-11*s,y+hh*.2);ctx.quadraticCurveTo(x,y+hh*.05,x+11*s,y+hh*.2);ctx.stroke();ctx.globalAlpha=1}
+ const g=ctx.createLinearGradient(0,base-40,0,base);g.addColorStop(0,saA(S.b[1],0));g.addColorStop(1,saA(S.b[1],.75));ctx.fillStyle=g;ctx.fillRect(-60,base-40,W+120,41);
  if(hype>.4&&!NOFX){ctx.globalCompositeOperation='lighter';for(let i=0;i<3;i++){if(Math.random()<.5){const m=CROWD[Math.random()*CROWD.length|0];ctx.globalAlpha=.8;ctx.drawImage(glowSpr('#ffffff'),m.x-10,base-m.h-30,20,20)}}}
  ctx.restore()}
 function calmLabel(){$('calmbtn').textContent='閃光：'+(CALM?'減少':'正常')}

@@ -4,7 +4,7 @@
 var RS=1,FL=null,FX=null;
 const QN=['自動','高','標準','省電'],QCAP=[2.5,2.5,1.5,1];
 let QM=0,QA=0,QT=0,QN_=0;try{QM=+(localStorage.getItem('fd_q')||0)||0}catch(e){}
-const REFL=[.22,.16,.26,.07,.1]; // 各場景地面的反光程度：濕街、港口、冰原、火山岩、木地板
+const REFL=[.17,.15,.2,.07,.1,.13,.16]; // 各場景地面的反光程度：濕街、港口、冰原、火山岩、木地板
 const qHigh=()=>QM===1||(QM===0&&QA===0);
 function fitCanvas(){
  const css=cv.getBoundingClientRect().width||W,dpr=window.devicePixelRatio||1;
@@ -27,12 +27,12 @@ function reflect(){
  const S=STG[G.stage],a=REFL[G.stage]||.1;
  ctx.save();ctx.beginPath();ctx.rect(-W,GY,W*3,H);ctx.clip();
  ctx.save();ctx.translate(0,2*GY);ctx.scale(1,-1);ctx.globalAlpha=a;
- for(const f of[p1,p2])drawF(Object.assign({},f,{tr:[],lt:-9,mt:0,ns:1}));
+ for(const f of[p1,p2])drawF(Object.assign({},f,{tr:[],lt:-9,mt:0,ns:1,lo:1}));
  for(const p of projs)if(!p.strike&&p.life>0)drawProj(p);
  ctx.restore();
  // 離腳越遠倒影越淡
- const g=ctx.createLinearGradient(0,GY,0,GY+110);g.addColorStop(0,rgba(S.g[0],0));g.addColorStop(1,rgba(S.g[0],.9));
- ctx.fillStyle=g;ctx.fillRect(-W,GY,W*3,H-GY);ctx.restore();
+ if(bg.gfade){const rs=bg.gfade.width/W;ctx.drawImage(bg.gfade,0,GY*rs,bg.gfade.width,bg.gfade.height-GY*rs,0,GY,W,H-GY)}else{const g=ctx.createLinearGradient(0,GY,0,GY+110);g.addColorStop(0,rgba(S.g[0],0));g.addColorStop(1,rgba(S.g[0],.9));ctx.fillStyle=g;ctx.fillRect(-W,GY,W*3,H-GY)}
+ ctx.restore();
 }
 function mkFX(){
  const S=STG[G.stage],mk=()=>{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const b=c.getContext('2d');b.scale(RS,RS);return[c,b]};
