@@ -212,7 +212,11 @@ function drawF(f){
  const hr=li===1?15:li===2?13:li===4?16:14,HR=li===1?11.4:li===4||li===16?11.8:li===2?10.4:li===5||li===10?10.2:10.8,hk=HR/hr;
  const hx=ln*d*1.2+d,hy=sh-17;
  // 髮型等多邊形（原本以舊頭身設計，畫在縮放後的頭部座標系裡）
- const poly=(pts,fill,ox,oy)=>{const p=new Path2D();pts.forEach((q,i)=>{const X=ox+q[0]*d,Y=oy+q[1];i?p.lineTo(X,Y):p.moveTo(X,Y)});p.closePath();ctx.lineJoin='round';ctx.strokeStyle=SIL;ctx.lineWidth=OW*2.2;ctx.stroke(p);part(p,fill,16)};
+ const poly=(pts,fill,ox,oy)=>{const p=new Path2D();pts.forEach((q,i)=>{const X=ox+q[0]*d,Y=oy+q[1];i?p.lineTo(X,Y):p.moveTo(X,Y)});p.closePath();ctx.lineJoin='round';ctx.strokeStyle=SIL;ctx.lineWidth=OW*2.2;ctx.stroke(p);part(p,fill,16);
+  // 髮絲：從髮根往每個尖端拉幾條暗線；上方一道光澤高光
+  if(dt&&!fl){let cx=0,cy=0,mr=0;for(const q of pts){cx+=q[0];cy+=q[1]}cx/=pts.length;cy/=pts.length;for(const q of pts)mr=Math.max(mr,Math.hypot(q[0]-cx,q[1]-cy));
+   ctx.save();ctx.clip(p);ctx.strokeStyle=tsh(fill,-.45);ctx.lineWidth=.9;ctx.beginPath();for(const q of pts){const r=Math.hypot(q[0]-cx,q[1]-cy);if(r<mr*.62)continue;const a0=[cx+(q[0]-cx)*.3,cy+(q[1]-cy)*.3],a1=[cx+(q[0]-cx)*.88,cy+(q[1]-cy)*.88];ctx.moveTo(ox+a0[0]*d,oy+a0[1]);ctx.quadraticCurveTo(ox+((a0[0]+a1[0])/2+1.5)*d,oy+(a0[1]+a1[1])/2-1,ox+a1[0]*d,oy+a1[1])}ctx.stroke();
+   ctx.strokeStyle=tsh(fill,.55);ctx.globalAlpha*=.7;ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(ox+(cx+2)*d,oy+cy-2,mr*.5,mr*.32,0,d>0?3.6:-.5-Math.PI*.0,d>0?4.9:.8);ctx.stroke();ctx.restore()}};
  // 布料帶子：一串點 → 從錨點往尾端漸細的帶狀，用 part 上色
  const strip=(pts,w0,w1,c,s)=>{const n=pts.length,Lf=[],Rt=[];for(let i=0;i<n;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,ww=(w0+(w1-w0)*i/(n-1))/2;Lf.push([pts[i][0]-dy/l*ww,pts[i][1]+dx/l*ww]);Rt.push([pts[i][0]+dy/l*ww,pts[i][1]-dx/l*ww])}
   const p=new Path2D(),side=(A,rev)=>{const q=rev?A.slice().reverse():A;for(let i=1;i<q.length-1;i++){const m=[(q[i][0]+q[i+1][0])/2,(q[i][1]+q[i+1][1])/2];p.quadraticCurveTo(q[i][0],q[i][1],m[0],m[1])}p.lineTo(q[q.length-1][0],q[q.length-1][1])};
