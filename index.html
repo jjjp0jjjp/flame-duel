@@ -1586,6 +1586,8 @@ const LOOKA=[
  {skin:'#f2d0b8',top:'#3d405b',dk:'#1f2133',top2:'#f4a261',ua:'#3d405b',fa:'#f2d0b8',hand:'#f4a261',th:'#3d405b',sn:'#1f2133',shoe:'#1f2133',belt:'#e9c46a',hair:'#ff8c42',hb:'#f4a261',col:'#f4a261',col2:'#ffe8d6'},
  {skin:'#f0c8a0',top:'#06d6a0',dk:'#048a66',top2:'#073b4c',ua:'#f0c8a0',fa:'#073b4c',hand:'#073b4c',th:'#073b4c',sn:'#06d6a0',shoe:'#ffffff',belt:'#073b4c',hair:'#118ab2',hb:'#073b4c',col:'#06d6a0',col2:'#c9fff0'},
  {skin:'#f5e6dc',top:'#2b2d42',dk:'#14151f',top2:'#c77dff',ua:'#2b2d42',fa:'#f5e6dc',hand:'#f5e6dc',th:'#5a189a',sn:'#14151f',shoe:'#14151f',belt:'#c77dff',hair:'#e0e1dd',hb:'#c77dff',col:'#c77dff',col2:'#efdcff'}];
+// 材質（只影響明暗）：metal＝鏡面反光、leather＝光澤；以角色編號、配色欄位查，鞋子深色時預設皮革
+const MATS={0:{fa:'leather',hand:'leather'},1:{ua:'metal',fa:'metal',hand:'metal'},3:{top:'leather',fa:'leather',hand:'leather'},8:{hand:'leather'},11:{top:'metal',ua:'metal',fa:'metal',hand:'metal',th:'metal',sn:'metal',shoe:'metal',skin:'metal'},14:{top:'leather',hand:'leather'},15:{hand:'leather'},16:{top:'leather',hand:'leather'}};
 const altOf=f=>!!f&&f.side===1&&!!p1&&!!p2&&p1.ch===p2.ch;
 const colOf=f=>altOf(f)?LOOKA[chi(f.ch)].col:f.ch.col;
 // 細節配色：褲子寬鬆度、護腕、鞋底、鞋帶／分趾鞋
@@ -1670,6 +1672,7 @@ function drawF(f){
   for(let k=0;k<n;k++){const ph=(t*.035+k/n)%1,x=Math.sin(k*2.39+t*.07)*(16+k%3*6)*(1-ph*.5),y=-4-ph*(hi?132:100),z=(1-ph)*(hi?13:9)+2;ctx.globalAlpha=Math.sin(ph*Math.PI)*(hi?.55:.32);ctx.fillStyle=k%3?CC:cs;ctx.beginPath();ctx.moveTo(x,y-z*2.4);ctx.quadraticCurveTo(x+z,y-z*.3,x,y+z);ctx.quadraticCurveTo(x-z,y-z*.3,x,y-z*2.4);ctx.fill()}
   ctx.restore()}
  const R=p=>[p[0]*d,p[1]];
+ const MT=k=>{const t=MATS[li];if(t&&t[k])return t[k];if(k==='shoe'){const q=rgbOf(L.shoe);return q[0]+q[1]+q[2]<240?'leather':null}return null};
  const K=LOOK2[li],dt=!fl&&!f.lo&&!(QM===3||(QM===0&&QA>=2)); // 省電畫質、地面倒影不畫明暗細節
  // ===== 光影：主光在角色前上方（跟著面向翻轉，和手繪點陣格鬥角色一樣），身後有場景色的輪廓光 =====
  const LD=[d*.5,-.866],RD=[-d*.94,-.34],OLW=.8,OUTX=1.2,SIL='#0e0912',OW=1.75,IW=1;
@@ -1677,7 +1680,7 @@ function drawF(f){
  // 進入旋轉／縮放過的座標系（拳頭、鞋子）時，把光線方向換算成區域座標
  const setL=(th,sx,sy)=>{const c=Math.cos(th),s=Math.sin(th),tr=(x,y)=>{const X=(x*c+y*s)/sx,Y=(-x*s+y*c)/sy,l=Math.hypot(X,Y)||1;return[X/l,Y/l]};[lx,ly]=tr(LD[0],LD[1]);[rx,ry]=tr(RD[0],RD[1])},resetL=()=>{lx=LD[0];ly=LD[1];rx=RD[0];ry=RD[1]};
  // 一塊身體：第 0 輪只描剪影外框；第 1 輪上色：深陰影→陰影→底色（往光源位移的同一形狀）→受光側高光→背後輪廓光→細內線
- const part=(p,c0,s)=>{
+ const part=(p,c0,s,m)=>{
   if(!PS){ctx.strokeStyle=SIL;ctx.lineWidth=OW*2;ctx.stroke(p);return}
   const c=BK?tsh(c0,-.26):c0,cc=C(c);ctx.fillStyle=cc;
   if(!dt){ctx.fill(p);if(!f.tint&&!f.lo){ctx.strokeStyle=tln(c);ctx.lineWidth=IW;ctx.stroke(p)}return}
@@ -1690,6 +1693,9 @@ function drawF(f){
   ctx.clip(p);ctx.fillStyle=tsh(c,.3);ctx.fill(p);
   ctx.translate(-lx*(a+b+h),-ly*(a+b+h));ctx.fillStyle=cc;ctx.fill(p);ctx.restore();
   if(!BK&&s>=10){ctx.save();ctx.clip(p);ctx.translate(-rx*r,-ry*r);ctx.globalAlpha*=.8;ctx.strokeStyle=trim(c);ctx.lineWidth=r*2;ctx.stroke(p);ctx.restore()}}
+  if(m){ctx.save();ctx.clip(p);const k=s*(m==='metal'?.16:.12);
+   if(m==='metal'){ctx.save();ctx.translate(-lx*s*.38,-ly*s*.38);ctx.strokeStyle='rgba(10,12,24,.32)';ctx.lineWidth=Math.max(1,s*.1);ctx.stroke(p);ctx.restore()}
+   ctx.translate(-lx*k,-ly*k);ctx.strokeStyle=m==='metal'?'rgba(255,255,255,.9)':tsh(c,.55);ctx.globalAlpha*=m==='metal'?1:.65;ctx.lineWidth=m==='metal'?1.2:.9;ctx.stroke(p);ctx.restore()}
   ctx.strokeStyle=tln(c);ctx.lineWidth=IW;ctx.stroke(p)};
  // 細線（衣褶、肌肉分界）：只在上色輪、有明暗細節時畫
  const crease=(c,wd,pts)=>{if(!PS||!dt)return;ctx.strokeStyle=c;ctx.lineWidth=wd;ctx.beginPath();for(const q of pts){ctx.moveTo(q[0],q[1]);if(q.length===4)ctx.lineTo(q[2],q[3]);else ctx.quadraticCurveTo(q[2],q[3],q[4],q[5])}ctx.stroke()};
@@ -1711,7 +1717,7 @@ function drawF(f){
   const p=new Path2D();
   if(open){p.moveTo(-3,6);p.lineTo(-3.4,-3);p.quadraticCurveTo(-3.6,-15,-.6,-16.6);p.quadraticCurveTo(3.4,-17.4,4.6,-13.5);p.lineTo(4.8,-5);p.quadraticCurveTo(8.6,-9.4,10.4,-7.4);p.quadraticCurveTo(10.6,-5.4,6.6,-.4);p.quadraticCurveTo(6,6.4,1,7);p.closePath()}
   else{p.moveTo(-3,-5.4);p.lineTo(4.4,-6.6);p.quadraticCurveTo(11,-7,11.4,-2);p.lineTo(11.4,3);p.quadraticCurveTo(11,7.2,5.2,7.2);p.lineTo(-3,5.8);p.closePath()}
-  part(p,L.hand,11);
+  part(p,L.hand,11,MT('hand'));
   if(PS&&dt&&!open){ctx.strokeStyle=tsh(BK?tsh(L.hand,-.26):L.hand,.38);ctx.lineWidth=.8;ctx.beginPath();for(const y of[-4.8,-1.6,1.6,4.6]){ctx.moveTo(10,y-1.2);ctx.quadraticCurveTo(11.3,y,10.2,y+1.2)}ctx.stroke()}
   if(PS&&!fl){ctx.strokeStyle=tln(BK?tsh(L.hand,-.26):L.hand);ctx.lineWidth=.8;ctx.beginPath();
    if(open){for(const x of[.4,2.4])ctx.moveTo(x,-14.5),ctx.lineTo(x,-6)}else{for(const y of[-3.2,.2,3.6]){ctx.moveTo(8,y);ctx.quadraticCurveTo(10,y-.3,11.2,y+.2)}ctx.moveTo(4,-6.4);ctx.quadraticCurveTo(5.2,-3,4.6,6.8)}ctx.stroke();
@@ -1719,24 +1725,27 @@ function drawF(f){
   ctx.restore();resetL()};
  // 護腕
  const cuff=(E,H,c)=>{if(!c)return;const A=lerp(E,H,.6),B=lerp(E,H,.92);limb(A,B,4.9*w,4.5*w,.2*w,c);if(PS&&dt){const M=lerp(A,B,.5),ux=B[0]-A[0],uy=B[1]-A[1],l=Math.hypot(ux,uy)||1,nx=-uy/l*4.6*w,ny=ux/l*4.6*w;ctx.strokeStyle=tsh(c,-.45);ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(M[0]+nx,M[1]+ny);ctx.lineTo(M[0]-nx,M[1]-ny);ctx.stroke()}};
+ const joint=(P,r)=>{ctx.fillStyle=C('#2a2e38');ctx.strokeStyle=OUT;ctx.lineWidth=1;ctx.beginPath();ctx.arc(P[0],P[1],r,0,6.3);ctx.fill();ctx.stroke();if(dt){ctx.strokeStyle='#8a92a6';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(P[0],P[1],r*.62,Math.PI*1.1,Math.PI*1.9);ctx.stroke();ctx.fillStyle=L.hb||'#7fe3ff';ctx.beginPath();ctx.arc(P[0],P[1],r*.28,0,6.3);ctx.fill()}};
  const openHand=a&&f.st==='atk'&&(a.type==='proj'||a.anim==='palm'||a.anim==='apalm');
  // 手臂：上臂外側是三角肌→三頭肌，內側是二頭肌；前臂靠手肘粗、手腕細
  const arm=(sx,hnd,front)=>{const A=[ln+sx,sh+3],E=IK(A,hnd,24,24,1),Sl=R(A),El=R(E),H=R(hnd),SL=soft?.84:1,ra=7.6*w*SL,rb=5.3*w*SL,fa=5.8*w*SL,fb=3.9*w*SL;
   const UO=[.06,ra*1.36,.55,rb*1.4],UI=[.38,ra*.92,.7,rb*1.52],iu=side(Sl,El,H,[0,1]);
-  part(iu>0?mpath(Sl,El,ra,rb,UI,UO):mpath(Sl,El,ra,rb,UO,UI),L.ua,(ra+rb)*.8);
+  part(iu>0?mpath(Sl,El,ra,rb,UI,UO):mpath(Sl,El,ra,rb,UO,UI),L.ua,(ra+rb)*.8,MT('ua'));
   if(L.ua===L.skin&&!soft){const ux=El[0]-Sl[0],uy=El[1]-Sl[1],l=Math.hypot(ux,uy)||1,nx=-uy/l*iu,ny=ux/l*iu,q=(t,s)=>[Sl[0]+ux*t+nx*s,Sl[1]+uy*t+ny*s],a1=q(.32,ra*.15),a2=q(.62,rb*.3),a3=q(.85,rb*.2),b1=q(.1,-ra*.55),b2=q(.3,-ra*.2),b3=q(.42,-ra*.62);crease(tsh(L.skin,-.42),.8,[[a1[0],a1[1],a2[0],a2[1],a3[0],a3[1]],[b1[0],b1[1],b2[0],b2[1],b3[0],b3[1]]])}
   const FO=[.2,fa*1.38,.55,fb*1.5],FI=[.16,fa*1.12,.6,fb*1.2],ifr=side(El,H,[H[0]+(H[0]-El[0]),H[1]+(H[1]-El[1])],[0,-1]);
-  part(ifr>0?mpath(El,H,fa,fb,FO,FI):mpath(El,H,fa,fb,FI,FO),L.fa,(fa+fb)*.8);
+  part(ifr>0?mpath(El,H,fa,fb,FO,FI):mpath(El,H,fa,fb,FI,FO),L.fa,(fa+fb)*.8,MT('fa'));
   if(PS&&dt){const ux=(El[0]-Sl[0])/24,uy=(El[1]-Sl[1])/24,vx=(H[0]-El[0]),vy=(H[1]-El[1]),vl=Math.hypot(vx,vy)||1,nx=-uy*iu,ny=ux*iu,bend=1-(ux*vx+uy*vy)/vl;
    if(bend>.15){const c=tsh(BK?tsh(L.fa,-.26):L.fa,-.45),a1=[El[0]-ux*4+nx*fa*.8,El[1]-uy*4+ny*fa*.8],a2=[El[0]+nx*fa*.25,El[1]+ny*fa*.25],a3=[El[0]+vx/vl*4+nx*fa*.8,El[1]+vy/vl*4+ny*fa*.8];crease(c,.9,[[a1[0],a1[1],a2[0],a2[1],a3[0],a3[1]]]);
     if(!BK){ctx.fillStyle=tsh(L.fa,.35);ctx.globalAlpha*=.7;ctx.beginPath();ctx.ellipse(El[0]-nx*fa*.55,El[1]-ny*fa*.55,1.6,1.1,0,0,6.3);ctx.fill();ctx.globalAlpha/=.7}}
    if(L.fa===L.skin){const q=t=>[El[0]+vx*t,El[1]+vy*t],b1=q(.12),b2=q(.42),b3=q(.7),o=-ifr*fa*.45,ox=-vy/vl*o,oy=vx/vl*o;crease(tsh(L.skin,-.4),.75,[[b1[0]+ox,b1[1]+oy,b2[0]+ox*1.3,b2[1]+oy*1.3,b3[0]+ox*.6,b3[1]+oy*.6]])}}
+  if(PS&&!fl&&li===11){joint(El,4*w);const m=lerp(El,H,.5),ux=(H[0]-El[0])/24,uy=(H[1]-El[1])/24;crease(tsh(L.fa,-.5),1,[[m[0]-uy*fa,m[1]+ux*fa,m[0]+uy*fa,m[1]-ux*fa]])}
+  if(PS&&dt&&li===1&&!BK){ctx.fillStyle='#eef4ff';for(const t of[.35,.6]){const q=lerp(El,H,t);ctx.beginPath();ctx.arc(q[0]+d*.5,q[1]-1.5,1.1,0,6.3);ctx.fill()}}
   cuff(El,H,K.wrap);fist(H,El,openHand&&(front||a.type==='proj'))};
  // 鞋子：跟著小腿角度轉，有鞋底
  const shoe=(F,Kn)=>{let sx=F[0]-Kn[0],sy=F[1]-Kn[1];const l=Math.hypot(sx,sy)||1;sx/=l;sy/=l;let fx=(d>0?sy:-sy)*.55+d*.45,fy=(d>0?-sx:sx)*.55;
   const th=Math.atan2(fy,fx),ys=d*(fx*d>=0?1:-1);ctx.save();ctx.translate(F[0],F[1]);ctx.rotate(th);ctx.scale(w,w*ys);setL(th,w,w*ys);
   const p=new Path2D();p.moveTo(-6.5,-5.5);p.quadraticCurveTo(2,-8.6,7.5,-5.4);p.quadraticCurveTo(16,-3.4,17,1);p.quadraticCurveTo(17,4.8,12.5,4.8);p.lineTo(-6.5,4.8);p.quadraticCurveTo(-8.6,0,-6.5,-5.5);p.closePath();
-  part(p,L.shoe,9);
+  part(p,L.shoe,9,MT('shoe'));
   if(PS&&!fl){ctx.save();ctx.clip(p);ctx.fillStyle=BK?tsh(K.sole,-.26):K.sole;ctx.fillRect(-10,2,29,4);ctx.restore();
    if(dt){ctx.strokeStyle=tsh(L.shoe,-.5);ctx.lineWidth=.9;ctx.beginPath();if(K.tabi){ctx.moveTo(11.5,-2.5);ctx.lineTo(11.5,3)}else if(K.lace){for(const x of[1,4,7]){ctx.moveTo(x,-6);ctx.lineTo(x+2.2,-3.2)}}else{ctx.moveTo(-2,-6.4);ctx.quadraticCurveTo(4,-4,9,-4.6)}ctx.stroke()}
    if(dt&&!K.tabi){ctx.fillStyle=tsh(BK?tsh(L.shoe,-.26):L.shoe,-.62);ctx.beginPath();ctx.ellipse(-2.4,-5.4,4.2,1.3,-.08,0,6.3);ctx.fill();ctx.strokeStyle=tsh(L.shoe,-.35);ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(8.6,-4.9);ctx.quadraticCurveTo(12.4,-1.6,11.4,3.6);ctx.stroke()}
@@ -1745,9 +1754,9 @@ function drawF(f){
  // 腿：大腿前側股四頭肌、後側膕旁肌；小腿肚在後；寬褲在褲管、膝蓋處有褶
  const leg=(foot,back)=>{const Hh=[back?-3:3,hip],Kk=IK(Hh,foot,28,28,-1),Hl=R(Hh),Kl=R(Kk),F=R(foot),bg=K.bag,SL=soft?.9:1,ra=8.6*w*Math.pow(bg,.7)*SL,rb=5.9*w*Math.min(bg,1.12)*SL,ka=6.2*w*Math.min(bg,1.08)*SL,kb=(bg>1.1?5.6:4.1)*w*SL;
   const ih=side(Hl,Kl,F,[-d,0]),TQ=[.25,ra*1.1,.62,rb*1.42],TH=[.3,ra*.96,.72,rb*1.12];
-  part(ih>0?mpath(Hl,Kl,ra*.8,rb,TH,TQ):mpath(Hl,Kl,ra*.8,rb,TQ,TH),L.th,(ra+rb)*.8);
+  part(ih>0?mpath(Hl,Kl,ra*.8,rb,TH,TQ):mpath(Hl,Kl,ra*.8,rb,TQ,TH),L.th,(ra+rb)*.8,MT('th'));
   const ic=side(Kl,F,[Kl[0]+(Kl[0]-Hl[0]),Kl[1]+(Kl[1]-Hl[1])],[-d,0]),CA=bg>1.1?[.3,ka*1.25,.75,kb*1.35]:[.2,ka*1.48,.55,kb*1.42],SH=bg>1.1?[.3,ka*1.12,.75,kb*1.3]:[.3,ka*1.02,.7,kb*1.05];
-  part(ic>0?mpath(Kl,F,ka,kb,SH,CA):mpath(Kl,F,ka,kb,CA,SH),L.sn,(ka+kb)*.8);
+  part(ic>0?mpath(Kl,F,ka,kb,SH,CA):mpath(Kl,F,ka,kb,CA,SH),L.sn,(ka+kb)*.8,MT('sn'));
   if(PS&&dt){const ux=(Kl[0]-Hl[0])/28,uy=(Kl[1]-Hl[1])/28,nx=-uy*ih,ny=ux*ih,sc=BK?tsh(L.sn,-.26):L.sn;
    if(!BK){ctx.fillStyle=tsh(sc,.3);ctx.globalAlpha*=.75;ctx.beginPath();ctx.ellipse(Kl[0]-nx*ka*.62,Kl[1]-ny*ka*.62,2.4,1.6,Math.atan2(uy,ux),0,6.3);ctx.fill();ctx.globalAlpha/=.75}
    const k1=[Kl[0]+nx*ka*.85-ux*3,Kl[1]+ny*ka*.85-uy*3],k2=[Kl[0]+nx*ka*.35,Kl[1]+ny*ka*.35],k3=[Kl[0]+nx*ka*.85+(F[0]-Kl[0])*.12,Kl[1]+ny*ka*.85+(F[1]-Kl[1])*.12];crease(tsh(sc,-.45),.9,[[k1[0],k1[1],k2[0],k2[1],k3[0],k3[1]]]);
@@ -1759,6 +1768,10 @@ function drawF(f){
    else crease(fc,.8,[[M[0]+nx*rb*.7,M[1]+ny*rb*.7,M[0],M[1],M[0]-nx*rb*.5,M[1]-ny*rb*.5]]);
    if(bg>1.1){const sc2=tsh(BK?tsh(L.sn,-.26):L.sn,-.46),A2=lerp(Kl,F,.6),B2=lerp(Kl,F,.82);crease(sc2,.85,[[A2[0]-4*d,A2[1]-2,A2[0],A2[1]+2,A2[0]+4*d,A2[1]],[B2[0]-5*d,B2[1],B2[0],B2[1]+1.5,B2[0]+4*d,B2[1]-1]])}
    void N}
+  if(PS&&!fl&&li===11){joint(Kl,4.8*w);const m=lerp(Kl,F,.55),ux=(F[0]-Kl[0])/28,uy=(F[1]-Kl[1])/28;crease(tsh(L.sn,-.5),1,[[m[0]-uy*kb*1.3,m[1]+ux*kb*1.3,m[0]+uy*kb*1.3,m[1]-ux*kb*1.3]])}
+  // 刃、月：袴／僧褲的直褶
+  if(PS&&dt&&(li===12||li===7)){const c=tsh(BK?tsh(L.th,-.26):L.th,-.42),c2=tsh(L.th,.2),ux=(Kl[0]-Hl[0])/28,uy=(Kl[1]-Hl[1])/28,vx=(F[0]-Kl[0])/28,vy=(F[1]-Kl[1])/28;
+   for(const j of[-.5,0,.5]){const a=[Hl[0]-uy*ra*j+ux*5,Hl[1]+ux*ra*j+uy*5],b=[Kl[0]-uy*rb*j,Kl[1]+ux*rb*j],e=[F[0]-vy*kb*j*1.1-vx*3,F[1]+vx*kb*j*1.1-vy*3];crease(c,.8,[[a[0],a[1],b[0],b[1]],[b[0],b[1],e[0],e[1]]]);if(!BK)crease(c2,.6,[[a[0]+1.2,a[1],b[0]+1.2,b[1]]])}}
   shoe(F,Kl)};
  const HPl=[0,hip],SHl=[ln*d,sh];let vx=SHl[0]-HPl[0],vy=SHl[1]-HPl[1];const tl=Math.hypot(vx,vy)||1;vx/=tl;vy/=tl;
  const nx=-vy,ny=vx,hw=10.5*w,sw=14*w;
@@ -1816,7 +1829,7 @@ function drawF(f){
  BK=1;arm(-9,bh,0);leg(bf,1);BK=0;
  // 骨盆（褲頭），讓兩腿接得自然
  {const pp=new Path2D();pp.ellipse(HPl[0],hip+3,12*w*Math.pow(K.bag,.6),10,Math.atan2(vy,vx)+Math.PI/2,0,6.3);part(pp,L.th,14)}
- part(tpath,L.top,26);
+ part(tpath,L.top,26,MT('top'));
  if(PS&&!fl){
   ctx.save();ctx.clip(tpath);
   if(dt&&li!==1&&li!==11&&li!==4&&li!==6&&li!==8){ // 衣服底下的胸肌下緣、側腹
@@ -1870,7 +1883,8 @@ function drawF(f){
   else if(li===13){ // 巫：骨飾項鍊、咒紋
    ctx.fillStyle='#f4f1de';ctx.strokeStyle=OUT;ctx.lineWidth=1*OLW;for(let i=-3;i<=3;i++){const q=sp(.9-Math.abs(i)*.04,i*3.4*w);ctx.beginPath();ctx.ellipse(q[0],q[1]+3,1.8,3.4,0,0,6.3);ctx.fill();ctx.stroke()}
    const c0=sp(.5,fs*2*w);ctx.strokeStyle=L.top2;ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(c0[0],c0[1],5,0,6.3);ctx.moveTo(c0[0],c0[1]-8);ctx.lineTo(c0[0],c0[1]+8);ctx.stroke()}
-  else if(li===14){ // 獸：獸皮披肩、爪痕
+  else if(li===14){ // 獸：獸皮披肩、爪痕（披肩下緣有毛束）
+   if(dt){const a=sp(1.02,-fs*14*w),b=sp(.7,fs*14*w),dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1,nx2=-dy/l,ny2=dx/l,sg=ny2>0?1:-1;ctx.fillStyle='#5a341a';for(let k=0;k<=9;k++){const q=[a[0]+dx*k/9+nx2*sg*6*w,a[1]+dy*k/9+ny2*sg*6*w];ctx.beginPath();ctx.moveTo(q[0]-dx/l*2.6,q[1]-dy/l*2.6);ctx.lineTo(q[0]+nx2*sg*(4+k%3*1.5),q[1]+ny2*sg*(4+k%3*1.5));ctx.lineTo(q[0]+dx/l*2.6,q[1]+dy/l*2.6);ctx.fill()}}
    const a1=sp(1.02,-fs*14*w),b1=sp(.7,fs*14*w);ctx.lineCap='round';ctx.strokeStyle=OUT;ctx.lineWidth=13*w+OUTX;ctx.beginPath();ctx.moveTo(a1[0],a1[1]);ctx.lineTo(b1[0],b1[1]);ctx.stroke();ctx.strokeStyle='#7a4a24';ctx.lineWidth=10*w;ctx.stroke();ctx.strokeStyle='#a0673a';ctx.lineWidth=2;ctx.setLineDash([3,3]);ctx.stroke();ctx.setLineDash([]);
    ctx.strokeStyle='rgba(120,20,20,.7)';ctx.lineWidth=1.5;ctx.beginPath();for(let k=0;k<3;k++){const q1=sp(.5-k*.06,fs*(2+k*3)*w),q2=sp(.3-k*.06,fs*(6+k*3)*w);ctx.moveTo(q1[0],q1[1]);ctx.lineTo(q2[0],q2[1])}ctx.stroke()}
   else if(li===15){ // 羽：皮背帶、羽毛徽章
@@ -1902,7 +1916,7 @@ function drawF(f){
  if(li===2)strip(RB('hd',HS(-d*11,-7),4,6,.28,.15,-.9,.4),5*hk,3*hk,L.hair,5);
  if(li===17){const q=RB('hr',HS(-d*12,-4),5,6.2,.5,.07,-.45,.9);strip(q,6*hk,3.4*hk,L.hair,6);if(PS&&!fl){const e=q[q.length-1];glow(e[0],e[1]+2,10,'#ff6b35',.7)}}
  // 頭
- part(hpath,hc,HR*1.5);
+ part(hpath,hc,HR*1.5,MT('skin'));
  if(PS&&!fl&&li!==2&&li!==11){ // 耳朵
   const E=hpt(-.12,.16),ep=new Path2D();ep.ellipse(E[0],E[1],2.3,3.5,.15*d,0,6.3);part(ep,L.skin,3);if(dt){ctx.strokeStyle=tsh(L.skin,-.5);ctx.lineWidth=.8;ctx.beginPath();ctx.arc(E[0]+d*.3,E[1],1.3,d>0?-1.4:Math.PI-1.4,d>0?1.4:Math.PI+1.4);ctx.stroke()}}
  if(PS&&dt&&!fl&&li!==2&&li!==11&&li!==9){ // 顴骨、法令紋
