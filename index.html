@@ -801,17 +801,29 @@ function supPattern(ci,t,e){
  ctx.restore()}
 function portrait(ch,pose,x,y,sc,dir,side){ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);ctx.translate(0,-GY);drawF({x:0,y:GY,dir,ch,side,st:'idle',pose,mt:0,flash:0,tr:[],ns:1,kt:0,atk:null,t:0,lt:G.frame});ctx.restore()}
 function supCine(k){
- const ci=G.supCh|0,ch=ci===BOSS.li?BOSS:CH[ci]||CH[0],e=1-k,al=Math.min(1,k*4),sd=G.supSide?-1:1,t=performance.now()/1000;
- ctx.save();ctx.fillStyle=`rgba(0,0,0,${.62*Math.min(1,k*3)})`;ctx.fillRect(0,0,W,H);
+ const ci=G.supCh|0,ch=ci===BOSS.li?BOSS:CH[ci]||CH[0],e=1-k,al=Math.min(1,k*5),sd=G.supSide?-1:1,t=performance.now()/1000,alt=G.supSide===1&&p1&&p2&&p1.ch===p2.ch,col=alt?LOOKA[ci].col:ch.col,col2=alt?LOOKA[ci].col2:ch.col2,wipe=Math.min(1,e*7),ez=1-Math.pow(1-Math.min(1,e*4),3);
+ ctx.save();ctx.fillStyle=`rgba(0,0,0,${.66*Math.min(1,k*3,e*8)})`;ctx.fillRect(0,0,W,H);
  ctx.globalAlpha=al;ctx.translate(W/2,H/2-30);ctx.rotate(-.08*sd);
- ctx.save();ctx.beginPath();ctx.rect(-W,-82,W*2,164);ctx.clip();
- const g=ctx.createLinearGradient(-W/2,0,W/2,0);g.addColorStop(0,'#05050c');g.addColorStop(.5,G.supSide===1&&p1&&p2&&p1.ch===p2.ch?LOOKA[ci].col:ch.col);g.addColorStop(1,'#05050c');ctx.fillStyle=g;ctx.fillRect(-W,-82,W*2,164);
+ // 色帶從出招方向擦入
+ ctx.save();ctx.beginPath();ctx.rect(sd>0?-W:W-wipe*W*2,-82,wipe*W*2,164);ctx.clip();
+ const g=ctx.createLinearGradient(-W/2,0,W/2,0);g.addColorStop(0,'#05050c');g.addColorStop(.5,col);g.addColorStop(1,'#05050c');ctx.fillStyle=g;ctx.fillRect(-W,-82,W*2,164);
  supPattern(ci,t,e);
- portrait(ch,'sup',-sd*(250-e*50),225,2.1,sd,G.supSide);
+ // 速度線：往出招反方向飛過
+ if(!CALM){ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<34;i++){const y=-80+((i*37)%160),x=((i*193+t*2600*(1+i%3)*.5)%(W*2))-W,l=60+(i%5)*40;ctx.globalAlpha=al*(.1+(i%4)*.06);ctx.fillStyle=i%3?'#ffffff':col2;ctx.fillRect(-sd*x-(sd>0?l:0),y,l,1+(i%3))}ctx.restore()}
+ // 臉部特寫（頭在色帶中段，伸出的拳頭在下緣）
+ const sc=4,hx=-sd*(210-ez*36),hy=-14;portrait(ch,'sup',hx-sd*20*sc,hy+117*sc,sc,sd,G.supSide);
+ // 背光：色帶靠臉那側的一道光
+ {ctx.save();ctx.globalCompositeOperation='lighter';const gl=ctx.createRadialGradient(hx,hy,10,hx,hy,190);gl.addColorStop(0,'rgba(255,255,255,.0)');gl.addColorStop(.55,rgba(hex6(col2),.18*al));gl.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gl;ctx.fillRect(hx-200,-82,400,164);ctx.restore()}
+ // 眼神閃光
+ if(!CALM&&e>.22&&e<.7){const s2=Math.sin((e-.22)/.48*Math.PI),ex=hx+sd*5.6*sc,ey=hy+.4*sc;ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(ex,ey);ctx.fillStyle='#ffffff';for(const[r,w,an]of[[46*s2,3,0],[30*s2,2.4,Math.PI/2],[18*s2,1.6,Math.PI/4],[18*s2,1.6,-Math.PI/4]]){ctx.save();ctx.rotate(an);ctx.beginPath();ctx.moveTo(-r,0);ctx.lineTo(0,-w);ctx.lineTo(r,0);ctx.lineTo(0,w);ctx.closePath();ctx.fill();ctx.restore()}ctx.globalAlpha=.8;ctx.drawImage(glowSpr(col2),-22*s2,-22*s2,44*s2,44*s2);ctx.restore()}
  ctx.restore();
- ctx.fillStyle='#fff';ctx.fillRect(-W,-84,W*2,3);ctx.fillRect(-W,81,W*2,3);
- ctx.textAlign='center';ctx.font='900 70px '+FONT;ctx.lineWidth=9;ctx.strokeStyle='#000';ctx.lineJoin='round';const tx=sd*(130-e*30);ctx.strokeText(G.supName,tx,26);ctx.fillStyle='#fff';ctx.fillText(G.supName,tx,26);
- ctx.font='bold 18px '+FONT;ctx.fillStyle=ch.col2;ctx.fillText(ch.n+'・'+(G.supSub||'超必殺'),tx,58);
+ // 上下框線：白線＋角色色光
+ ctx.fillStyle='#fff';ctx.fillRect(-W,-85,W*2,3);ctx.fillRect(-W,82,W*2,3);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=al*.6;ctx.fillStyle=col;ctx.fillRect(-W,-91,W*2,5);ctx.fillRect(-W,86,W*2,5);ctx.restore();
+ // 招式名：由大縮回、漸層填色、外光暈
+ const tx=sd*(140-ez*34),zs=1+.45*(1-ez);ctx.save();ctx.translate(tx,20);ctx.scale(zs,zs);ctx.textAlign='center';ctx.font='italic 900 72px '+FONT;ctx.lineJoin='round';
+ ctx.shadowColor=col;ctx.shadowBlur=CALM?0:22;ctx.lineWidth=10;ctx.strokeStyle='#05030a';ctx.strokeText(G.supName,0,0);ctx.shadowBlur=0;ctx.fillStyle=vgrad(-56,64,['#ffffff','#fff6d0',col2]);ctx.fillText(G.supName,0,0);
+ ctx.lineWidth=1.5;ctx.strokeStyle='rgba(255,255,255,.7)';ctx.strokeText(G.supName,0,-2);ctx.restore();
+ ctx.textAlign='center';ctx.font='bold 18px '+FONT;ctx.fillStyle=col2;ctx.lineWidth=4;ctx.strokeStyle='#000';const sub=ch.n+'・'+(G.supSub||'超必殺');ctx.strokeText(sub,tx,58);ctx.fillText(sub,tx,58);
  ctx.restore()}
 // ---- 出場（VS）畫面
 function vsScreen(){
@@ -2166,7 +2178,7 @@ function draw(){
  if(G.shake>.5){const sk=G.shake*(CALM?.2:1);ctx.translate((Math.random()-.5)*sk,(Math.random()-.5)*sk)}
  const z=G.cam.z,l=Math.max(0,Math.min(W-W/z,G.cam.cx-W/(2*z)));
  ctx.scale(z,z);ctx.translate(-l,-(H-H/z));
- bgDraw(l);amb();crowdDraw(l);hzDraw();
+ bgDraw(l);amb();crowdDraw(l);hzDraw();if(p1)superBg();
  if(p1&&qHigh()){reflect();if(ART)castShadow()}
  if(p1){
   [p1,p2].sort((a,b)=>(b.st==='ko'||b.st==='down')-(a.st==='ko'||a.st==='down')).forEach(drawF);
@@ -2175,6 +2187,7 @@ function draw(){
   ctx.globalAlpha=1;
   if(G.hb)drawBoxes();
   if(G.win>=0&&(G.phase==='over'||(G.phase==='ko'&&G.pt<100))){const wf=G.win?p2:p1;if(wf.st==='win')quote(wf)}
+  impactFrame();
  }
  ctx.restore();
  fgDraw();wxFog();
@@ -3344,6 +3357,20 @@ function arcMsg(el,al){
  if(el<10){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=al*(1-el/10);ctx.fillStyle='#fff';ctx.fillText(msg,0,0)}
  ctx.restore()}
 // 衝擊星芒：尖銳多角星＋白色核心＋速度線
+// 鏡頭變換（世界座標→畫面），給畫在世界外層的奧義美術用
+function camApply(){const z=G.cam.z,l=Math.max(0,Math.min(W-W/z,G.cam.cx-W/(2*z)));ctx.scale(z,z);ctx.translate(-l,-(H-H/z))}
+// 奧義期間：場景壓暗、從出招者往外放射角色色光（畫在背景與角色之間，角色保持明亮）
+function superBg(){const now=performance.now();let a=0,f=null;
+ if(now<G.supEnd&&G.supSide!==undefined){const k=(G.supEnd-now)/850;a=Math.min(1,(1-k)*6,k*4+.5);f=G.supSide?p2:p1}
+ for(const A of[G.f2a,G.f3a])if(A&&now>=A.t0-550&&now<A.t0+A.dur){const k=(now-A.t0+550)/(A.dur+550);const b=Math.min(1,k*8,(1-k)*4);if(b>a){a=b;f=A.side?p2:p1}}
+ if(!f||a<=0)return;ctx.save();ctx.fillStyle='rgba(6,4,14,'+(.58*a).toFixed(3)+')';ctx.fillRect(-W,-H,W*3,H*3);
+ if(!CALM&&!NOFX){ctx.globalCompositeOperation='lighter';ctx.translate(f.x,f.y-70);ctx.rotate(now/1600);const c=colOf(f);ctx.fillStyle=c;for(let j=0;j<18;j++){ctx.rotate(Math.PI/9);ctx.globalAlpha=a*(j%2?.13:.06);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(W*1.3,-70);ctx.lineTo(W*1.3,70);ctx.closePath();ctx.fill()}}
+ ctx.restore()}
+// 命中衝擊格（奧義美術開始、奧義 K.O. 那一下）：先一格負片，再幾格白底黑剪影＋放射線；減少閃光時不畫
+function impactFrame(){const now=performance.now(),ia=now-(G.ifAt||-1e9);if(ia<0||ia>=170||CALM||NOFX||!p1)return;
+ if(ia<55){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='difference';ctx.fillStyle='#ffffff';ctx.fillRect(0,0,cv.width,cv.height);ctx.restore();return}
+ const f=G.ifF||p2;ctx.save();ctx.fillStyle='#fff8ec';ctx.fillRect(-W,-H,W*3,H*3);ctx.translate(f.x,f.y-70);ctx.fillStyle='#120c16';for(let j=0;j<28;j++){const a=j*Math.PI*2/28+(j%2)*.05,r0=60+(j%3)*30;ctx.beginPath();ctx.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);ctx.lineTo(Math.cos(a-.035)*W,Math.sin(a-.035)*W);ctx.lineTo(Math.cos(a+.035)*W,Math.sin(a+.035)*W);ctx.closePath();ctx.fill()}ctx.restore();
+ for(const g of[p1,p2])drawF(Object.assign({},g,{tint:'#120c16',lo:1,rk:g,ns:1,tr:[],lt:-9,mt:0,flash:0,pz:0,wk:0,sl:0,pw:0}))}
 // 汗滴／水花：沿速度方向拉長的亮白水滴
 function dropDraw(p,al){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.fillStyle='rgba(225,240,255,'+(al*.9).toFixed(2)+')';ctx.beginPath();ctx.ellipse(0,0,p.s*2,p.s*.85,0,0,6.3);ctx.fill();ctx.fillStyle='rgba(255,255,255,'+al.toFixed(2)+')';ctx.beginPath();ctx.arc(p.s*.6,-p.s*.25,p.s*.35,0,6.3);ctx.fill();ctx.restore()}
 function impact(x,y,c,big,dir){if(NOFX)return;if(big)for(let i=0;i<7;i++)P({t:'fn',x:x+dir*6,y:y-10+Math.random()*12,vx:dir*(1.5+Math.random()*5),vy:-1.5-Math.random()*4,g:.32,dr:.97,l:18+Math.random()*12|0,s:1.2+Math.random()*1.8,draw:dropDraw});const n=big?12:9,k=[];for(let i=0;i<n;i++)k.push(.55+Math.random()*.45);P({t:'sb',x:x+dir*6,y,c,l:big?9:7,s:big?74:46,rot:Math.random()*6.28,k,g:0,dr:1});
@@ -3448,11 +3475,11 @@ function routeHud(){if(G.phase!=='fight'||!p1||!p2)return;[p1,p2].forEach((f,k)=
   ctx.globalAlpha=1;if(isHuman(k)){ctx.font='bold 13px '+FONT;const s='下一招：'+routeName(R[n]);ctx.strokeText(s,x,y+24);ctx.fillStyle='#fff';ctx.fillText(s,x,y+24)}
   ctx.restore()})}
 // 奧義 K.O.：全畫面閃光、角色色的大圓環與放射線、慢慢落下的花火
-function finKoFx(w){const c=colOf(w),o=w===p1?p2:p1;flash(c,.3,300);G.shake=Math.max(G.shake,22);G.fkoEnd=performance.now()+1400;G.fkoCol=c;
+function finKoFx(w){const c=colOf(w),o=w===p1?p2:p1;flash(c,.3,300);G.ifAt=performance.now();G.ifF=o;G.shake=Math.max(G.shake,22);G.fkoEnd=performance.now()+1400;G.fkoCol=c;
  for(let j=0;j<3;j++)P({ring:1,x:o.x,y:o.y-70,c:j?c:'#ffffff',l:30+j*10,rs:9+j*3,lw:8-j*2});emb(o.x,o.y-70,c,40,9,34,6,2);emb(o.x,o.y-70,'#ffe14d',24,7,30,5,1);
  snd(90,.9,'sawtooth',.14,600);snd(1500,.6,'triangle',.06,2200)}
 // 畫在最上層：放射狀光線（奧義 K.O. 期間）
-function finKoDraw(){const now=performance.now();if(!(now<G.fkoEnd)||CALM)return;const k=(G.fkoEnd-now)/1400,o=G.win===0?p2:p1;if(!o)return;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,k*2)*.14;ctx.translate(o.x,o.y-70);ctx.rotate(now/900);
+function finKoDraw(){const now=performance.now();if(!(now<G.fkoEnd)||CALM)return;const k=(G.fkoEnd-now)/1400,o=G.win===0?p2:p1;if(!o)return;ctx.save();camApply();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,k*2)*.14;ctx.translate(o.x,o.y-70);ctx.rotate(now/900);
  for(let j=0;j<16;j++){ctx.rotate(Math.PI/8);ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(W,-40);ctx.lineTo(W,40);ctx.lineTo(0,6);ctx.closePath();if(j%2){ctx.fillStyle=G.fkoCol||'#ffd21a';ctx.fill()}}ctx.restore()}
 // 這一邊是不是真人操作（只對真人顯示「下一招」提示）
 const isHuman=k=>G.mode===2||G.mode===4||(!k&&(G.mode===1||G.mode===3));
@@ -3509,9 +3536,9 @@ const F2A=[
  (k,x,y,a)=>{const p=Math.min(1,k*3);ctx.globalAlpha=a;ctx.strokeStyle='#ffffff';ctx.lineWidth=2;for(let i=0;i<12;i++){const an=i*.5236+.2;ctx.beginPath();ctx.moveTo(x,y-70);for(let s=1;s<=4;s++){const b=an+((s*i)%3-1)*.08;ctx.lineTo(x+Math.cos(b)*s*90*p,y-70+Math.sin(b)*s*90*p)}ctx.stroke()}
   if(k>.4){ctx.globalCompositeOperation='lighter';for(let i=0;i<16;i++){const an=i*.39,r=(k-.4)*600*(.6+(i%4)*.15);ctx.fillStyle=i%2?'rgba(223,246,247,.7)':'rgba(168,218,220,.6)';ctx.beginPath();ctx.moveTo(x+Math.cos(an)*r,y-70+Math.sin(an)*r);ctx.lineTo(x+Math.cos(an+.08)*(r+24),y-70+Math.sin(an+.08)*(r+24));ctx.lineTo(x+Math.cos(an-.08)*(r+18),y-70+Math.sin(an-.08)*(r+18));ctx.closePath();ctx.fill()}}}];
 // 開始：超必殺過場（約 0.85 秒）快結束時接上，持續 1.6 秒
-function fin2Art(f){G.f2a={ci:chi(f.ch),side:sideOf(f),t0:performance.now()+550,dur:1600}}
+function fin2Art(f){G.f2a={ci:chi(f.ch),side:sideOf(f),t0:performance.now()+550,dur:1600};G.ifAt=G.f2a.t0+300;G.ifF=f===p1?p2:p1}
 function fin2ArtDraw(){const A=G.f2a;if(!A||!p1||!p2)return;const now=performance.now();if(now<A.t0)return;const k=(now-A.t0)/A.dur;if(k>=1){G.f2a=null;return}
- const fn=F2A[A.ci];if(!fn)return;const o=A.side?p1:p2,a=Math.min(1,k*6,(1-k)*3)*(CALM?.45:1);ctx.save();try{fn(k,o.x,o.y,a)}finally{ctx.restore()}}
+ const fn=F2A[A.ci];if(!fn)return;const o=A.side?p1:p2,a=Math.min(1,k*6,(1-k)*3)*(CALM?.45:1);ctx.save();try{camApply();fn(k,o.x,o.y,a)}finally{ctx.restore()}}
 // 提示：奧義打出來、氣夠的時候，在路線提示的位置顯示「必殺 → 極・奧義」
 function fin2Hint(){if(G.phase!=='fight'||!p1||!p2)return;[p1,p2].forEach((f,k)=>{const a=f.atk;if(!a||a.fin!==1||f.f2q||f.mt<(f.pf2c||100))return;
  const x=k?W-40:40,y=ART?226:178,pul=CALM?1:.7+.3*Math.sin(G.frame*.5);ctx.save();ctx.textAlign=k?'right':'left';ctx.font='italic 900 17px '+FONT;ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.lineJoin='round';
@@ -3520,11 +3547,11 @@ function fin2Hint(){if(G.phase!=='fight'||!p1||!p2)return;[p1,p2].forEach((f,k)=
 function fin3Fx(f){const c=colOf(f);flash('#fff6a8',.5,360);G.shake=Math.max(G.shake,22);
  for(let j=0;j<3;j++)P({ring:1,x:f.x,y:f.y-70,c:j?c:'#ffe14d',l:34+j*8,rs:12+j*3,lw:10-j*2});emb(f.x,f.y-70,'#ffe14d',40,9,30,6,2);emb(f.x,f.y-70,c,26,7,26,5,1);
  pp({x:f.x,y:f.y-200,vx:0,vy:-.4,l:80,m:80,txt:'超',c:'#ffe14d',text:1,big:1});snd(80,1,'sawtooth',.14,1400);fin2Tune(f)}
-function fin3Art(f){G.f3a={ci:chi(f.ch),side:sideOf(f),t0:performance.now()+550,dur:2200}}
+function fin3Art(f){G.f3a={ci:chi(f.ch),side:sideOf(f),t0:performance.now()+550,dur:2200};G.ifAt=G.f3a.t0+300;G.ifF=f===p1?p2:p1}
 function fin3ArtDraw(){const A=G.f3a;if(!A||!p1||!p2)return;const now=performance.now();if(now<A.t0)return;const k=(now-A.t0)/A.dur;if(k>=1){G.f3a=null;return}
  const o=A.side?p1:p2,a=Math.min(1,k*6,(1-k)*3)*(CALM?.45:1),fn=F2A[A.ci];ctx.save();
- try{ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*.35;ctx.translate(o.x,o.y-70);ctx.rotate(now/700);for(let j=0;j<12;j++){ctx.rotate(Math.PI/6);ctx.fillStyle=j%2?'#ffe14d':'#fff6a8';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(W,-50);ctx.lineTo(W,50);ctx.lineTo(0,8);ctx.closePath();ctx.fill()}}finally{ctx.restore()}
- if(fn){ctx.save();try{fn(Math.min(1,k*1.25),o.x,o.y,a)}finally{ctx.restore()}}
+ try{camApply();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*.35;ctx.translate(o.x,o.y-70);ctx.rotate(now/700);for(let j=0;j<12;j++){ctx.rotate(Math.PI/6);ctx.fillStyle=j%2?'#ffe14d':'#fff6a8';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(W,-50);ctx.lineTo(W,50);ctx.lineTo(0,8);ctx.closePath();ctx.fill()}}finally{ctx.restore()}
+ if(fn){ctx.save();try{camApply();fn(Math.min(1,k*1.25),o.x,o.y,a)}finally{ctx.restore()}}
  ctx.save();ctx.globalAlpha=a*Math.min(1,(1-k)*2);ctx.textAlign='center';ctx.font='900 '+(120+40*(1-Math.min(1,k*4)))+'px '+FONT;ctx.lineWidth=12;ctx.strokeStyle='#2a1000';ctx.lineJoin='round';ctx.strokeText('超',W/2,H*.42);ctx.fillStyle=vgrad(H*.42-110,130,['#fffbe0','#ffd21a','#ff8a1a']);ctx.fillText('超',W/2,H*.42);ctx.restore()}
 // 超奧義連招進度（超必殺槽上方 5 格）；進行中對真人顯示下一招
 function supHud(){if(!p1||!p2||G.phase==='menu')return;[p1,p2].forEach((f,k)=>{const R=SROUTE[chi(f.ch)];if(!R)return;const n=f.sr|0,used=f.s3,x0=k?W-40:40,y0=ART?(PADQ.matches?150:H-58):98,sd=k?-1:1;ctx.save();

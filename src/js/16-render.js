@@ -597,7 +597,7 @@ function draw(){
  if(G.shake>.5){const sk=G.shake*(CALM?.2:1);ctx.translate((Math.random()-.5)*sk,(Math.random()-.5)*sk)}
  const z=G.cam.z,l=Math.max(0,Math.min(W-W/z,G.cam.cx-W/(2*z)));
  ctx.scale(z,z);ctx.translate(-l,-(H-H/z));
- bgDraw(l);amb();crowdDraw(l);hzDraw();
+ bgDraw(l);amb();crowdDraw(l);hzDraw();if(p1)superBg();
  if(p1&&qHigh()){reflect();if(ART)castShadow()}
  if(p1){
   [p1,p2].sort((a,b)=>(b.st==='ko'||b.st==='down')-(a.st==='ko'||a.st==='down')).forEach(drawF);
@@ -606,6 +606,7 @@ function draw(){
   ctx.globalAlpha=1;
   if(G.hb)drawBoxes();
   if(G.win>=0&&(G.phase==='over'||(G.phase==='ko'&&G.pt<100))){const wf=G.win?p2:p1;if(wf.st==='win')quote(wf)}
+  impactFrame();
  }
  ctx.restore();
  fgDraw();wxFog();

@@ -47,9 +47,9 @@ const F2A=[
  (k,x,y,a)=>{const p=Math.min(1,k*3);ctx.globalAlpha=a;ctx.strokeStyle='#ffffff';ctx.lineWidth=2;for(let i=0;i<12;i++){const an=i*.5236+.2;ctx.beginPath();ctx.moveTo(x,y-70);for(let s=1;s<=4;s++){const b=an+((s*i)%3-1)*.08;ctx.lineTo(x+Math.cos(b)*s*90*p,y-70+Math.sin(b)*s*90*p)}ctx.stroke()}
   if(k>.4){ctx.globalCompositeOperation='lighter';for(let i=0;i<16;i++){const an=i*.39,r=(k-.4)*600*(.6+(i%4)*.15);ctx.fillStyle=i%2?'rgba(223,246,247,.7)':'rgba(168,218,220,.6)';ctx.beginPath();ctx.moveTo(x+Math.cos(an)*r,y-70+Math.sin(an)*r);ctx.lineTo(x+Math.cos(an+.08)*(r+24),y-70+Math.sin(an+.08)*(r+24));ctx.lineTo(x+Math.cos(an-.08)*(r+18),y-70+Math.sin(an-.08)*(r+18));ctx.closePath();ctx.fill()}}}];
 // 開始：超必殺過場（約 0.85 秒）快結束時接上，持續 1.6 秒
-function fin2Art(f){G.f2a={ci:chi(f.ch),side:sideOf(f),t0:performance.now()+550,dur:1600}}
+function fin2Art(f){G.f2a={ci:chi(f.ch),side:sideOf(f),t0:performance.now()+550,dur:1600};G.ifAt=G.f2a.t0+300;G.ifF=f===p1?p2:p1}
 function fin2ArtDraw(){const A=G.f2a;if(!A||!p1||!p2)return;const now=performance.now();if(now<A.t0)return;const k=(now-A.t0)/A.dur;if(k>=1){G.f2a=null;return}
- const fn=F2A[A.ci];if(!fn)return;const o=A.side?p1:p2,a=Math.min(1,k*6,(1-k)*3)*(CALM?.45:1);ctx.save();try{fn(k,o.x,o.y,a)}finally{ctx.restore()}}
+ const fn=F2A[A.ci];if(!fn)return;const o=A.side?p1:p2,a=Math.min(1,k*6,(1-k)*3)*(CALM?.45:1);ctx.save();try{camApply();fn(k,o.x,o.y,a)}finally{ctx.restore()}}
 // 提示：奧義打出來、氣夠的時候，在路線提示的位置顯示「必殺 → 極・奧義」
 function fin2Hint(){if(G.phase!=='fight'||!p1||!p2)return;[p1,p2].forEach((f,k)=>{const a=f.atk;if(!a||a.fin!==1||f.f2q||f.mt<(f.pf2c||100))return;
  const x=k?W-40:40,y=ART?226:178,pul=CALM?1:.7+.3*Math.sin(G.frame*.5);ctx.save();ctx.textAlign=k?'right':'left';ctx.font='italic 900 17px '+FONT;ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.lineJoin='round';
@@ -58,11 +58,11 @@ function fin2Hint(){if(G.phase!=='fight'||!p1||!p2)return;[p1,p2].forEach((f,k)=
 function fin3Fx(f){const c=colOf(f);flash('#fff6a8',.5,360);G.shake=Math.max(G.shake,22);
  for(let j=0;j<3;j++)P({ring:1,x:f.x,y:f.y-70,c:j?c:'#ffe14d',l:34+j*8,rs:12+j*3,lw:10-j*2});emb(f.x,f.y-70,'#ffe14d',40,9,30,6,2);emb(f.x,f.y-70,c,26,7,26,5,1);
  pp({x:f.x,y:f.y-200,vx:0,vy:-.4,l:80,m:80,txt:'超',c:'#ffe14d',text:1,big:1});snd(80,1,'sawtooth',.14,1400);fin2Tune(f)}
-function fin3Art(f){G.f3a={ci:chi(f.ch),side:sideOf(f),t0:performance.now()+550,dur:2200}}
+function fin3Art(f){G.f3a={ci:chi(f.ch),side:sideOf(f),t0:performance.now()+550,dur:2200};G.ifAt=G.f3a.t0+300;G.ifF=f===p1?p2:p1}
 function fin3ArtDraw(){const A=G.f3a;if(!A||!p1||!p2)return;const now=performance.now();if(now<A.t0)return;const k=(now-A.t0)/A.dur;if(k>=1){G.f3a=null;return}
  const o=A.side?p1:p2,a=Math.min(1,k*6,(1-k)*3)*(CALM?.45:1),fn=F2A[A.ci];ctx.save();
- try{ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*.35;ctx.translate(o.x,o.y-70);ctx.rotate(now/700);for(let j=0;j<12;j++){ctx.rotate(Math.PI/6);ctx.fillStyle=j%2?'#ffe14d':'#fff6a8';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(W,-50);ctx.lineTo(W,50);ctx.lineTo(0,8);ctx.closePath();ctx.fill()}}finally{ctx.restore()}
- if(fn){ctx.save();try{fn(Math.min(1,k*1.25),o.x,o.y,a)}finally{ctx.restore()}}
+ try{camApply();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*.35;ctx.translate(o.x,o.y-70);ctx.rotate(now/700);for(let j=0;j<12;j++){ctx.rotate(Math.PI/6);ctx.fillStyle=j%2?'#ffe14d':'#fff6a8';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(W,-50);ctx.lineTo(W,50);ctx.lineTo(0,8);ctx.closePath();ctx.fill()}}finally{ctx.restore()}
+ if(fn){ctx.save();try{camApply();fn(Math.min(1,k*1.25),o.x,o.y,a)}finally{ctx.restore()}}
  ctx.save();ctx.globalAlpha=a*Math.min(1,(1-k)*2);ctx.textAlign='center';ctx.font='900 '+(120+40*(1-Math.min(1,k*4)))+'px '+FONT;ctx.lineWidth=12;ctx.strokeStyle='#2a1000';ctx.lineJoin='round';ctx.strokeText('超',W/2,H*.42);ctx.fillStyle=vgrad(H*.42-110,130,['#fffbe0','#ffd21a','#ff8a1a']);ctx.fillText('超',W/2,H*.42);ctx.restore()}
 // 超奧義連招進度（超必殺槽上方 5 格）；進行中對真人顯示下一招
 function supHud(){if(!p1||!p2||G.phase==='menu')return;[p1,p2].forEach((f,k)=>{const R=SROUTE[chi(f.ch)];if(!R)return;const n=f.sr|0,used=f.s3,x0=k?W-40:40,y0=ART?(PADQ.matches?150:H-58):98,sd=k?-1:1;ctx.save();

@@ -54,6 +54,20 @@ function arcMsg(el,al){
  if(el<10){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=al*(1-el/10);ctx.fillStyle='#fff';ctx.fillText(msg,0,0)}
  ctx.restore()}
 // 衝擊星芒：尖銳多角星＋白色核心＋速度線
+// 鏡頭變換（世界座標→畫面），給畫在世界外層的奧義美術用
+function camApply(){const z=G.cam.z,l=Math.max(0,Math.min(W-W/z,G.cam.cx-W/(2*z)));ctx.scale(z,z);ctx.translate(-l,-(H-H/z))}
+// 奧義期間：場景壓暗、從出招者往外放射角色色光（畫在背景與角色之間，角色保持明亮）
+function superBg(){const now=performance.now();let a=0,f=null;
+ if(now<G.supEnd&&G.supSide!==undefined){const k=(G.supEnd-now)/850;a=Math.min(1,(1-k)*6,k*4+.5);f=G.supSide?p2:p1}
+ for(const A of[G.f2a,G.f3a])if(A&&now>=A.t0-550&&now<A.t0+A.dur){const k=(now-A.t0+550)/(A.dur+550);const b=Math.min(1,k*8,(1-k)*4);if(b>a){a=b;f=A.side?p2:p1}}
+ if(!f||a<=0)return;ctx.save();ctx.fillStyle='rgba(6,4,14,'+(.58*a).toFixed(3)+')';ctx.fillRect(-W,-H,W*3,H*3);
+ if(!CALM&&!NOFX){ctx.globalCompositeOperation='lighter';ctx.translate(f.x,f.y-70);ctx.rotate(now/1600);const c=colOf(f);ctx.fillStyle=c;for(let j=0;j<18;j++){ctx.rotate(Math.PI/9);ctx.globalAlpha=a*(j%2?.13:.06);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(W*1.3,-70);ctx.lineTo(W*1.3,70);ctx.closePath();ctx.fill()}}
+ ctx.restore()}
+// 命中衝擊格（奧義美術開始、奧義 K.O. 那一下）：先一格負片，再幾格白底黑剪影＋放射線；減少閃光時不畫
+function impactFrame(){const now=performance.now(),ia=now-(G.ifAt||-1e9);if(ia<0||ia>=170||CALM||NOFX||!p1)return;
+ if(ia<55){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='difference';ctx.fillStyle='#ffffff';ctx.fillRect(0,0,cv.width,cv.height);ctx.restore();return}
+ const f=G.ifF||p2;ctx.save();ctx.fillStyle='#fff8ec';ctx.fillRect(-W,-H,W*3,H*3);ctx.translate(f.x,f.y-70);ctx.fillStyle='#120c16';for(let j=0;j<28;j++){const a=j*Math.PI*2/28+(j%2)*.05,r0=60+(j%3)*30;ctx.beginPath();ctx.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);ctx.lineTo(Math.cos(a-.035)*W,Math.sin(a-.035)*W);ctx.lineTo(Math.cos(a+.035)*W,Math.sin(a+.035)*W);ctx.closePath();ctx.fill()}ctx.restore();
+ for(const g of[p1,p2])drawF(Object.assign({},g,{tint:'#120c16',lo:1,rk:g,ns:1,tr:[],lt:-9,mt:0,flash:0,pz:0,wk:0,sl:0,pw:0}))}
 // 汗滴／水花：沿速度方向拉長的亮白水滴
 function dropDraw(p,al){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.fillStyle='rgba(225,240,255,'+(al*.9).toFixed(2)+')';ctx.beginPath();ctx.ellipse(0,0,p.s*2,p.s*.85,0,0,6.3);ctx.fill();ctx.fillStyle='rgba(255,255,255,'+al.toFixed(2)+')';ctx.beginPath();ctx.arc(p.s*.6,-p.s*.25,p.s*.35,0,6.3);ctx.fill();ctx.restore()}
 function impact(x,y,c,big,dir){if(NOFX)return;if(big)for(let i=0;i<7;i++)P({t:'fn',x:x+dir*6,y:y-10+Math.random()*12,vx:dir*(1.5+Math.random()*5),vy:-1.5-Math.random()*4,g:.32,dr:.97,l:18+Math.random()*12|0,s:1.2+Math.random()*1.8,draw:dropDraw});const n=big?12:9,k=[];for(let i=0;i<n;i++)k.push(.55+Math.random()*.45);P({t:'sb',x:x+dir*6,y,c,l:big?9:7,s:big?74:46,rot:Math.random()*6.28,k,g:0,dr:1});
@@ -158,11 +172,11 @@ function routeHud(){if(G.phase!=='fight'||!p1||!p2)return;[p1,p2].forEach((f,k)=
   ctx.globalAlpha=1;if(isHuman(k)){ctx.font='bold 13px '+FONT;const s='下一招：'+routeName(R[n]);ctx.strokeText(s,x,y+24);ctx.fillStyle='#fff';ctx.fillText(s,x,y+24)}
   ctx.restore()})}
 // 奧義 K.O.：全畫面閃光、角色色的大圓環與放射線、慢慢落下的花火
-function finKoFx(w){const c=colOf(w),o=w===p1?p2:p1;flash(c,.3,300);G.shake=Math.max(G.shake,22);G.fkoEnd=performance.now()+1400;G.fkoCol=c;
+function finKoFx(w){const c=colOf(w),o=w===p1?p2:p1;flash(c,.3,300);G.ifAt=performance.now();G.ifF=o;G.shake=Math.max(G.shake,22);G.fkoEnd=performance.now()+1400;G.fkoCol=c;
  for(let j=0;j<3;j++)P({ring:1,x:o.x,y:o.y-70,c:j?c:'#ffffff',l:30+j*10,rs:9+j*3,lw:8-j*2});emb(o.x,o.y-70,c,40,9,34,6,2);emb(o.x,o.y-70,'#ffe14d',24,7,30,5,1);
  snd(90,.9,'sawtooth',.14,600);snd(1500,.6,'triangle',.06,2200)}
 // 畫在最上層：放射狀光線（奧義 K.O. 期間）
-function finKoDraw(){const now=performance.now();if(!(now<G.fkoEnd)||CALM)return;const k=(G.fkoEnd-now)/1400,o=G.win===0?p2:p1;if(!o)return;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,k*2)*.14;ctx.translate(o.x,o.y-70);ctx.rotate(now/900);
+function finKoDraw(){const now=performance.now();if(!(now<G.fkoEnd)||CALM)return;const k=(G.fkoEnd-now)/1400,o=G.win===0?p2:p1;if(!o)return;ctx.save();camApply();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,k*2)*.14;ctx.translate(o.x,o.y-70);ctx.rotate(now/900);
  for(let j=0;j<16;j++){ctx.rotate(Math.PI/8);ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(W,-40);ctx.lineTo(W,40);ctx.lineTo(0,6);ctx.closePath();if(j%2){ctx.fillStyle=G.fkoCol||'#ffd21a';ctx.fill()}}ctx.restore()}
 // 這一邊是不是真人操作（只對真人顯示「下一招」提示）
 const isHuman=k=>G.mode===2||G.mode===4||(!k&&(G.mode===1||G.mode===3));
