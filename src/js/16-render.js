@@ -285,7 +285,7 @@ function drawF(f){
   ctx.lineCap='round';ctx.strokeStyle=tln(L.top);ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.quadraticCurveTo(M[0],M[1],B[0],B[1]);ctx.stroke();ctx.strokeStyle=tsh(L.top,.25);ctx.lineWidth=1;ctx.stroke()}
  function body(){
  // 後側手腳（顏色壓暗，做出前後層次）
- BK=1;arm(-9,bh,0);leg(bf,1);BK=0;
+ BK=1;leg(bf,1);BK=0;
  // 骨盆（褲頭），讓兩腿接得自然
  {const pp=new Path2D();pp.ellipse(HPl[0],hip+3,12*w*Math.pow(K.bag,.6),10,Math.atan2(vy,vx)+Math.PI/2,0,6.3);part(pp,L.th,14)}
  part(tpath,L.top,26,MT('top'));
@@ -366,6 +366,8 @@ function drawF(f){
   void t1;void t2;strip(RB('bt1',[k0[0]+d*1,k0[1]+2],4,4.8,.4,.08,-.55,.83),5.2,3.6,L.belt,5);strip(RB('bt2',[k0[0]+d*3,k0[1]+2],4,4.4,.45,.04,-.2,.95),5.2,3.8,L.belt,5);
   const kp=new Path2D();kp.ellipse(k0[0]+d*2,k0[1],4,3.3,0,0,6.3);part(kp,L.belt,6)}
  // 前手舉過頭（勝利姿勢、上勾拳）時手臂畫在頭後面，不遮住臉
+ // 後手（靠鏡頭那側）畫在軀幹前面；舉過肩膀時畫在頭後面，不遮住臉
+ const bUp=bh[1]<sh-24;if(bUp)arm(-9,bh,0);
  const armUp=fh[1]<sh-24&&fh[0]<40&&!ch.staff&&!ch.blade;if(armUp)arm(7,fh,1);
  // 脖子（粗短）＋下巴的影子
  {const nb=sp(.94,-fs*1.5*w),nt=hpt(-.1,.7);limb(nb,nt,(soft?4.6:5.6)*w,(soft?3.9:4.7)*w,.2*w,L.skin);const m1=lerp(nb,nt,.15),m2=hpt(.3,.95);crease(tsh(L.skin,-.45),.8,[[m1[0]+d*3,m1[1],m1[0]+d*5,(m1[1]+m2[1])/2,m2[0],m2[1]]])}
@@ -488,6 +490,7 @@ function drawF(f){
   for(const[q,s2]of[[tip,-1],[but,1]]){const a0=[q[0]+ux*s2*.5,q[1]+uy*s2*.5],a1=[q[0]+ux*s2*9,q[1]+uy*s2*9];ctx.strokeStyle=OUT;ctx.lineWidth=8.6;ctx.beginPath();ctx.moveTo(a0[0],a0[1]);ctx.lineTo(a1[0],a1[1]);ctx.stroke();ctx.strokeStyle=C(L.hb);ctx.lineWidth=6.2;ctx.stroke();
    if(dt){ctx.strokeStyle=tsh(L.hb,-.4);ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(a0[0]-nx*sg*2,a0[1]-ny*sg*2);ctx.lineTo(a1[0]-nx*sg*2,a1[1]-ny*sg*2);ctx.stroke();ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a0[0]+nx*sg*1.5,a0[1]+ny*sg*1.5);ctx.lineTo(a1[0]+nx*sg*1.5,a1[1]+ny*sg*1.5);ctx.stroke()}}}
  }
+ if(!bUp)arm(-9,bh,0);
  if(!armUp)arm(7,fh,1);
  if(PS&&li===10&&!f.tint){const H=R(fh);fan(H[0]+d*4,H[1]-4,15,d>0?-.2:Math.PI+.2,C(L.top),C(L.top2))} // 蝶拿著扇子
  }
