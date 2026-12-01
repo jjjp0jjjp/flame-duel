@@ -148,7 +148,8 @@ if(src.pls&&src.hp>0)src.hp=Math.min(src.ch.hp*(src.hm||1),src.hp+dm*src.pls);if
  src.mt=Math.min(100,src.mt+dm*1.3*(src.ch.mg||1)*(src.smg||1)*(a.mg||1));this.mt=Math.min(100,this.mt+dm*.7);
  const big=a.d>12;
  spark(this.x,this.y-75,big?'#ffe14d':'#ffffff',big?18:11);hitFx(src,a,this);pp({x:this.x+rnd(-20,20),y:this.y-120,vx:0,vy:-1.1,l:38,m:38,txt:String(Math.round(dm)),c:big?'#ffe14d':'#fff',text:1});if(big||a.ex)ring(this.x,this.y-75,big?'#ffe14d':'#fff');
- G.hitstop=Math.max(G.hitstop,a.hits&&!last?3:a.ex?12:big?8:5);if(a.hs)G.hitstop=Math.max(G.hitstop,a.hits&&!last?Math.min(a.hs,6):a.hs); // 多段招式只有最後一段停頓長G.pz=Math.max(G.pz||0,a.ex?.07:big?.045:.02);G.shake=Math.max(G.shake,a.d*.8);
+ G.hitstop=Math.max(G.hitstop,a.hits&&!last?3:a.ex?13:big?10:6);if(a.hs)G.hitstop=Math.max(G.hitstop,a.hits&&!last?Math.min(a.hs,6):a.hs); // 多段招式只有最後一段停頓長
+ G.pz=Math.max(G.pz||0,a.ex?.07:big?.045:.02);G.shake=Math.max(G.shake,Math.min(10,a.d*.7));rumble(src,this,big||a.ex?1:.5); // 畫面震動、鏡頭推近、手把／手機震動（只影響畫面與觸感）
  sfx(a.throw?'throw':big?'hitbig':'hit',this.combo);
  if(this.hp<=0&&G.mode===3&&this===p2){this.hp=this.ch.hp}else if(this.hp<=0){this.hp=0;this.st='ko';this.kt=0;this.vy=-9;this.vx=sgn*6;this.stun=0;this.atk=null;this.kd=0}
  return true;

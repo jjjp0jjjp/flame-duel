@@ -1456,7 +1456,8 @@ if(src.pls&&src.hp>0)src.hp=Math.min(src.ch.hp*(src.hm||1),src.hp+dm*src.pls);if
  src.mt=Math.min(100,src.mt+dm*1.3*(src.ch.mg||1)*(src.smg||1)*(a.mg||1));this.mt=Math.min(100,this.mt+dm*.7);
  const big=a.d>12;
  spark(this.x,this.y-75,big?'#ffe14d':'#ffffff',big?18:11);hitFx(src,a,this);pp({x:this.x+rnd(-20,20),y:this.y-120,vx:0,vy:-1.1,l:38,m:38,txt:String(Math.round(dm)),c:big?'#ffe14d':'#fff',text:1});if(big||a.ex)ring(this.x,this.y-75,big?'#ffe14d':'#fff');
- G.hitstop=Math.max(G.hitstop,a.hits&&!last?3:a.ex?12:big?8:5);if(a.hs)G.hitstop=Math.max(G.hitstop,a.hits&&!last?Math.min(a.hs,6):a.hs); // 多段招式只有最後一段停頓長G.pz=Math.max(G.pz||0,a.ex?.07:big?.045:.02);G.shake=Math.max(G.shake,a.d*.8);
+ G.hitstop=Math.max(G.hitstop,a.hits&&!last?3:a.ex?13:big?10:6);if(a.hs)G.hitstop=Math.max(G.hitstop,a.hits&&!last?Math.min(a.hs,6):a.hs); // 多段招式只有最後一段停頓長
+ G.pz=Math.max(G.pz||0,a.ex?.07:big?.045:.02);G.shake=Math.max(G.shake,Math.min(10,a.d*.7));rumble(src,this,big||a.ex?1:.5); // 畫面震動、鏡頭推近、手把／手機震動（只影響畫面與觸感）
  sfx(a.throw?'throw':big?'hitbig':'hit',this.combo);
  if(this.hp<=0&&G.mode===3&&this===p2){this.hp=this.ch.hp}else if(this.hp<=0){this.hp=0;this.st='ko';this.kt=0;this.vy=-9;this.vx=sgn*6;this.stun=0;this.atk=null;this.kd=0}
  return true;
@@ -2970,7 +2971,7 @@ function onBye(){
 let last=performance.now(),acc=0;
 let padOK=true;
 function pads(){if(!padOK)return;let gp=[];try{gp=navigator.getGamepads?navigator.getGamepads():[]}catch(e){padOK=false;return}let n=0;for(const p of gp){if(!p||n>1)continue;const q='P'+n++,ax=p.axes,b=i=>!!(p.buttons[i]&&p.buttons[i].pressed);keys[q+'l']=ax[0]<-.5||b(14);keys[q+'r']=ax[0]>.5||b(15);keys[q+'u']=ax[1]<-.6||b(12);keys[q+'d']=ax[1]>.6||b(13);keys[q+'a']=b(2);keys[q+'b']=b(3);keys[q+'x']=b(0);keys[q+'y']=b(1);keys[q+'s']=b(5)||b(7);keys[q+'t']=b(4)||b(6)}}
-function loop(ts){requestAnimationFrame(loop);pads();acc+=Math.min(100,ts-last);last=ts;
+function loop(ts){requestAnimationFrame(loop);pads();let dt=Math.min(100,ts-last);last=ts;if(Math.abs(dt-16.667)<1.5)dt=16.667;acc+=dt; // 60Hz 時間戳抖動：接近一步就當成整一步，避免 0 步／2 步交錯造成頓挫
  if(NET.on){while(acc>=16.667){if(!netTick()){acc=Math.min(acc,33);break}acc-=16.667}netSend();if(typeof specPump==='function')specPump()}
  else if(NET.watch&&typeof watchTick==='function')acc=watchTick(acc);
  else while(acc>=16.667){step();acc-=16.667}
@@ -3006,6 +3007,13 @@ function rec(win){try{const r=JSON.parse(localStorage.getItem('fd_rec')||'{}');w
 function lab(){try{const r=JSON.parse(localStorage.getItem('fd_rec')||'{}');$('rec').textContent='單人戰績：'+(r.w||0)+' 勝 '+(r.l||0)+' 敗'+arcInfo()+survInfo()}catch(e){}if(THUMB.length)selUI()}
 $('b1').onclick=()=>{snd(500,.1);startGame(1)};$('b2').onclick=()=>{snd(500,.1);startGame(2)};$('b3').onclick=()=>{snd(500,.1);startGame(3)};
 $('b4').onclick=()=>{snd(500,.1);$('net').style.display='block';$('net').scrollIntoView&&$('net').scrollIntoView({block:'nearest'})};
+// 觸感回饋：手把震動（Chrome 等支援 vibrationActuator 的瀏覽器）與手機震動（觸控按鈕顯示時）。
+// 只對本機真人：打中對手輕震、被打中較強；強度 k＝0.5 一般、1 重擊。不影響遊戲狀態。
+let RUMT=0;
+function rumble(src,dst,k){if(NOFX||RP||typeof performance==='undefined')return;const now=performance.now();if(now-RUMT<60)return;
+ for(const[f,hitBy]of[[src,0],[dst,1]]){const s=f===p1?0:f===p2?1:-1;if(s<0||!isHuman(s)||(G.mode===4&&NET.slot!==s))continue;const amp=Math.min(1,k*(hitBy?.9:.55));
+  try{const gp=navigator.getGamepads?navigator.getGamepads():[];let n=0;for(const p of gp){if(!p)continue;if(n++===(G.mode===2?s:0)&&p.vibrationActuator&&p.vibrationActuator.playEffect){p.vibrationActuator.playEffect('dual-rumble',{duration:hitBy?110:70,strongMagnitude:amp,weakMagnitude:amp*.6});RUMT=now}}}catch(e){}
+  try{const pad=document.getElementById('pad');if(pad&&pad.style.display!=='none'&&getComputedStyle(pad).display!=='none'&&navigator.vibrate&&s===0){navigator.vibrate(hitBy?Math.round(25+20*k):Math.round(12+10*k));RUMT=now}}catch(e){}}}
 $('nh').onclick=hostCreate;$('nj').onclick=guestJoin;$('nc').onclick=hostConnect;
 $('ncp').onclick=async()=>{const t=$('mine').value;if(!t)return;try{await navigator.clipboard.writeText(t)}catch(e){$('mine').select();try{document.execCommand('copy')}catch(x){}}setNs('已複製代碼，傳給對手吧。')};
 $('nx').onclick=()=>{sigStop();netReset();$('net').style.display='none';setNs('房主按「建立房間」，把 4 位數代碼告訴對手；對手輸入代碼按「加入」。')};
