@@ -133,8 +133,10 @@ function trHit(a,combo){
  if(a===TR.la&&combo>1)return;TR.la=a; // 多段攻擊只算一次
  if(TUT)TUT.hits.push(k);
  if(TR.tr<0||TR.ok)return;
- if(combo===1)TR.seq=[];TR.seq.push(k);
  const t=trialList()[TR.tr];
+ // 奧義題：路線分兩段打（中間可以走近），不必是同一套連段；打出奧義（或極・奧義）就算成功
+ if(t.includes('fin')){if(k===(t.includes('fin2')?'fin2':'fin')){TR.ok=1;TR.okT=90;sfx('round')}return}
+ if(combo===1)TR.seq=[];TR.seq.push(k);
  if(TR.seq.length===t.length&&TR.seq.every((x,i)=>x===t[i])){TR.ok=1;TR.okT=90;sfx('round')}
 }
 function trialNext(){TR.tr++;if(TR.tr>=trialList().length)TR.tr=-1;TR.seq=[];TR.ok=0;if(TR.tr>=0)trReset();tbar()}
@@ -149,7 +151,7 @@ function trainHud(){
  else if(TR.dm===5)L.push(['木樁正在重播你錄的動作（'+(TR.buf.length/60).toFixed(1)+' 秒循環）','#cfd2ff']);
  fmDraw();inDraw(0,12);
  if(L.length){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(12,H-44-L.length*22,620,L.length*22+8);L.forEach((l,i)=>{ctx.fillStyle=l[1];ctx.fillText(l[0],22,H-26-L.length*22+i*22)})}
- if(TR.tr>=0){const t=trialList()[TR.tr],n=TR.ok?t.length:(()=>{let k=0;while(k<TR.seq.length&&TR.seq[k]===t[k])k++;return k})();
+ if(TR.tr>=0){const t=trialList()[TR.tr],n=TR.ok?t.length:t.includes('fin')?routeProg(p1)+(p1.atk&&p1.atk.key==='fin'?1:0):(()=>{let k=0;while(k<TR.seq.length&&TR.seq[k]===t[k])k++;return k})();
   ctx.textAlign='center';ctx.font='bold 20px '+FONT;const s=t.map((k,i)=>(i<n?'✔':'')+(k==='fin2'?'必殺：':'')+mvName(p1,k)).join(' → ');
   ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(W/2-300,92,600,58);ctx.fillStyle='#ffe14d';ctx.fillText('連段挑戰 '+(TR.tr+1)+'／'+trialList().length,W/2,116);ctx.fillStyle=TR.ok?'#3ddc6a':'#fff';ctx.fillText(TR.ok?'成功！'+s:s,W/2,142);
   if(TR.ok&&--TR.okT<=0)trialNext()}

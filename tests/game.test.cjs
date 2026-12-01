@@ -241,18 +241,15 @@ const ok = (name, cond, detail) => {
     // 機器人照路線出招（和連段挑戰相同的節奏）；blk＝對手一直防禦
     const go = (c, blk) => { sel[0] = c; sel[1] = 4; startGame(2); G.vs = 0; while (G.phase !== 'fight') step(); p1.x = 380; p2.x = 450; p1.mt = 0;
       const seq = ROUTE[c]; let idx = 0, last = null, wait = false, used = 0, dmg = 0;
-      human = (k) => { const i = Object.assign({}, NI); if (k !== K1) { if (blk) i[p2.dir > 0 ? 'l' : 'r'] = 1; return i } if (idx >= seq.length) return i;
-        if (wait) { if (p1.atk && p1.atk !== last) { last = p1.atk; wait = false } else return i }
-        if (!(idx === 0 || (p1.atk === last && p1.hit && p1.t > p1.atk.su) || actable(p1))) return i;
-        Object.assign(i, routeInput(seq[idx], p1)); idx++; wait = true; return i };
-      const h0 = p2.hp; let fh = 0; for (let f = 0; f < 240; f++) { const hp = p2.hp; step(); if (p1.atk && p1.atk.key === 'fin') { used = 1; if (p2.hp < hp) fh += hp - p2.hp } }
+      human = (k) => { const i = Object.assign({}, NI); if (k !== K1) { if (blk) { i[p2.dir > 0 ? 'l' : 'r'] = 1; i.d = 1 } return i } if (used || !actable(p1) || (p1.rp | 0) >= seq.length) return i;
+        if (Math.abs(p2.x - p1.x) > 62) { i[p1.dir > 0 ? 'r' : 'l'] = 1; return i } Object.assign(i, routeInput(seq[p1.rp | 0], p1)); return i };
+      const h0 = p2.hp; let fh = 0; for (let f = 0; f < 600; f++) { const hp = p2.hp; if (blk) p2.gd = 100; /* 一直防禦：防禦耐久保持全滿（不測防禦崩潰） */ step(); if (p1.atk && p1.atk.key === 'fin') { used = 1; if (p2.hp < hp) fh += hp - p2.hp } }
       human = H0; return { used, fu: p1.fu, fh, total: h0 - p2.hp } };
     const a = go(0, false); out.trigger = a.used === 1 && a.fu === 1 && a.fh > 5;
     // 同一回合再打一次路線不會再觸發
     let again = 0; { const seq = ROUTE[0]; let idx = 0, last = null, wait = false; p1.x = 380; p2.x = 450; p2.st = 'idle'; p2.stun = 0; p1.st = 'idle'; p1.atk = null;
-      human = (k) => { const i = Object.assign({}, NI); if (k !== K1 || idx >= seq.length) return i; if (wait) { if (p1.atk && p1.atk !== last) { last = p1.atk; wait = false } else return i }
-        if (!(idx === 0 || (p1.atk === last && p1.hit && p1.t > p1.atk.su) || actable(p1))) return i; Object.assign(i, routeInput(seq[idx], p1)); idx++; wait = true; return i };
-      for (let f = 0; f < 200; f++) { step(); if (p1.atk && p1.atk.key === 'fin') again = 1 } human = H0 }
+      human = (k) => { const i = Object.assign({}, NI); if (k !== K1 || again || !actable(p1) || (p1.rp | 0) >= seq.length) return i; if (Math.abs(p2.x - p1.x) > 62) { i[p1.dir > 0 ? 'r' : 'l'] = 1; return i } Object.assign(i, routeInput(seq[p1.rp | 0], p1)); return i };
+      for (let f = 0; f < 500; f++) { step(); if (p1.atk && p1.atk.key === 'fin') again = 1 } human = H0 }
     out.once = again === 0;
     const b = go(0, true); out.blocked = b.used === 0;
     // 困難的電腦在實戰中會打出奧義
@@ -286,7 +283,7 @@ const ok = (name, cond, detail) => {
       for (let f = 0; f < 700; f++) { step(); if (p1.atk && p1.atk.key === 'fin') used = 1 }
       human = H0; return used };
     const R0 = ROUTE[0], other = ['lp', 'hp', 'lk', 'hk'].find((k) => !R0.includes(k));
-    const out = { mix: go([R0[0], other, R0[1], other, R0[2]], 0), hitReset: go(R0, 2) };
+    const out = { mix: go(R0.flatMap((k, j) => (j === 1 || j === 3 ? [other, k] : [k])), 0), hitReset: go(R0, 2) };
     toMenu(); return out;
   });
   ok('連段奧義：路線招式中間夾別的招也能接出奧義', finx.mix === 1, JSON.stringify(finx));
@@ -309,7 +306,7 @@ const ok = (name, cond, detail) => {
       const seq = o.twice ? ROUTE[0].concat(ROUTE[0]) : ROUTE[0]; let idx = 0, wt = 0, fins = 0, f2 = 0, fd = 0, inFin = 0;
       human = (k) => { const i = Object.assign({}, NI); if (k !== K1) return i; if (p1.atk && p1.atk.key === 'fin' && o.f2) { i.sp = 1; return i } if (idx >= seq.length || !actable(p1)) { wt = 0; return i } if (wt++ < (o.gap || 0)) return i;
         if (Math.abs(p2.x - p1.x) > 90) { i[p1.dir > 0 ? 'r' : 'l'] = 1; return i } Object.assign(i, routeInput(seq[idx], p1)); idx++; wt = 0; return i };
-      for (let f = 0; f < 700; f++) { const cd0 = p2.cd; step(); const fk = p1.atk && p1.atk.key === 'fin'; if (fk && !inFin) fins++; inFin = fk; if (fk) fd += Math.max(0, p2.cd - cd0); /* 只算直接傷害（燒傷不受加成）*/ if (p1.atk && p1.atk.key === 'fin2') f2 = 1; if (!o.f2 && (p2.st === 'down' || p2.kd)) { p2.st = 'idle'; p2.kd = 0; p2.y = GY; p2.vy = 0; p2.stun = 0 } }
+      for (let f = 0; f < 1600; f++) { const cd0 = p2.cd; step(); const fk = p1.atk && p1.atk.key === 'fin'; if (fk && !inFin) fins++; inFin = fk; if (fk) fd += Math.max(0, p2.cd - cd0); /* 只算直接傷害（燒傷不受加成）*/ if (p1.atk && p1.atk.key === 'fin2') f2 = 1; if (!o.f2 && (p2.st === 'down' || p2.kd)) { p2.st = 'idle'; p2.kd = 0; p2.y = GY; p2.vy = 0; p2.stun = 0 } }
       human = H0; return { fins, f2, fd: +fd.toFixed(2), mt: Math.round(p1.mt) } };
     const out = {};
     out.base2 = go([], { twice: 1 }).fins; out.fn2 = go(['fn2'], { twice: 1 }).fins;
@@ -322,12 +319,12 @@ const ok = (name, cond, detail) => {
     const H0 = human, out = {};
     // 簡易操作：只連按輕拳，靠近就按（每 2 幀按一次）
     const bad = []; for (let c = 0; c < CH.length; c++) { G.smo = [1, 0]; sel[0] = c; sel[1] = 4; startGame(2); G.vs = 0; while (G.phase !== 'fight') step(); p1.x = 380; p2.x = 450; let used = 0;
-      human = (k) => { const i = Object.assign({}, NI); if (k !== K1) return i; if (actable(p1) && Math.abs(p2.x - p1.x) > 70) { i[p1.dir > 0 ? 'r' : 'l'] = 1; return i } if (G.frame % 2) i.lp = 1; return i };
+      human = (k) => { const i = Object.assign({}, NI); if (k !== K1) return i; if (Math.abs(p2.x - p1.x) > 70) { i[p1.dir > 0 ? 'r' : 'l'] = 1; return i } if (G.frame % 2) i.lp = 1; return i };
       for (let f = 0; f < 400 && !used; f++) { step(); if (p1.atk && p1.atk.key === 'fin') used = 1 } if (!used) bad.push(CH[c].n) }
     out.simple = bad.join(''); human = H0;
     // 奧義 K.O.／極・奧義 K.O.
     const ko = (f2) => { sel[0] = 0; sel[1] = 4; startGame(2); G.vs = 0; while (G.phase !== 'fight') step(); p1.x = 380; p2.x = 450; p1.mt = 100; const seq = ROUTE[0];
-      human = (k) => { const i = Object.assign({}, NI); if (k !== K1) return i; if (p1.atk && p1.atk.key === 'fin' && f2) { i.sp = 1; return i } if (!actable(p1)) return i; if (Math.abs(p2.x - p1.x) > 62) { i[p1.dir > 0 ? 'r' : 'l'] = 1; return i } return Object.assign(i, routeInput(seq[Math.min(p1.rp | 0, 2)], p1)) };
+      human = (k) => { const i = Object.assign({}, NI); if (k !== K1) return i; if (p1.atk && p1.atk.key === 'fin' && f2) { i.sp = 1; return i } if (!actable(p1)) return i; if (Math.abs(p2.x - p1.x) > 62) { i[p1.dir > 0 ? 'r' : 'l'] = 1; return i } return Object.assign(i, routeInput(seq[Math.min(p1.rp | 0, seq.length - 1)], p1)) };
       // 路線前兩招不能先打倒：鎖住體力直到奧義出手
       let set = 0; for (let f = 0; f < 400 && G.phase === 'fight'; f++) { if (!set && p1.atk && p1.atk.key === (f2 ? 'fin2' : 'fin')) { p2.hp = 1; set = 1 } else if (!set) p2.hp = Math.max(p2.hp, 40); step() }
       human = H0; return G.msg };
@@ -349,9 +346,9 @@ const ok = (name, cond, detail) => {
       const seq = ROUTE[c]; let idx = 0, last = null, wait = false; const r = { f2: 0, kd: 0, ast: 0, prog: [] };
       human = (k) => { const i = Object.assign({}, NI); if (k !== K1) return i; if (p1.atk && p1.atk.key === 'fin') { i.sp = 1; return i } if (idx >= seq.length) return i;
         if (wait) { if (p1.atk && p1.atk !== last) { last = p1.atk; wait = false } else return i }
-        if (!(idx === 0 || (p1.atk === last && p1.hit && p1.t > p1.atk.su) || actable(p1))) return i;
-        Object.assign(i, routeInput(seq[idx], p1)); idx++; wait = true; return i };
-      for (let f = 0; f < 400; f++) { const m0 = p1.mt; step(); if (p1.atk && p1.atk.key === 'fin2' && p1.t === 0 && r.drop === undefined) r.drop = Math.round(m0 - p1.mt); const pr = routeProg(p1); if (pr && r.prog[r.prog.length - 1] !== pr) r.prog.push(pr); if (p1.atk && p1.atk.key === 'fin2') { r.f2 = 1; if (p2.kd) r.kd = 1 } if (projs.some((p) => p.k === 'ast' && p.a.tj) && !r.ast) { r.ast = 1; r.ac = G.tag.ac[0] } }
+        if (!actable(p1) || (p1.rp | 0) >= seq.length) return i; if (Math.abs(p2.x - p1.x) > 62) { i[p1.dir > 0 ? 'r' : 'l'] = 1; return i }
+        Object.assign(i, routeInput(seq[p1.rp | 0], p1)); return i };
+      for (let f = 0; f < 700; f++) { const m0 = p1.mt; step(); if (p1.atk && p1.atk.key === 'fin2' && p1.t === 0 && r.drop === undefined) r.drop = Math.round(m0 - p1.mt); const pr = routeProg(p1); if (pr && r.prog[r.prog.length - 1] !== pr) r.prog.push(pr); if (p1.atk && p1.atk.key === 'fin2') { r.f2 = 1; if (p2.kd) r.kd = 1 } if (projs.some((p) => p.k === 'ast' && p.a.tj) && !r.ast) { r.ast = 1; r.ac = G.tag.ac[0] } }
       r.mt = Math.round(p1.mt); human = H0; return r };
     const bad = []; let mt1 = true; for (let c = 0; c < CH.length; c++) { const r = go(c, 100); if (!r.f2 || !r.kd) bad.push(c + ':' + r.f2 + r.kd); if (!(r.drop >= 95)) mt1 = false }
     out.all = bad.length === 0; out.bad = bad.join(' '); out.cost = mt1;
@@ -370,7 +367,7 @@ const ok = (name, cond, detail) => {
     G.tag = null; toMenu(); return out;
   });
   ok('極・奧義：每位角色奧義途中按必殺都會升級並擊倒、消耗 100 氣；氣不夠不會升級', fin2.all && fin2.cost && fin2.nomt, JSON.stringify(fin2));
-  ok('連段奧義路線進度依序增加', fin2.prog === '1,2,3', fin2.prog);
+  ok('連段奧義路線進度依序增加', fin2.prog === '1,2,3,4,5', fin2.prog);
   const f2u = await pg.evaluate(() => {
     // 每位角色都有極・奧義：名稱不重複、有專屬演出、和奧義至少有一項效果不同
     const SAME = ['d', 'd2', 'hits', 'ac', 'name', 'ex', 'cost', 'fin', 'su', 'rc', 'st', 'kb', 'mkb', 'hs', 'knock', 'rep', 'launch', 'thru', 'vx', 'gap', 'h'];
@@ -379,7 +376,7 @@ const ok = (name, cond, detail) => {
       const diff = Object.keys(b).filter((k) => !SAME.includes(k) && JSON.stringify(a[k]) !== JSON.stringify(b[k])); if (!diff.length) bad.push(c.n + '和奧義一樣') });
     // 晚按也能升級：鋼的奧義會擊倒，等對手倒地後才按必殺
     const H0 = human; sel[0] = 1; sel[1] = 4; startGame(2); G.vs = 0; while (G.phase !== 'fight') step(); p1.x = 380; p2.x = 450; p1.mt = 100; const seq = ROUTE[1]; let late = 0, pressed = 0;
-    human = (k) => { const i = Object.assign({}, NI); if (k !== K1) return i; if (p1.atk && p1.atk.key === 'fin') { if (p2.st === 'down') { i.sp = 1; pressed = 1 } return i } if (!actable(p1)) return i; if (Math.abs(p2.x - p1.x) > 62) { i[p1.dir > 0 ? 'r' : 'l'] = 1; return i } return Object.assign(i, routeInput(seq[Math.min(p1.rp | 0, 2)], p1)) };
+    human = (k) => { const i = Object.assign({}, NI); if (k !== K1) return i; if (p1.atk && p1.atk.key === 'fin') { if (p2.st === 'down') { i.sp = 1; pressed = 1 } return i } if (!actable(p1)) return i; if (Math.abs(p2.x - p1.x) > 62) { i[p1.dir > 0 ? 'r' : 'l'] = 1; return i } return Object.assign(i, routeInput(seq[Math.min(p1.rp | 0, seq.length - 1)], p1)) };
     for (let f = 0; f < 500 && !late; f++) { step(); if (p1.atk && p1.atk.key === 'fin2') late = 1 } human = H0; toMenu();
     return { bad: bad.join('、'), uniq: names.size === CH.length, art: CH.every((_, i) => typeof F2A[i] === 'function'), late, pressed };
   });
@@ -575,15 +572,17 @@ const ok = (name, cond, detail) => {
       sel[0] = c; sel[1] = o; startGame(3); G.vs = 0;
       while (G.phase !== 'fight') step();
       TR.tr = ti; TR.seq = []; TR.ok = 0; p1.x = 380; p2.x = 380 + dist;
-      const seq = TRIALS[c][ti].filter((k) => k !== 'fin' && k !== 'fin2'), f2 = TRIALS[c][ti].includes('fin2'); let idx = 0, last = null, wait = false; // 奧義是自動接出的；極・奧義是奧義途中按必殺
+      const seq = TRIALS[c][ti].filter((k) => k !== 'fin' && k !== 'fin2'), f2 = TRIALS[c][ti].includes('fin2'), fin = TRIALS[c][ti].includes('fin'); let idx = 0, last = null, wait = false; // 奧義是自動接出的；極・奧義是奧義途中按必殺
       human = (k) => {
         const i = Object.assign({}, NI); if (k !== K1) return i; if (f2 && p1.atk && p1.atk.key === 'fin') { i.sp = 1; return i } if (idx >= seq.length) return i;
         if (wait) { if (p1.atk && p1.atk !== last) { last = p1.atk; wait = false } else return i }
         if (!(idx === 0 || (p1.atk === last && p1.hit && p1.t > p1.atk.su) || actable(p1))) return i;
+        // 奧義題：路線分兩段，遠了先走近；招式落空就照路線進度重打
+        if (fin) { if (!actable(p1)) return i; if (Math.abs(p2.x - p1.x) > 62) { i[p1.dir > 0 ? 'r' : 'l'] = 1; return i } idx = p1.rp | 0; if (idx >= seq.length) return i }
         for (const x of KM[seq[idx]]) { if (x === 'f') i[p1.dir > 0 ? 'r' : 'l'] = 1; else if (x === 'b') i[p1.dir > 0 ? 'l' : 'r'] = 1; else i[x] = 1 }
         idx++; wait = true; return i;
       };
-      for (let f = 0; f < 300 && !TR.ok; f++) step();
+      for (let f = 0; f < (fin ? 800 : 300) && !TR.ok; f++) step();
       human = H0; return TR.ok;
     }
     TRIALS.forEach((L, c) => L.forEach((seq, ti) => {
