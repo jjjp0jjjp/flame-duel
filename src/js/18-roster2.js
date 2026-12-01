@@ -58,9 +58,13 @@ function iceShard(p){
  if(p.big){ctx.rotate(G.frame*.06);glow(0,0,70,'#9fe8ff',.8);ctx.strokeStyle='#e8fbff';ctx.lineCap='round';
   for(let i=0;i<6;i++){ctx.save();ctx.rotate(i*Math.PI/3);ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(34,0);ctx.moveTo(18,0);ctx.lineTo(26,-9);ctx.moveTo(18,0);ctx.lineTo(26,9);ctx.stroke();ctx.strokeStyle='#7fd0f0';ctx.lineWidth=2;ctx.stroke();ctx.strokeStyle='#e8fbff';ctx.restore()}
   ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(0,0,7,0,6.3);ctx.fill()}
- else{ctx.rotate(Math.atan2(p.vy||0,p.vx));const g=ctx.createLinearGradient(-14,0,20,0);g.addColorStop(0,'#7fd0f0');g.addColorStop(1,'#ffffff');
-  ctx.beginPath();ctx.moveTo(20,0);ctx.lineTo(4,-7);ctx.lineTo(-14,-4);ctx.lineTo(-10,0);ctx.lineTo(-14,4);ctx.lineTo(4,7);ctx.closePath();ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#1d3a5a';ctx.lineWidth=1.6;ctx.stroke();
-  ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(-8,0);ctx.stroke()}
+ else{ctx.rotate(Math.atan2(p.vy||0,p.vx));ctx.scale(1.25,1.25);const P=[[22,0],[5,-8],[-15,-4.5],[-10,0],[-15,4.5],[5,8]];
+  ctx.beginPath();P.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.fillStyle='#5fb0d8';ctx.fill();
+  ctx.fillStyle='#e8fbff';ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(5,-8);ctx.lineTo(-15,-4.5);ctx.lineTo(-10,0);ctx.closePath();ctx.fill(); // 上半受光面
+  ctx.fillStyle='#a8dcf4';ctx.beginPath();ctx.moveTo(22,0);ctx.lineTo(5,-8);ctx.lineTo(2,0);ctx.closePath();ctx.fill();
+  ctx.beginPath();P.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.strokeStyle='#1d3a5a';ctx.lineWidth=1.4;ctx.lineJoin='round';ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(18,-.5);ctx.lineTo(-6,-2);ctx.stroke();
+  ctx.globalCompositeOperation='lighter';const tw=G.frame*.4+p.x*.05;for(let i=0;i<4;i++){const a=tw+i*1.6,rr=12+i*3;ctx.fillStyle='rgba(220,250,255,.8)';ctx.fillRect(-6+Math.cos(a)*rr-1,Math.sin(a)*rr*.6-1,2,2)}}
  ctx.restore();
 }
 // 嵐的風刃：朝前進方向的月牙形

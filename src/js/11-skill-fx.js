@@ -137,7 +137,15 @@ function quake(p,sc){
   const g=ctx.createLinearGradient(bx,-h,bx,0);g.addColorStop(0,'#cfe0ff');g.addColorStop(.4,'#7f8cab');g.addColorStop(1,'#3a4260');ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#10162a';ctx.lineWidth=2;ctx.stroke()}
  ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(120,200,255,.35)';ctx.beginPath();ctx.ellipse(0,-2,40,8,0,0,6.3);ctx.fill();ctx.restore();
 }
-function drawProj(p){if(p.k==='ast'){drawAssist(p);return}
+// 飛行道具共用：彗星尾（記住最近幾格的位置，畫成越來越粗的加亮拖尾）＋外圈柔光。
+// 位置記錄放在 WeakMap，不掛在道具身上（快照會複製道具的所有欄位）；只影響畫面
+const PTR=new WeakMap();
+function projTrail(p){if(p.strike||p.wl||(p.wait>0)||!p.own||fxLo()||!(p.vx||p.vy))return;const c=PGL[li_(p.own)]||colOf(p.own);
+ let h=PTR.get(p);if(!h){h={fr:-1,q:[]};PTR.set(p,h)}if(h.fr!==G.frame){h.fr=G.frame;h.q.push([p.x,p.y]);if(h.q.length>9)h.q.shift()}
+ const q=h.q,s=p.big?1.8:1;if(q.length<3)return;ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';ctx.strokeStyle=c;
+ for(let i=1;i<q.length;i++){const a=i/q.length;ctx.globalAlpha=a*a*.4;ctx.lineWidth=(2+a*15)*s;ctx.beginPath();ctx.moveTo(q[i-1][0],q[i-1][1]);ctx.lineTo(q[i][0],q[i][1]);ctx.stroke()}
+ ctx.globalAlpha=.55;const r=40*s;ctx.drawImage(glowSpr(c),p.x-r,p.y-r,r*2,r*2);ctx.restore()}
+function drawProj(p){if(p.k==='ast'){drawAssist(p);return}projTrail(p);
  const li=li_(p.own),k=p.k,t=G.frame,gc=p.strike?null:PGL[li];
  if(gc&&!fxLo()&&!(p.wait>0)){const al=Math.max(0,1-(GY-p.y)/220);if(al>0){const o=ctx.globalCompositeOperation;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=al*.55;ctx.drawImage(glowSpr(gc),p.x-100,GY-16,200,32);ctx.globalAlpha=1;ctx.globalCompositeOperation=o}if(li!==2)glow(p.x,p.y,p.big?78:40,gc,.75)}
  if(li===2){
