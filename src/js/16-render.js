@@ -474,7 +474,9 @@ function drawF(f){
   ctx.fillStyle=C('#dff6f7');ctx.strokeStyle=OUT;ctx.lineWidth=1.5*OLW;ctx.beginPath();ctx.moveTo(hx-d*3,hy-11);ctx.lineTo(hx+d*(hr+2),hy-11);ctx.lineTo(hx+d*(hr+1),hy-1);ctx.lineTo(hx+d*1,hy);ctx.closePath();ctx.fill();ctx.stroke();
   if(!fl){ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(hx+d*4,hy-9);ctx.lineTo(hx+d*8,hy-3);ctx.stroke();glow(hx+d*8,hy-6,8,L.hb,.5)}
  }
- });
+ 
+ if(li===0||li===3||li===6||li===14||li===18)poly(li===14?[[1,-10],[4,0],[6,-8],[9,-1],[11,-9],[13,-3],[13,-10]]:[[2,-10],[5,-1],[7,-8],[10,-2],[12,-10]],L.hair,hx,hy); // 瀏海
+});
  if(PS&&!fl&&!f.lo)face();
  // 肩甲(鋼)
  if(PS)if(li===1){const px=SHl[0],py=sh+3;let fs2=C(L.top2);if(!fl){fs2=ctx.createRadialGradient(px-4,py-5,1,px,py,12);fs2.addColorStop(0,shade(L.top2,.45));fs2.addColorStop(.6,L.top2);fs2.addColorStop(1,shade(L.top2,-.3))}ctx.fillStyle=fs2;ctx.strokeStyle=OUT;ctx.lineWidth=2*OLW;ctx.beginPath();ctx.arc(px,py,11,0,6.3);ctx.fill();ctx.stroke();if(!fl){ctx.strokeStyle=shade(L.top2,-.4);ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(px,py,7.5,Math.PI*.9,Math.PI*2.1);ctx.stroke();ctx.fillStyle='#eef4ff';for(const q of[-1,1]){ctx.beginPath();ctx.arc(px+q*6,py+4,1.3,0,6.3);ctx.fill()}}}
