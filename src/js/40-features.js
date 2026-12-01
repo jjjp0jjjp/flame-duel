@@ -105,7 +105,7 @@ function trainTick(){
 const TRIALS=[
  [['lp','hp'],['lk','hp','sp'],['upper','ap'],['lp','hp','ex']],
  [['lp','hp'],['lp','lk','sp'],['lp','lk','lunge'],['lk','hp','sp','ex']],
- [['lp','hp'],['lp','lk','hp','sp'],['jab','lunge','sp'],['lp','hp','sp','ex']],
+ [['lp','hp'],['lk','lp','hp','sp'],['jab','lunge','sp'],['lp','hp','sp','ex']],
  [['lp','hp'],['lk','hk','sp'],['jab','lunge','sp'],['lp','upper','ak']],
  [['lp','hp'],['lk','lunge'],['lk','push'],['lp','sp2']],
  [['lp','hp'],['lp','lk','hk'],['lk','hk','sp3'],['lp','hp','ex']],

@@ -57,11 +57,11 @@ const ok = (name, cond, detail) => {
       const N = 3000, inp = [];
       for (let i = 0; i < N; i++) inp.push(KS.map((k) => (rand() < (k.includes('A') || k.includes('D') || k.includes('Arrow') ? 0.35 : 0.12) ? 1 : 0)));
       const run = (from, snap) => {
-        // 載入快照前清掉殘留的按鍵（上一輪若停在不讀輸入的幀，按鍵會留在佇列；連線回滾用網路輸入，不經過這裡）
-        if (snap) { for (const k in pend) pend[k] = 0; for (const k in keys) keys[k] = 0; loadAll(snap) }
+        // 載入快照時連同「還沒被讀取的按鍵佇列」一起還原（停在不讀輸入的幀時，按鍵會留在佇列；連線回滾用網路輸入，不經過這裡）
+        if (snap) { for (const k in pend) pend[k] = 0; for (const k in keys) keys[k] = 0; loadAll(snap[0]); Object.assign(pend, snap[1]) }
         let mid = null;
         for (let i = from; i < N; i++) {
-          if (i === 1500) mid = snapAll();
+          if (i === 1500) mid = [snapAll(), Object.assign({}, pend)];
           KS.forEach((k, j) => { keys[k] = inp[i][j]; if (keys[k]) pend[k] = 1; });
           step();
         }
@@ -285,11 +285,23 @@ const ok = (name, cond, detail) => {
         if (hitAt && idx === hitAt && !hit) { hit = 1; p2.st = 'idle'; p2.stun = 0; p2.dir = p1.x > p2.x ? 1 : -1; p2.start('lp'); return i } Object.assign(i, routeInput(seq[idx], p1)); idx++; return i };
       for (let f = 0; f < 700; f++) { step(); if (p1.atk && p1.atk.key === 'fin') used = 1 }
       human = H0; return used };
-    const out = { mix: go(['lp', 'hk', 'jab', 'lk', 'lunge'], 0), hitReset: go(['lp', 'jab', 'lunge'], 2) };
+    const R0 = ROUTE[0], other = ['lp', 'hp', 'lk', 'hk'].find((k) => !R0.includes(k));
+    const out = { mix: go([R0[0], other, R0[1], other, R0[2]], 0), hitReset: go(R0, 2) };
     toMenu(); return out;
   });
   ok('連段奧義：路線招式中間夾別的招也能接出奧義', finx.mix === 1, JSON.stringify(finx));
   ok('連段奧義：途中自己被打中，路線重算', finx.hitReset === 0, JSON.stringify(finx));
+  // 奧義路線與超奧義連招只用攻擊鍵（不需要方向鍵），按的時候帶著方向也算同一顆鍵
+  const fdir = await pg.evaluate(() => {
+    const plain = ROUTE.every((R) => R.every((k) => ['lp', 'hp', 'lk', 'hk'].includes(k))) && SROUTE.every((R) => R.every((k) => ['lp', 'hp', 'lk', 'hk', 'sp'].includes(k)));
+    const H0 = human; sel[0] = 0; sel[1] = 4; startGame(3); G.vs = 0; while (G.phase !== 'fight') step(); TR.dm = 0; p1.x = 380; p2.x = 450;
+    const seq = ROUTE[0]; let idx = 0, used = 0;
+    human = (k) => { const i = Object.assign({}, NI); if (k !== K1 || idx >= seq.length || !actable(p1) || !(p2.st === 'idle' || p2.st === 'hit')) return i; if (Math.abs(p2.x - p1.x) > 62) { i[p1.dir > 0 ? 'r' : 'l'] = 1; return i }
+      i[seq[idx]] = 1; i[p1.dir > 0 ? 'r' : 'l'] = 1; idx++; return i }; // 每招都按著「前」
+    for (let f = 0; f < 700; f++) { step(); if (p1.atk && p1.atk.key === 'fin') used = 1 }
+    human = H0; toMenu(); return { plain, used };
+  });
+  ok('連段奧義：路線只用攻擊鍵，帶方向按也算', fdir.plain && fdir.used === 1, JSON.stringify(fdir));
   const fperk = await pg.evaluate(() => {
     const H0 = human;
     // pk＝強化卡、gap＝兩招之間等幾幀、mt＝開打的氣、twice＝路線打兩次；回傳奧義次數、極・奧義、奧義傷害
@@ -382,16 +394,16 @@ const ok = (name, cond, detail) => {
     // 選角預覽的奧義示範：自動打完路線、奧義、極・奧義，再回到選單
     demoMenu(5); let s1 = 0, s2 = 0; n = 0; while (G.phase !== 'menu' && n++ < 2000) { step(); if (p1 && p1.atk && p1.atk.key === 'fin') s1 = 1; if (p1 && p1.atk && p1.atk.key === 'fin2') s2 = 1 }
     out.demo = s1 && s2 && G.phase === 'menu' && !TR.auto; out.demoN = n;
-    // 觸控提示：烈打中輕拳後，下一招 →輕拳：輕拳鍵發光、搖桿右邊箭頭
+    // 觸控提示：烈打中輕拳後，下一招是輕腳：輕腳鍵發光，路線不需要方向，搖桿箭頭不亮
     const pad = $('pad'), d0 = pad.style.display; pad.style.display = 'flex';
     sel[0] = 0; sel[1] = 4; startGame(3); G.vs = 0; while (G.phase !== 'fight') step(); p1.x = 380; p2.x = 450; p1.dir = 1; p1.rp = 1; p1.rpt = 100; PADH = ''; padHint();
-    const lit = [...pad.querySelectorAll('button.hint')].map((b) => b.dataset.k).join(); out.pad = lit === 'T0a' && $('sarw').className === 'r';
+    const lit = [...pad.querySelectorAll('button.hint')].map((b) => b.dataset.k).join(); out.pad = lit === PADK[ROUTE[0][1]] && $('sarw').className === '';
     p1.rp = 0; p1.rpt = 0; padHint(); out.padOff = !pad.querySelector('button.hint') && $('sarw').className === ''; pad.style.display = d0; PADH = ''; toMenu();
     return out;
   });
   ok('頭目第二階段會打出極・焰帝滅世並擊倒玩家', more10.boss, JSON.stringify(more10));
   ok('選角的奧義示範會自動打出奧義與極・奧義並回到選單', more10.demo, more10.demoN + ' 幀');
-  ok('觸控：路線下一招的按鍵與方向會發光，沒有進度時熄滅', more10.pad && more10.padOff, JSON.stringify(more10));
+  ok('觸控：路線下一招的按鍵會發光，沒有進度時熄滅', more10.pad && more10.padOff, JSON.stringify(more10));
   const sup = await pg.evaluate(() => {
     const H0 = human, out = {}, HZ0 = HZ, MU0 = MU, G0 = G.stage; HZ = 0; MU = { m: 0, r: 0 }; G.stage = 0;
     // kata：照 seq 出招（空放），gap＝兩招之間多等幾幀；blk＝對手一直防禦；hitAt＝第幾招前讓對手先打中自己
