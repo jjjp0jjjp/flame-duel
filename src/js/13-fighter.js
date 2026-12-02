@@ -2,8 +2,8 @@
 const DCD=40,DCDC=75;
 function passThru(s,t){const sg=t.x>=s.x?1:-1;s.x=Math.max(40,Math.min(W-40,t.x+sg*62));s.vx=0}
 class F{
-constructor(ch,side){this.ch=ch;this.side=side;this.wins=0;this.ai={t:0,mv:0,blk:0,act:null};if(ch.sc)this.sc=ch.sc;this.reset()}
-reset(){this.x=this.side?W/2+170:W/2-170;this.y=GY;this.vx=0;this.vy=0;this.dir=this.side?-1:1;this.hp=this.ch.hp*(this.hm||1);this.lag=this.hp;this.mt=this.pmt||0;this.st='idle';this.t=0;this.atk=null;this.hit=false;this.stun=0;this.combo=0;this.cd=0;this.walk=0;this.flash=0;this.kt=0;this.kd=0;this.dt=0;this.dd=0;this.dcd=0;this.dcm=1;this.fu=0;this.fn=0;this.f2q=0;this.rp=0;this.rpt=0;this.pfx=0;this.sr=0;this.srt=0;this.s3=0;this.inv=0;this.buf=null;this.cl=[];this.db=null;this.jb=0;this.jh=0;this.ph=null;this.bu=this.pbu||1;this.gd=100;this.gbt=99}
+constructor(ch,side){this.ch=ch;this.side=side;this.wins=0;this.ms=[0,0,0,0,0,0,0];/* 整場數據：傷害、最大連段、命中、防禦、必殺、奧義、招架反擊 */this.ai={t:0,mv:0,blk:0,act:null};if(ch.sc)this.sc=ch.sc;this.reset()}
+reset(){this.hr=0;this.x=this.side?W/2+170:W/2-170;this.y=GY;this.vx=0;this.vy=0;this.dir=this.side?-1:1;this.hp=this.ch.hp*(this.hm||1);this.lag=this.hp;this.mt=this.pmt||0;this.st='idle';this.t=0;this.atk=null;this.hit=false;this.stun=0;this.combo=0;this.cd=0;this.walk=0;this.flash=0;this.kt=0;this.kd=0;this.dt=0;this.dd=0;this.dcd=0;this.dcm=1;this.fu=0;this.fn=0;this.f2q=0;this.rp=0;this.rpt=0;this.pfx=0;this.sr=0;this.srt=0;this.s3=0;this.inv=0;this.buf=null;this.cl=[];this.db=null;this.jb=0;this.jh=0;this.ph=null;this.bu=this.pbu||1;this.gd=100;this.gbt=99}
 pick(i,g){
  const fw=this.dir>0?i.r:i.l,bk=this.dir>0?i.l:i.r,dn=i.d;
  // 簡易操作：路線已打中第一招時，連按攻擊鍵自動出路線的下一招（奧義也能輕鬆打出）
@@ -117,10 +117,10 @@ tryHit(o){
 getHit(src,a,px){
  if(this.st==='down'||this.st==='ko'||(this.st==='dash'&&this.inv>0)||(this.atk&&this.atk.inv&&this.t<=(this.atk.iv||this.atk.su+3)))return false;
  if(a.throw&&(this.y<GY||this.st==='hit'))return false;
- if(this.pf>0&&!a.throw&&this.y>=GY&&(this.st==='idle'||this.st==='walk'||this.st==='block')){this.pf=0;this.stun=0;this.st='idle';this.mt=Math.min(100,this.mt+(this.ch.pmg||8));G.hitstop=Math.max(G.hitstop,14);if(!NOFX){parryFx(this,px);achEv('parry',this)};return 'p'}
+ if(this.pf>0&&!a.throw&&this.y>=GY&&(this.st==='idle'||this.st==='walk'||this.st==='block')){this.pf=0;this.stun=0;this.st='idle';this.mt=Math.min(100,this.mt+(this.ch.pmg||8));G.hitstop=Math.max(G.hitstop,14);if(this.ms)this.ms[6]++;if(!NOFX){parryFx(this,px);achEv('parry',this)};return 'p'}
  if(this.st==='atk'&&this.atk&&this.atk.counter&&this.t>this.atk.su&&this.t<=this.atk.su+this.atk.ac&&!a.throw){
   const CD=this.atk.ctr||CTR; // 反擊招式可以自訂反打內容（例如鏡的萬華鏡是多段）
-  ctrFx(this);this.atk=Object.assign({key:'ctr'},CD);this.t=CD.su;this.hit=false;this.hc=0;this.hlt=CD.su;this.cl.push('ctr');this.dir=px>=this.x?1:-1;
+  ctrFx(this);if(this.ms)this.ms[6]++;this.atk=Object.assign({key:'ctr'},CD);this.t=CD.su;this.hit=false;this.hc=0;this.hlt=CD.su;this.cl.push('ctr');this.dir=px>=this.x?1:-1;
   if(Math.abs(src.x-this.x)<140&&src.st!=='ko'&&src.st!=='down'&&src.getHit(this,this.atk,this.x)){this.hit=true;this.hc=1}
   G.hitstop=Math.max(G.hitstop,10);return true}
  if(a.throw&&(a.key==='th'||a.key==='th2')&&((this.st==='atk'&&this.atk&&(this.atk.key==='th'||this.atk.key==='th2'))||(this.buf&&(this.buf.m==='th'||this.buf.m==='th2')&&this.buf.t>=5))){
@@ -134,10 +134,12 @@ getHit(src,a,px){
  if(!a.throw&&!mis&&this.st==='block'&&this.y>=GY&&this.dir*(px-this.x)>0){
   if(TUT&&this===p1)TUT.blk++;this.gd-=a.d*2.2*(a.gb?2:1);if(this.gd<=0){this.gd=60;this.stun=40;this.st='hit';this.vx=sgn*4;if(!NOFX){pp({x:this.x,y:this.y-150,vx:0,vy:-.6,l:50,m:50,txt:'防禦崩潰！',c:'#ff6b6b',text:1,big:1});P({ring:1,x:this.x,y:this.y-70,c:'#ff6b6b',l:18,rs:8,lw:7});sfx('gbrk',0,this.x)}G.hitstop=Math.max(G.hitstop,12);return true}if(a.drain)this.mt=Math.max(0,this.mt-a.drain);if(a.thru)passThru(src,this);
   if(a.gb){this.mt=Math.max(0,this.mt-10);if(!NOFX)pp({x:this.x,y:this.y-150,vx:0,vy:-.6,l:45,m:45,txt:'破防！',c:'#ff6b6b',text:1,big:1})}
-  this.hp=Math.max(1,this.hp-a.d*(a.ex?.2:.1)*(a.chip||1));this.stun=a.gb?28:9;this.vx=sgn*a.kb*.9*(this.ch.kbr||1);this.mt=Math.min(100,this.mt+3);
+  {const cp=Math.min(this.hp-1,a.d*(a.ex?.2:.1)*(a.chip||1));if(this.ms)this.ms[3]++;if(src.ms&&cp>0)src.ms[0]+=cp}this.hp=Math.max(1,this.hp-a.d*(a.ex?.2:.1)*(a.chip||1));this.stun=a.gb?28:9;this.vx=sgn*a.kb*.9*(this.ch.kbr||1);this.mt=Math.min(100,this.mt+3);
   spark(this.x+this.dir*24,this.y-85,'#7ec8ff',8);if(!NOFX){P({t:'sh',x:this.x+this.dir*26,y:this.y-70,dir:this.dir,c:'#7ec8ff',l:12,g:0,dr:1});guardFx(this,a)}sfx(a.d>12||a.ex?'blkH':'block',0,this.x);G.hitstop=Math.max(G.hitstop,3);return true}
  const ct=this.st==='atk'&&this.atk&&this.t<=this.atk.su&&!a.throw,pun=this.st==='atk'&&this.atk&&this.t>this.atk.su+this.atk.ac&&!a.throw,dm=a.d*Math.max(.4,1-.12*this.combo)*(ct?1.3:pun?1.2:1)*(src.pw>0?1.25:1)*(a.mk?(this.ch.pr||1):1)*(src.wk>0?.75:1)*(src.sm?.85:1)*(src.sdm||1)*(src.rv?1.1:1)*(a.fin&&src.pfd?src.pfd:1)*(G.mu&8?1.7:1)*(G.mu&32?.6:1)*(src.ch.rg&&src.hp<src.ch.hp*(src.hm||1)*.35?1.3:1),last=!a.hits||(src.hc||0)+1>=a.hits;if(pun&&!NOFX)pp({x:this.x,y:this.y-150,vx:0,vy:-.6,l:55,m:55,txt:'確反！',c:'#ff4d6d',text:1,big:1});if(ct){pp({x:this.x,y:this.y-150,vx:0,vy:-.6,l:55,m:55,txt:'COUNTER!',c:'#ff7a3d',text:1,big:1})}
- this.jh=0;this.rp=0;this.rpt=0;this.sr=0;this.srt=0;this.hp-=dm; // 被打中：自己的奧義路線重算
+ this.jh=0;this.rp=0;this.rpt=0;this.sr=0;this.srt=0;const fa=!src.hr&&!this.hr;this.hp-=dm; // 被打中：自己的奧義路線重算
+ if(src.ms){const S=src.ms;S[0]+=dm;S[2]++;if(this.combo+1>S[1])S[1]=this.combo+1;if(last&&a.fin)S[5]++;else if(last&&(a.ex||a.type==='proj'||a.type==='strike'||/^(sp|asp|dsp)/.test(a.key||'')))S[4]++}src.hr=(src.hr|0)+1; // 整場數據
+ if(fa&&!NOFX&&!a.fin)firstFx(src,this); // 先制：這回合第一次打中
 if(src.pls&&src.hp>0)src.hp=Math.min(src.ch.hp*(src.hm||1),src.hp+dm*src.pls);if(this.pth&&src.hp>1)src.hp=Math.max(1,src.hp-dm*this.pth);if(G.mu&16&&src.hp>0)src.hp=Math.min(src.ch.hp*(src.hm||1),src.hp+dm*.35);this.cd+=dm;this.combo++;if(this.combo>=10&&!NOFX)achEv('combo',{src,n:this.combo});if(G.mode===3&&this===p2&&src===p1)trHit(a,this.combo);this.stun=Math.max(10,a.st-Math.min(8,Math.max(0,this.combo-4)*2))+(pun?4:0);this.st='hit';this.atk=null;this.flash=5;if(a.rev)this.x=Math.max(50,Math.min(W-50,2*px-this.x));this.vx=(this.x>=px?1:-1)*(a.mkb!==undefined&&!last?a.mkb:a.kb)*(this.ch.kbr||1);if(a.su&&a.kb>0&&(this.x<=42||this.x>=W-42))src.vx=-sgn*Math.min(7,a.kb*.7);
  if(a.psn){this.pz=Math.max(this.pz||0,a.psn);this.pzc=0}if(a.burn){this.pz=Math.max(this.pz||0,a.burn);this.pzc=1}
  if(a.wk)this.wk=Math.max(this.wk||0,a.wk);if(a.sl)this.sl=Math.max(this.sl||0,a.sl);if(a.drain)this.mt=Math.max(0,this.mt-a.drain);

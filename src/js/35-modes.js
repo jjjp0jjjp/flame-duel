@@ -46,7 +46,7 @@ function chainTip(){
  if(TOWER)return towerTip();
  if(BOSSF)return bossTip();
  if(SURV)return SURV.done?'最佳紀錄已保存　按 Enter 回選單':'勝利！按 Enter 繼續（回復 25% 體力）';
- return'按 Enter 或點擊畫面回到選單'}
+ return plainOver()?(matchMedia('(pointer:coarse)').matches?'◀ 點左邊再戰　　　　點右邊回選單 ▶':'◀ 再戰（Enter）　　　　回選單（Esc）▶'):'按 Enter 或點擊畫面回到選單'}
 function chainEnd(){if(SURV)G.diff=SURV.d0;TEAM=null;SURV=null;dailyEnd();towerEnd();bossEnd();G.ft=0;dailyCard();towerCard();bossCard()}
 function chainHud(){
  if(G.phase==='menu')return;ctx.save();ctx.textAlign='center';ctx.font='bold 14px '+FONT;

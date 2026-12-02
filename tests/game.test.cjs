@@ -577,6 +577,19 @@ const ok = (name, cond, detail) => {
   ok('音效：分層音效全部合成正常', !sxr.bad.length && sxr.el, sxr.n + ' 個' + (sxr.bad.length ? '  有問題：' + sxr.bad.join(',') : ''));
   ok('打擊感：命中停頓時火花照常播放、角色定格', sxr.adv);
 
+  // ---- 結算與再戰：整場數據有累積、比賽結束可直接再戰（同角色、數據歸零）、決勝局顯示 FINAL ROUND
+  const rsr = await pg.evaluate(() => {
+    const H0 = human; sel[0] = 0; sel[1] = 12; G.stage = 1; G.diff = 2; startGame(1); G.vs = 0; human = (k) => (k === K1 ? aiInput(p1, p2) : NI);
+    let n = 0; while (G.phase !== 'over' && n++ < 40000) step();
+    const ms = [p1.ms.slice(), p2.ms.slice()], sane = ms.every((m) => m[0] > 0 && m[1] >= 1 && m[2] >= m[1]) && ms[0][2] + ms[1][2] > 5, plain = plainOver();
+    rematch(); const re = G.phase !== 'over' && G.mode === 1 && chi(p1.ch) === 0 && chi(p2.ch) === 12 && p1.ms.every((v) => v === 0) && p2.ms.every((v) => v === 0);
+    p1.wins = 1; p2.wins = 1; startRound(); const fin = G.msg === 'FINAL ROUND'; p1.wins = 0; p2.wins = 0; startRound(); const r1 = G.msg !== 'FINAL ROUND';
+    human = H0; toMenu(); return { sane, plain, re, fin: fin && r1, ms };
+  });
+  ok('結算：整場數據有累積（傷害、連段、命中）', rsr.sane, JSON.stringify(rsr.ms.map((m) => m.map(Math.round))));
+  ok('結算：比賽結束可直接再戰（同角色、數據歸零）', rsr.plain && rsr.re);
+  ok('決勝局顯示 FINAL ROUND', rsr.fin);
+
   // ---- 連段挑戰
   const tr = await pg.evaluate(() => {
     const KM = { lp: ['lp'], hp: ['hp'], lk: ['lk'], hk: ['hk'], jab: ['f', 'lp'], lunge: ['f', 'hp'], push: ['f', 'lk'], spin: ['f', 'hk'], flip: ['b', 'hk'], upper: ['d', 'lp'], sweep: ['d', 'lk'], dlk: ['d', 'lk'], dhp: ['d', 'hp'], blp: ['b', 'lp'], bhp: ['b', 'hp'], sp: ['sp'], sp2: ['f', 'sp'], sp3: ['b', 'sp'], ex: ['d', 'sp'], ap: ['lp'], ak: ['lk'], asp: ['sp'] };

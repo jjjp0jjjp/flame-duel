@@ -153,23 +153,24 @@ addEventListener('keydown',e=>{if(KCAP){e.preventDefault();kcapDone(e.code);retu
  if(G.vs>0&&G.mode!==4&&(e.code==='Enter'||e.code==='Space'))G.vs=1;
  if(e.code==='Enter'&&RP&&RP.end){toMenu();return}
  if(e.code==='KeyR'&&G.phase==='over'&&REC&&!bound(e.code))rpCopy();
- if(e.code==='Escape'&&G.phase==='over'&&(ARC||TEAM||SURV||TOWER||DAILY||BOSSF)){toMenu();return}
+ if(e.code==='Escape'&&G.phase==='over'&&(ARC||TEAM||SURV||TOWER||DAILY||BOSSF||plainOver())){toMenu();return}
  if(G.phase==='over'&&(e.code==='ArrowLeft'||e.code==='KeyA'||e.code==='ArrowRight'||e.code==='KeyD')&&netPick(e.code==='ArrowLeft'||e.code==='KeyA'?-1:1))return;
- if(e.code==='Enter'&&G.phase==='over'&&!NET.watch){if(G.mode===4&&NET.on)netRematch();else chainNext()}
+ if(e.code==='Enter'&&G.phase==='over'&&!NET.watch){if(G.mode===4&&NET.on)netRematch();else if(plainOver())rematch();else chainNext()}
  if(e.code==='KeyQ'&&G.pause&&!bound(e.code)){G.pause=false;toMenu()}
+ if(e.code==='KeyR'&&G.pause&&!bound(e.code)&&plainMode()&&G.mode!==4){G.pause=false;rematch()}
  if(e.code==='KeyM'&&!bound(e.code))mute=!mute;
 });
 addEventListener('keyup',e=>{keys[e.code]=0});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;if(G.phase==='fight'&&G.mode!==4)G.pause=true});
-cv.addEventListener('pointerdown',e=>{if(G.phase==='over'&&!NET.watch){if(G.mode===4&&NET.on){const r=cv.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width;if(fx<.22&&netPick(-1))return;if(fx>.78&&netPick(1))return;netRematch()}else chainNext()}});
+cv.addEventListener('pointerdown',e=>{if(G.phase==='over'&&!NET.watch){if(G.mode===4&&NET.on){const r=cv.getBoundingClientRect(),fx=(e.clientX-r.left)/r.width;if(fx<.22&&netPick(-1))return;if(fx>.78&&netPick(1))return;netRematch()}else if(plainOver()){const r=cv.getBoundingClientRect();(e.clientX-r.left)/r.width<.5?rematch():toMenu()}else chainNext()}});
 document.querySelectorAll('#pad button').forEach(b=>{
  const ks=b.dataset.k.split(','),on=e=>{e.preventDefault();ks.forEach(k=>{keys[k]=1;pend[k]=1})},off=()=>{ks.forEach(k=>keys[k]=0)};
  b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,off));
  b.addEventListener('contextmenu',e=>e.preventDefault());
 });
 const $=id=>document.getElementById(id),DF=['簡單','普通','困難'];
-function rec(win){try{const r=JSON.parse(localStorage.getItem('fd_rec')||'{}');win?r.w=(r.w||0)+1:r.l=(r.l||0)+1;localStorage.setItem('fd_rec',JSON.stringify(r))}catch(e){}}
-function lab(){try{const r=JSON.parse(localStorage.getItem('fd_rec')||'{}');$('rec').textContent='單人戰績：'+(r.w||0)+' 勝 '+(r.l||0)+' 敗'+arcInfo()+survInfo()}catch(e){}if(THUMB.length)selUI()}
+function rec(win){try{const r=JSON.parse(localStorage.getItem('fd_rec')||'{}');win?r.w=(r.w||0)+1:r.l=(r.l||0)+1;r.s=win?(r.s||0)+1:0;r.b=Math.max(r.b||0,r.s);localStorage.setItem('fd_rec',JSON.stringify(r))}catch(e){}} // s＝目前連勝、b＝最佳連勝
+function lab(){try{const r=JSON.parse(localStorage.getItem('fd_rec')||'{}');$('rec').textContent='單人戰績：'+(r.w||0)+' 勝 '+(r.l||0)+' 敗'+(r.b?'（最佳連勝 '+r.b+'）':'')+arcInfo()+survInfo()}catch(e){}if(THUMB.length)selUI();if(G.phase==='menu')pickSave()}
 $('b1').onclick=()=>{snd(500,.1);startGame(1)};$('b2').onclick=()=>{snd(500,.1);startGame(2)};$('b3').onclick=()=>{snd(500,.1);startGame(3)};
 $('b4').onclick=()=>{snd(500,.1);$('net').style.display='block';$('net').scrollIntoView&&$('net').scrollIntoView({block:'nearest'})};
 // 觸感回饋：手把震動（Chrome 等支援 vibrationActuator 的瀏覽器）與手機震動（觸控按鈕顯示時）。
