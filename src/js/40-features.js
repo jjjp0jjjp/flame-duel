@@ -46,9 +46,7 @@ function makeStageThumbs(){const rs=RS;RS=1;STG.forEach((S,k)=>{STH[k]=makeBg(S,
 // 預覽：選單開著時，在（被選單蓋住的）主畫布上畫角色，再複製到預覽框；輪流顯示出場與勝利姿勢
 function menuTick(){
  if(G.phase!=='menu'||$('menu').style.display==='none')return;
- PVF++;const i=selUI.hv>=0?selUI.hv:sel[PT],ch=CH[i],f0=G.frame;G.frame=PVF;
- ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,300,340);portrait(ch,PVF%360<180?'intro':'win',150,320,1.7,1);ctx.restore();G.frame=f0;
- const pc=$('pv').getContext('2d'),g=pc.createRadialGradient(150,200,10,150,200,200);g.addColorStop(0,ch.col+'66');g.addColorStop(1,'#0b0b1e');pc.fillStyle=g;pc.fillRect(0,0,300,340);pc.drawImage(cv,0,0,300,340,0,0,300,340);
+ PVF++;const f0=G.frame;G.frame=PVF;vsDraw();G.frame=f0; // VS 對峙展示（44-ui.js）
 }
 $('ptabs').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{PT=+b.dataset.p;selUI.p2=1;lab()});
 $('rnd').onclick=()=>{sel[PT]=Math.random()*CH.length|0;snd(700,.08,'triangle',.05);lab()};
@@ -299,15 +297,25 @@ function helpRender(){
 }
 helpRender();
 function pauseScreen(){
- ctx.save();ctx.fillStyle='#000c';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='900 46px '+FONT;ctx.fillText('暫停',W/2,70);
+ ctx.save();ctx.fillStyle='#000c';ctx.fillRect(0,0,W,H);ctx.textAlign='center';
+ // 街機畫風：斜體金色標題、金框面板、底部按鍵提示膠囊
+ if(ART){ctx.globalAlpha=.06;ctx.strokeStyle='#fff';ctx.lineWidth=2;for(let x=-H;x<W;x+=26){ctx.beginPath();ctx.moveTo(x,H);ctx.lineTo(x+H*.47,0);ctx.stroke()}ctx.globalAlpha=1;
+  para(56,W-56,92,H-150,14);ctx.fillStyle='rgba(10,10,28,.9)';ctx.fill();ctx.strokeStyle=GOLD;ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=GOLD;ctx.fillRect(70,92,W-140,3);
+  ctx.save();ctx.translate(W/2,66);ctx.transform(1,0,-.2,1,0,0);ctx.font='italic 900 50px '+FONT;ctx.lineJoin='round';ctx.lineWidth=10;ctx.strokeStyle='#120400';ctx.strokeText('暫停 PAUSE',0,0);ctx.fillStyle=vgrad(-40,48,['#fffbe0','#ffd21a','#ff8a1a','#c0200a']);ctx.fillText('暫停 PAUSE',0,0);ctx.restore()}
+ else{ctx.fillStyle='#fff';ctx.font='900 46px '+FONT;ctx.fillText('暫停',W/2,70)}
  const k=j=>KN(0,j),L=[
   [k(4)+' 輕拳　'+k(5)+' 重拳　'+k(6)+' 輕腳　'+k(7)+' 重腳　'+k(8)+' 必殺　'+k(9)+' 投技　雙擊方向 衝刺','#fff'],
   ['↓+重腳 掃堂腿（下段）　←+投技 背摔　↓+必殺 超必殺（100 氣）　↓+投技 第六必殺　中段要站著擋、下段要蹲著擋','#fff'],
   ['連段：輕→重→必殺→超必殺；同一連段每招只能用一次；命中後可衝刺或跳躍取消；輕拳＋重拳＋輕腳 迅移取消（50 氣）','#cfd2ff'],['','#fff']];
  const who=[p1].concat(G.mode===2&&p2.ch!==p1.ch?[p2]:[]);
  who.filter(f=>!f.ch.boss).forEach(f=>{const i=chi(f.ch);const cl=cmdList(f.ch).map(x=>x[0]+' '+x[1].replace(/（.*）/,''));L.push([f.ch.n+' 基本技：'+basicList(f.ch).map(x=>x[0]+' '+x[1].replace(/（.*）/,'')).join('　'),f.ch.col]);L.push([cl.slice(0,6).join('　'),f.ch.col]);L.push([cl.slice(6).join('　'),f.ch.col]);L.push([spList(i).map(x=>x[0]+' '+x[1].replace(/（.*）/,'')).join('　'),f.ch.col]);L.push(['連段奧義：'+routeText(i)+'　'+route2Text(i),'#ffd27a']);L.push(['被動：'+CHM[i].p,f.ch.col2])});
- L.push(['','#fff'],['按 P 或 Esc 繼續　'+(plainMode()?'按 R 重新開始　':'')+'按 Q 回到選單　F2 判定框'+(G.hb?'（開）':''),'#ffe14d']);
- const lh=Math.min(30,(H-128)/L.length);ctx.font=(lh<25?'13px ':'15px ')+FONT;L.forEach((l,i)=>{ctx.fillStyle=l[1];ctx.fillText(l[0],W/2,116+i*lh)});ctx.restore();
+ const KP=[['P／Esc','繼續']].concat(plainMode()?[['R','重新開始']]:[],[['Q','回到選單'],['F2','判定框'+(G.hb?'（開）':'')]]);
+ if(!ART)L.push(['','#fff'],[KP.map(k=>'按 '+k[0]+' '+k[1]).join('　'),'#ffe14d']);
+ const lh=Math.min(30,(ART?H-180:H-128)/L.length);const fz=lh<25?13:15;L.forEach((l,i)=>{ctx.font=fz+'px '+FONT;const tw=ctx.measureText(l[0]).width,mw=W-150;if(tw>mw)ctx.font=Math.floor(fz*mw/tw)+'px '+FONT;ctx.fillStyle=l[1];ctx.fillText(l[0],W/2,(ART?124:116)+i*lh)});
+ if(ART){ctx.font='bold 14px '+FONT;const ws=KP.map(k=>ctx.measureText(k[0]).width+ctx.measureText(k[1]).width+34);let x=W/2-(ws.reduce((a,b)=>a+b,0)+(KP.length-1)*14)/2;const y=H-44;
+  KP.forEach((k,i)=>{const w=ws[i],kw=ctx.measureText(k[0]).width+14;para(x,x+w,y-15,26,6);ctx.fillStyle='#14162c';ctx.fill();ctx.strokeStyle=GOLD;ctx.lineWidth=1.5;ctx.stroke();para(x,x+kw,y-15,26,6);ctx.fillStyle=vgrad(y-15,26,['#fff6a8','#ffb020']);ctx.fill();
+   ctx.textAlign='left';ctx.fillStyle='#2a1400';ctx.fillText(k[0],x+8,y+3);ctx.fillStyle='#fff';ctx.fillText(k[1],x+kw+10,y+3);x+=w+14})}
+ ctx.restore();
 }
 function drawBoxes(){
  ctx.save();ctx.lineWidth=2;

@@ -40,7 +40,7 @@ function achEv(t,x){
  if(t==='tower'&&x>=10)achGet('tower10');
  if(t==='daily')achGet('daily');
 }
-function achLabel(){const b=$('bach');if(b)b.textContent='🏆 成就 '+ACH.filter(a=>ACS.u[a[0]]).length+'／'+ACH.length}
+function achLabel(){const b=$('bach');if(!b)return;const t='成就 '+ACH.filter(a=>ACS.u[a[0]]).length+'／'+ACH.length,sp=b.querySelector('span');if(sp)sp.textContent=t;else b.textContent='🏆 '+t}
 function achPanel(){const d=document.createElement('div');d.id='tpick';
  d.innerHTML='<div class="tp" style="width:min(620px,94vw);max-width:none"><b>成就（'+ACH.filter(a=>ACS.u[a[0]]).length+'／'+ACH.length+'）</b><div class="achl">'+ACH.map(([id,n,ds])=>{const u=ACS.u[id],p=id==='parry10'?' （'+Math.min(10,ACS.n.parry||0)+'／10）':id==='rc20'?' （'+Math.min(20,ACS.n.rc||0)+'／20）':id==='allchar'?' （'+ACS.w.length+'／'+CH.length+'）':id==='finall'?' （'+(ACS.f||[]).length+'／'+CH.length+'）':'';return'<div class="'+(u?'on':'')+'"><b>'+(u?'🏆':'🔒')+' '+n+'</b><small>'+ds+p+'</small></div>'}).join('')+'</div><div class="row"><button id="achx">關閉</button></div></div>';
  document.body.appendChild(d);$('achx').onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove()}}
