@@ -564,6 +564,19 @@ const ok = (name, cond, detail) => {
   });
   for (const [k, v] of Object.entries(mech)) ok('機制：' + { parry: '精準招架', punish: '確反加傷', tech: '受身與強制倒地', wall: '撞牆反彈', burst: '爆氣', guard: '防禦崩潰', simple: '簡易操作輔助連段', rc: '迅移取消', hazard: '場景機關（火山、雪原、強風、鐘聲）', hazard2: '新場景機關（月台通電、神殿符文）與回滾一致', art: '街機／經典畫風繪製', calm: '減少閃光', dashcd: '衝刺冷卻（衝刺取消冷卻較長）', mutators: '突變規則（低重力、玻璃大砲、吸血、持久戰、劇毒、狂熱）', daily: '每日挑戰（同一天題目固定）', mutators2: '突變規則（逆轉、天氣多變）', aipt: '電腦性格（預設、指定、隨機）', style: '角色流派（體力、速度、招式覆寫）' }[k], v);
 
+  // ---- 打擊感與音效：每個音效都合成得出來（沒有 NaN、峰值有正規化），命中停頓時火花照常前進、角色定格
+  const sxr = await pg.evaluate(() => {
+    const bad = [];
+    for (const n in SX) { const d = sxMake(SX[n], sxHash(n), 44100); let pk = 0, fin = d.length > 0; for (let i = 0; i < d.length; i++) { if (!isFinite(d[i])) fin = false; pk = Math.max(pk, Math.abs(d[i])) } if (!fin || pk < .85 || pk > .95) bad.push(n) }
+    const el = SXEL.every((e) => !e || SX['e_' + e]);
+    const nf = NOFX; NOFX = 0; sel[0] = 0; sel[1] = 1; startGame(2); G.vs = 0; while (G.phase !== 'fight') step();
+    parts = []; const p = P({ t: 'sb', x: 100, y: 100, c: '#fff', l: 10, s: 40, rot: 0, k: [1, 1, 1], g: 0, dr: 1 }); const x0 = p1.x, t0 = p1.t; G.hitstop = 5; step(); step();
+    const adv = p.l === 8 && G.hitstop === 3 && p1.x === x0 && p1.t === t0; NOFX = nf; parts = []; toMenu();
+    return { bad, el, adv, n: Object.keys(SX).length };
+  });
+  ok('音效：分層音效全部合成正常', !sxr.bad.length && sxr.el, sxr.n + ' 個' + (sxr.bad.length ? '  有問題：' + sxr.bad.join(',') : ''));
+  ok('打擊感：命中停頓時火花照常播放、角色定格', sxr.adv);
+
   // ---- 連段挑戰
   const tr = await pg.evaluate(() => {
     const KM = { lp: ['lp'], hp: ['hp'], lk: ['lk'], hk: ['hk'], jab: ['f', 'lp'], lunge: ['f', 'hp'], push: ['f', 'lk'], spin: ['f', 'hk'], flip: ['b', 'hk'], upper: ['d', 'lp'], sweep: ['d', 'lk'], dlk: ['d', 'lk'], dhp: ['d', 'hp'], blp: ['b', 'lp'], bhp: ['b', 'hp'], sp: ['sp'], sp2: ['f', 'sp'], sp3: ['b', 'sp'], ex: ['d', 'sp'], ap: ['lp'], ak: ['lk'], asp: ['sp'] };

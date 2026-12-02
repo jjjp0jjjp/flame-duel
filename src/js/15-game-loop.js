@@ -18,7 +18,7 @@ function step(){
  if(G.mode===4){d1=dec(NET.inp[0],pv1);d2=dec(NET.inp[1],pv2)}
  if(G.vs>0){G.vs--;if(G.vs===0)sfx('round');return}
  G.si=(G.si|0)+1;
- if(G.hitstop>0){G.hitstop--;if(G.phase==='fight'){const bf=(p,i)=>{if(G.tag&&i.th&&(i.lk||i.hk))return;if(p.rcIn(i))p.rcq=1;const m=p.pick(i,p.y>=GY);if(m)p.setBuf(m);if(i.u&&!p.pu)p.jb=8;p.pu=i.u;if(i.dash)p.db={d:i.dash,t:8}};const ab=inputs(1);bf(p1,ab[0]);if(ab[1])bf(p2,ab[1])}return}
+ if(G.hitstop>0){G.hitstop--;partStep();if(G.phase==='fight'){const bf=(p,i)=>{if(G.tag&&i.th&&(i.lk||i.hk))return;if(p.rcIn(i))p.rcq=1;const m=p.pick(i,p.y>=GY);if(m)p.setBuf(m);if(i.u&&!p.pu)p.jb=8;p.pu=i.u;if(i.dash)p.db={d:i.dash,t:8}};const ab=inputs(1);bf(p1,ab[0]);if(ab[1])bf(p2,ab[1])}return}
  G.frame++;G.shake*=.88;if(G.mt>0)G.mt--;
  if(G.phase==='ko'&&G.frame%2)return;
  let i1=NI,i2=NI;
@@ -33,14 +33,13 @@ function step(){
   if(p.ret&&p.life===p.ret){p.vx=-p.vx;p.rb=1}if(p.rb&&Math.abs(p.x-p.own.x)<28)p.life=0;if(p.cool>0)p.cool--;if(p.hm){const tg=ps?p1:p2,dy=(tg.y-70)-p.y;p.vy=Math.max(-2.5,Math.min(2.5,(p.vy||0)+(dy>0?.12:-.12)))}
   const t=ps?p1:p2,r=p.big?28:14,bx=p.strike?[p.x-26,0,p.x+26,GY]:p.wl?[p.x-16,GY-110,p.x+16,GY]:[p.x-r,p.y-r,p.x+r,p.y+r];
   if(p.life>0&&!(p.cool>0)&&t.st!=='ko'&&ov(bx,hurt(t))&&t.getHit(p.own,p.a,p.strike?p.own.x:p.x)){if(p.ph>1){p.ph--;p.cool=8}else{p.life=0;projEnd(p);if(p.big)ring(p.x,p.y,'#ffe14d')}}
-  for(const q of projs)if(q!==p&&sideOf(q.own)!==ps&&!p.strike&&!q.strike&&Math.abs(q.x-p.x)<24&&Math.abs(q.y-p.y)<40&&p.life>0&&q.life>0){if(!p.big&&!p.wl)p.life=0;if(!q.big&&!q.wl)q.life=0;spark(p.x,p.y,'#fff',16);ring(p.x,p.y,'#fff');snd(200,.15,'sawtooth',.05,60)}
+  for(const q of projs)if(q!==p&&sideOf(q.own)!==ps&&!p.strike&&!q.strike&&Math.abs(q.x-p.x)<24&&Math.abs(q.y-p.y)<40&&p.life>0&&q.life>0){if(!p.big&&!p.wl)p.life=0;if(!q.big&&!q.wl)q.life=0;spark(p.x,p.y,'#fff',16);ring(p.x,p.y,'#fff');sfx('clash',0,p.x)}
   if(p.x<-40||p.x>W+40)p.life=0;
  }
  projs=projs.filter(p=>p.life>0);
  if((G.phase==='ko'||G.phase==='over')&&G.win>=0){const w=G.win?p2:p1;if(w.y>=GY&&(w.st==='idle'||w.st==='walk'||w.st==='block')){w.st='win';w.kt=0;w.vx=0}}
- if(!NOFX){for(const p of parts){if(!p.ring){p.x+=p.vx;p.y+=p.vy;p.vy+=p.text?0:(p.g===undefined?.25:p.g);p.vx*=(p.dr||.97);if(p.grow)p.s+=p.grow;if(p.vr)p.rot+=p.vr}p.l--}
- parts=parts.filter(p=>p.l>0);
- const dd=Math.abs(p1.x-p2.x);let tz=Math.min(1.3,Math.max(1,640/(dd+260))),tcx=(p1.x+p2.x)/2;
+ partStep();
+ if(!NOFX){const dd=Math.abs(p1.x-p2.x);let tz=Math.min(1.3,Math.max(1,640/(dd+260))),tcx=(p1.x+p2.x)/2;
  // 街機畫風：超必殺發動時推近到發動者、KO 時推近到倒下的一方（只影響畫面）
  if(ART&&!NOFX){const fc=camFocus();if(fc){tz=Math.max(tz,fc.z);tcx=fc.x}}
  G.cam.z+=(tz+(G.pz||0)-G.cam.z)*.15;G.pz=(G.pz||0)*.85;G.cam.cx+=(tcx-G.cam.cx)*.12}
@@ -57,4 +56,6 @@ function step(){
   }
  }
 }
-
+// 粒子（火花、煙、光芒等純視覺）每格前進；命中停頓時角色定格，但火花照常播放（不會卡在第一格）
+function partStep(){if(NOFX)return;for(const p of parts){if(!p.ring){p.x+=p.vx;p.y+=p.vy;p.vy+=p.text?0:(p.g===undefined?.25:p.g);p.vx*=(p.dr||.97);if(p.grow)p.s+=p.grow;if(p.vr)p.rot+=p.vr}p.l--}
+ parts=parts.filter(p=>p.l>0)}

@@ -70,8 +70,31 @@ function impactFrame(){const now=performance.now(),ia=now-(G.ifAt||-1e9);if(ia<0
  for(const g of[p1,p2])drawF(Object.assign({},g,{tint:'#120c16',lo:1,rk:g,ns:1,tr:[],lt:-9,mt:0,flash:0,pz:0,wk:0,sl:0,pw:0}))}
 // 汗滴／水花：沿速度方向拉長的亮白水滴
 function dropDraw(p,al){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.fillStyle='rgba(225,240,255,'+(al*.9).toFixed(2)+')';ctx.beginPath();ctx.ellipse(0,0,p.s*2,p.s*.85,0,0,6.3);ctx.fill();ctx.fillStyle='rgba(255,255,255,'+al.toFixed(2)+')';ctx.beginPath();ctx.arc(p.s*.6,-p.s*.25,p.s*.35,0,6.3);ctx.fill();ctx.restore()}
-function impact(x,y,c,big,dir){if(NOFX)return;if(big)for(let i=0;i<7;i++)P({t:'fn',x:x+dir*6,y:y-10+Math.random()*12,vx:dir*(1.5+Math.random()*5),vy:-1.5-Math.random()*4,g:.32,dr:.97,l:18+Math.random()*12|0,s:1.2+Math.random()*1.8,draw:dropDraw});const n=big?12:9,k=[];for(let i=0;i<n;i++)k.push(.55+Math.random()*.45);P({t:'sb',x:x+dir*6,y,c,l:big?9:7,s:big?74:46,rot:Math.random()*6.28,k,g:0,dr:1});
+// 命中火花（依輕／中／重／超必殺分 4 級）：中心白光、往攻擊方向噴的火星、星芒、光痕，中段以上加一圈往前推的衝擊波
+function impact(x,y,c,tier,dir){if(NOFX)return;const big=tier>=2;
+ if(big)for(let i=0;i<7;i++)P({t:'fn',x:x+dir*6,y:y-10+Math.random()*12,vx:dir*(1.5+Math.random()*5),vy:-1.5-Math.random()*4,g:.32,dr:.97,l:18+Math.random()*12|0,s:1.2+Math.random()*1.8,draw:dropDraw});
+ const n=big?12:9,k=[];for(let i=0;i<n;i++)k.push(.55+Math.random()*.45);P({t:'sb',x:x+dir*6,y,c,l:[8,9,11,13][tier],s:[42,54,74,92][tier],rot:Math.random()*6.28,k,g:0,dr:1});
+ P({t:'fn',x:x+dir*4,y,l:big?5:4,g:0,dr:1,s:[15,20,30,42][tier],c,draw:coreDraw});
+ const m=CALM?3:[5,7,10,14][tier];for(let i=0;i<m;i++){const a=(dir>0?0:Math.PI)+rr_(-.6,.6),sp=rr_(7,12)+tier*2;P({t:'sk',x:x+dir*4,y:y+rr_(-6,6),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:rnd(6,11),c:i%3?'#ffffff':c,g:.1,dr:.84})}
+ if(tier)P({t:'fn',x:x+dir*10,y,dir,l:big?12:9,g:0,dr:1,s:tier,c,draw:swDraw});
  for(let i=0;i<(big?4:2);i++)slh(x+dir*rr_(0,20),y+rr_(-14,14),(dir>0?0:Math.PI)+rr_(-.35,.35),rr_(60,110),'#ffffff',7)}
+// 中心白光：前 1～2 格最亮，帶角色色的光暈
+function coreDraw(p,al){const r=p.s*(1.25-.35*al);glow(p.x,p.y,r*2.4,p.c,al*(CALM?.5:1));ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,al*1.3)*(CALM?.5:1);ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(p.x,p.y,r*.55*al+2,0,6.3);ctx.fill();ctx.restore()}
+// 衝擊波：直立的橢圓環沿攻擊方向推出去（重擊兩圈）
+function swDraw(p,al){const pr=1-al,s=p.s,w=CALM?.5:1;ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+ for(let j=0;j<(s>=2?2:1);j++){const q=Math.max(0,pr-j*.18)/(1-j*.18);if(q<=0)continue;const cx=p.x+p.dir*q*(24+s*12),rx=(5+q*12)*(1+s*.25),ry=(18+q*44)*(1+s*.22)*(j?.75:1),a2=(1-q)*w;
+  ctx.beginPath();ctx.ellipse(cx,p.y,rx,ry,0,p.dir>0?-1.35:1.79,p.dir>0?1.35:4.49);ctx.strokeStyle=p.c;ctx.globalAlpha=a2*.35;ctx.lineWidth=9+s*2;ctx.stroke();ctx.strokeStyle='#ffffff';ctx.globalAlpha=a2;ctx.lineWidth=2+s*.6;ctx.stroke()}
+ ctx.restore()}
+// 擋住：藍白火星往攻擊方彈回、中心小白光
+function guardFx(f,a){const x=f.x+f.dir*26,y=f.y-82,h=a.d>12||a.ex;P({t:'fn',x,y,l:3,g:0,dr:1,s:h?18:12,c:'#7ec8ff',draw:coreDraw});
+ for(let i=0;i<(CALM?2:h?8:5);i++){const an=(f.dir>0?0:Math.PI)+rr_(-.9,.9),sp=rr_(5,10);P({t:'sk',x,y:y+rr_(-10,10),vx:Math.cos(an)*sp,vy:Math.sin(an)*sp-1,l:rnd(6,10),c:i%2?'#ffffff':'#7ec8ff',g:.2,dr:.85})}
+ kick(-f.dir*(h?2.2:1.2),0)}
+// 倒地：身體砸地揚起兩側塵土＋畫面往下頓一下
+function downFx(f){for(const s of[-1,1])for(let i=0;i<(CALM?2:4);i++)P({t:'sm',x:f.x+s*rr_(6,36),y:GY-6-rr_(0,8),vx:s*rr_(.8,2.6),vy:-rr_(.1,.7),l:rnd(22,34),s:rr_(7,13),c:'#a89a8a',g:-.01,dr:.93,grow:.55});kick(0,3.5)}
+// 鏡頭頓挫：命中時畫面往攻擊方向推一下再彈回（只影響畫面；減少閃光模式下幅度降低）
+const CKICK={x:0,y:0,t:-1e9};
+function kick(x,y){if(NOFX)return;const now=performance.now(),q=now-CKICK.t<120?.5:0;CKICK.x=x+CKICK.x*q;CKICK.y=y+CKICK.y*q;CKICK.t=now}
+function camKick(){const e=performance.now()-CKICK.t;if(e<0||e>=170)return;const u=e/170,k=(1-u)*(1-u)*Math.cos(u*Math.PI*1.6)*(CALM?.3:1);ctx.translate(CKICK.x*k,CKICK.y*k)}
 function drawStar(p,al){const pr=1-al,R=p.s*(.5+.6*Math.min(1,pr*2.2))*(CALM?.6:1),n=p.k.length;if(CALM)al*=.5;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.globalCompositeOperation='lighter';
  const star=(rs,ri)=>{ctx.beginPath();for(let i=0;i<n*2;i++){const a=i/(n*2)*6.283,r=i%2?ri:rs*p.k[i>>1];i?ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r):ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath()};
  ctx.globalAlpha=al;star(R,R*.3);ctx.fillStyle=p.c;ctx.fill();ctx.globalAlpha=Math.min(1,al*1.4);star(R*.62,R*.2);ctx.fillStyle='#ffffff';ctx.fill();ctx.restore()}

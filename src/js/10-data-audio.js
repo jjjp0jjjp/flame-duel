@@ -81,24 +81,18 @@ function makeBg(S,flat){
 const keys={};let mute=false,AC;
 const VOL={all:.8,mus:.7,sfx:.9};try{Object.assign(VOL,JSON.parse(localStorage.getItem('fd_vol')||'{}'))}catch(e){}
 let BUS=null,NB=null,MUS=0;
-function ac(){AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();if(!BUS){const mk=()=>AC.createGain();BUS={all:mk(),mus:mk(),sfx:mk()};BUS.mus.connect(BUS.all);BUS.sfx.connect(BUS.all);BUS.all.connect(AC.destination);setVol()}return AC}
-function setVol(){if(BUS){BUS.all.gain.value=VOL.all;BUS.mus.gain.value=VOL.mus;BUS.sfx.gain.value=VOL.sfx}}
+function ac(){AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();if(!BUS){const mk=()=>AC.createGain();BUS={all:mk(),mus:mk(),sfx:mk()};BUS.mus.connect(BUS.all);BUS.sfx.connect(BUS.all);sxInit();setVol()}return AC}
+function setVol(){if(BUS){BUS.all.gain.value=VOL.all;try{BUS.mus.gain.cancelScheduledValues(0)}catch(e){}BUS.mus.gain.value=VOL.mus;BUS.sfx.gain.value=VOL.sfx}}
 const outBus=()=>MUS?BUS.mus:BUS.sfx;
 // 白噪音只產生一次（2 秒），每次從隨機位置截一段播放，避免連段時大量配置記憶體
 function noise(d,v=.06,fc=2000,ty='lowpass',sl){if(mute||NOFX)return;try{ac();const n=AC.currentTime;if(!NB){NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const a=NB.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type=ty;f.frequency.setValueAtTime(fc,n);if(sl)f.frequency.exponentialRampToValueAtTime(sl,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);s.connect(f);f.connect(g);g.connect(outBus());s.start(n,Math.random()*Math.max(0,2-d),d)}catch(e){}}
-function sfx(n,c=0){
- if(n==='thunder'){noise(.5,.22,4000,'highpass',300);snd(60,.6,'sawtooth',.12,30);return}if(n==='charge'){snd(300,.25,'sine',.04,1200);return}if(n==='vs'){snd(110,.5,'sawtooth',.1,55);noise(.4,.12,800,'bandpass',3000);return}if(n==='counter'){snd(900,.12,'square',.06,300);noise(.2,.15,1500,'lowpass',200);return}
- if(n==='hit'){noise(.12,.12,1800,'lowpass',300);snd(150+Math.min(c,8)*25,.1,'square',.07,60);snd(115,.09,'sine',.12,48);noise(.03,.07,4200,'highpass')} // 悶響＋清脆的打擊聲
- else if(n==='hitbig'){noise(.25,.2,3000,'lowpass',200);snd(90,.25,'sawtooth',.12,35);snd(180+Math.min(c,8)*20,.08,'square',.06,80);snd(62,.38,'sine',.2,30);noise(.05,.12,5200,'highpass')} // 加低頻震動與爆裂聲
- else if(n==='block'){noise(.06,.1,3500,'highpass');snd(420,.07,'square',.04,300)}
- else if(n==='swoosh'){noise(.14,.07,500,'bandpass',3000)}
- else if(n==='heavy'){noise(.22,.09,300,'bandpass',2200)}
- else if(n==='cancel'){snd(880,.08,'triangle',.05,1500)}
- else if(n==='throw'){noise(.15,.12,1200,'lowpass',200);snd(110,.3,'sawtooth',.1,40)}
- else if(n==='land'){noise(.06,.05,400,'lowpass')}
- else if(n==='ko'){snd(300,.8,'sawtooth',.12,40);noise(.6,.2,2500,'lowpass',100)}
- else if(n==='round'){[330,392].forEach((f,i)=>setTimeout(()=>snd(f,.15,'triangle',.07),i*140))}
- else if(n==='fight'){snd(220,.35,'sawtooth',.1,440);noise(.3,.1,1500,'bandpass',4000)}
+// 戰鬥音效改用 10d-sfx.js 預先合成的分層音效；舊名稱對應到新音效，回合提示音等仍用即時合成
+const SXM={hit:'hM',hitbig:'hH',block:'blk',swoosh:'wL',heavy:'wH',throw:'slam',counter:'ctr',thunder:'e_zap'};
+function sfx(n,c=0,x){
+ const k=SXM[n]||n;if(SX[k]){sxPlay(k,{x});if(n==='ko')duck(.75,.7);else if(n==='thunder')noise(.5,.18,4000,'highpass',300);return}
+ if(n==='charge'){snd(300,.25,'sine',.04,1200);return}if(n==='vs'){snd(110,.5,'sawtooth',.1,55);noise(.4,.12,800,'bandpass',3000);return}
+ if(n==='round'){[330,392].forEach((f,i)=>setTimeout(()=>snd(f,.15,'triangle',.07),i*140))}
+ else if(n==='fight'){snd(220,.35,'sawtooth',.1,440);noise(.3,.1,1500,'bandpass',4000);sxPlay('sup',{v:.6})}
  else if(n==='tick'){snd(880,.05,'square',.04)}
  else if(n==='proj'){snd(500,.25,'sawtooth',.05,150);noise(.25,.05,3000,'bandpass',600)}
 }

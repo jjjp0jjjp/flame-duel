@@ -55,8 +55,8 @@ function fxMove(f,a,g){
 }
 // ---- 命中特效
 function hitFx(src,a,v){
- const li=li_(src),x=v.x,y=v.y-75,big=a.d>12||a.ex;
- if(ART)impact(x,y,colOf(src),big||a.launch,src.dir);
+ const li=li_(src),x=v.x,y=v.y-75,big=a.d>12||a.ex,tier=a.ex||a.fin?3:a.d>12||a.launch?2:a.d>=8?1:0;
+ kick(src.dir*[1.6,2.6,4.4,6.5][tier],0);if(ART)impact(x,y,colOf(src),tier,src.dir);
  if(a.ex)flash(colOf(src),.35,220);else if(big)flash('#ffffff',.12,90);
  flare(x,y,colOf(src),a.ex?84:big?50:30,a.ex?10:big?7:5);if(a.ex)flare(x,y,'#ffffff',50,8);
  if(li===4&&a.ex){for(let i=0;i<14;i++)rok(v.x+rr_(-40,40),GY-6,rr_(-5,5),-rr_(5,11),i%2?'#a8784a':'#6a4a2a');for(let i=0;i<8;i++)smk(v.x+rr_(-50,50),GY-10,20,'#b9967a',40);P({ring:1,flat:1,x:v.x,y:GY-2,c:'#ffb070',l:26,rs:12,lw:8});flare(v.x,GY-30,'#ffb070',96,11);G.shake=Math.max(G.shake,14)}

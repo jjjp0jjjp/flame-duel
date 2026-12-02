@@ -88,7 +88,7 @@ const IK=(A,B,l1,l2,s)=>{const dx=B[0]-A[0],dy=B[1]-A[1],dd=Math.hypot(dx,dy)||1
 function drawF(f){
  const d=f.dir,ch=f.ch,w=ch.w,li=chi(ch),AL=altOf(f),L=AL?LOOKA[li]:LOOK[li],CC=AL?L.col:ch.col,CC2=AL?L.col2:ch.col2,GA=ctx.globalAlpha,fl=f.flash>0||!!f.tint,C=c=>f.tint||(fl?tsh(c,.68):c),OUT='#0c0c1c';
  if(!f.ns){ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(f.x,GY+3,Math.max(10,30-(GY-f.y)*.08),7,0,0,6.3);ctx.fill()}
- ctx.save();ctx.translate(f.x+(f.st==='hit'&&G.hitstop>0?(Math.random()-.5)*6:0),f.y);
+ ctx.save();ctx.translate(f.x+(f.st==='hit'&&G.hitstop>0?(G.si&1?1:-1)*Math.min(5,1.2+G.hitstop*.4):0),f.y); // 停頓中被打的一方左右交替抖動，停頓越長抖越大
  if(f.st==='ko'){const k=Math.min(1.5,f.kt*.1);ctx.translate(0,-7*k);ctx.rotate(-d*k)}
  if(f.st==='down'){const k=1.5*Math.min(1,f.dt/16);ctx.translate(0,-7*k);ctx.rotate(-d*k)}
  if(f.sc)ctx.scale(f.sc,f.sc);
@@ -595,6 +595,7 @@ function draw(){
  ctx.setTransform(RS,0,0,RS,0,0);ctx.imageSmoothingQuality='high';
  ctx.save();
  if(G.shake>.5){const sk=G.shake*(CALM?.2:1);ctx.translate((Math.random()-.5)*sk,(Math.random()-.5)*sk)}
+ camKick();
  const z=G.cam.z,l=Math.max(0,Math.min(W-W/z,G.cam.cx-W/(2*z)));
  ctx.scale(z,z);ctx.translate(-l,-(H-H/z));
  bgDraw(l);amb();crowdDraw(l);hzDraw();if(p1)superBg();

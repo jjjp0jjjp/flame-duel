@@ -231,24 +231,18 @@ function makeBg(S,flat){
 const keys={};let mute=false,AC;
 const VOL={all:.8,mus:.7,sfx:.9};try{Object.assign(VOL,JSON.parse(localStorage.getItem('fd_vol')||'{}'))}catch(e){}
 let BUS=null,NB=null,MUS=0;
-function ac(){AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();if(!BUS){const mk=()=>AC.createGain();BUS={all:mk(),mus:mk(),sfx:mk()};BUS.mus.connect(BUS.all);BUS.sfx.connect(BUS.all);BUS.all.connect(AC.destination);setVol()}return AC}
-function setVol(){if(BUS){BUS.all.gain.value=VOL.all;BUS.mus.gain.value=VOL.mus;BUS.sfx.gain.value=VOL.sfx}}
+function ac(){AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();if(!BUS){const mk=()=>AC.createGain();BUS={all:mk(),mus:mk(),sfx:mk()};BUS.mus.connect(BUS.all);BUS.sfx.connect(BUS.all);sxInit();setVol()}return AC}
+function setVol(){if(BUS){BUS.all.gain.value=VOL.all;try{BUS.mus.gain.cancelScheduledValues(0)}catch(e){}BUS.mus.gain.value=VOL.mus;BUS.sfx.gain.value=VOL.sfx}}
 const outBus=()=>MUS?BUS.mus:BUS.sfx;
 // 白噪音只產生一次（2 秒），每次從隨機位置截一段播放，避免連段時大量配置記憶體
 function noise(d,v=.06,fc=2000,ty='lowpass',sl){if(mute||NOFX)return;try{ac();const n=AC.currentTime;if(!NB){NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const a=NB.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NB;f.type=ty;f.frequency.setValueAtTime(fc,n);if(sl)f.frequency.exponentialRampToValueAtTime(sl,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);s.connect(f);f.connect(g);g.connect(outBus());s.start(n,Math.random()*Math.max(0,2-d),d)}catch(e){}}
-function sfx(n,c=0){
- if(n==='thunder'){noise(.5,.22,4000,'highpass',300);snd(60,.6,'sawtooth',.12,30);return}if(n==='charge'){snd(300,.25,'sine',.04,1200);return}if(n==='vs'){snd(110,.5,'sawtooth',.1,55);noise(.4,.12,800,'bandpass',3000);return}if(n==='counter'){snd(900,.12,'square',.06,300);noise(.2,.15,1500,'lowpass',200);return}
- if(n==='hit'){noise(.12,.12,1800,'lowpass',300);snd(150+Math.min(c,8)*25,.1,'square',.07,60);snd(115,.09,'sine',.12,48);noise(.03,.07,4200,'highpass')} // 悶響＋清脆的打擊聲
- else if(n==='hitbig'){noise(.25,.2,3000,'lowpass',200);snd(90,.25,'sawtooth',.12,35);snd(180+Math.min(c,8)*20,.08,'square',.06,80);snd(62,.38,'sine',.2,30);noise(.05,.12,5200,'highpass')} // 加低頻震動與爆裂聲
- else if(n==='block'){noise(.06,.1,3500,'highpass');snd(420,.07,'square',.04,300)}
- else if(n==='swoosh'){noise(.14,.07,500,'bandpass',3000)}
- else if(n==='heavy'){noise(.22,.09,300,'bandpass',2200)}
- else if(n==='cancel'){snd(880,.08,'triangle',.05,1500)}
- else if(n==='throw'){noise(.15,.12,1200,'lowpass',200);snd(110,.3,'sawtooth',.1,40)}
- else if(n==='land'){noise(.06,.05,400,'lowpass')}
- else if(n==='ko'){snd(300,.8,'sawtooth',.12,40);noise(.6,.2,2500,'lowpass',100)}
- else if(n==='round'){[330,392].forEach((f,i)=>setTimeout(()=>snd(f,.15,'triangle',.07),i*140))}
- else if(n==='fight'){snd(220,.35,'sawtooth',.1,440);noise(.3,.1,1500,'bandpass',4000)}
+// 戰鬥音效改用 10d-sfx.js 預先合成的分層音效；舊名稱對應到新音效，回合提示音等仍用即時合成
+const SXM={hit:'hM',hitbig:'hH',block:'blk',swoosh:'wL',heavy:'wH',throw:'slam',counter:'ctr',thunder:'e_zap'};
+function sfx(n,c=0,x){
+ const k=SXM[n]||n;if(SX[k]){sxPlay(k,{x});if(n==='ko')duck(.75,.7);else if(n==='thunder')noise(.5,.18,4000,'highpass',300);return}
+ if(n==='charge'){snd(300,.25,'sine',.04,1200);return}if(n==='vs'){snd(110,.5,'sawtooth',.1,55);noise(.4,.12,800,'bandpass',3000);return}
+ if(n==='round'){[330,392].forEach((f,i)=>setTimeout(()=>snd(f,.15,'triangle',.07),i*140))}
+ else if(n==='fight'){snd(220,.35,'sawtooth',.1,440);noise(.3,.1,1500,'bandpass',4000);sxPlay('sup',{v:.6})}
  else if(n==='tick'){snd(880,.05,'square',.04)}
  else if(n==='proj'){snd(500,.25,'sawtooth',.05,150);noise(.25,.05,3000,'bandpass',600)}
 }
@@ -314,6 +308,114 @@ function musicTick(){if(mute||NOFX||G.pause||!(G.phase==='intro'||G.phase==='fig
   if(MQ.st!==G.stage||MQ.t<now-.15){MQ.st=G.stage;MQ.t=now+.06;MQ.i=0}
   while(MQ.t<now+.25){mStep(S,MQ.i,MQ.t,spb,fast);MQ.t+=spb;MQ.i++}}catch(e){}}
 setInterval(musicTick,60);
+// ===== 音效引擎：預先合成的分層音效（只影響聲音，不影響遊戲） =====
+// 每個音效由幾層疊成：瞬態（打中那一下的「啪」）、肉體低頻（音高往下掉的「咚」）、碎裂噪音、屬性尾音（火、雷、冰、金屬、刀…）。
+// 第一次需要時用純 JS 合成成 AudioBuffer（每個 3 種變化），之後只播放緩衝：連段時不會一直建立一堆振盪器與濾波器。
+// 播放時音高隨機 ±3.5% 避免機械感、依畫面位置分左右聲道、重擊送進短混響、重擊時背景音樂短暫壓低；總線加壓縮器，打擊大聲也不破音。
+//
+// 一層（L）的參數：
+//  o  波形 sin／tri／sq／saw（沒有 o 是白噪音）；f0→f1 音高以時間常數 ft 從 f0 滑到 f1
+//  f  濾波 lp／bp／hp；c0→c1 截止頻率以時間常數 ct 滑動；q 共振
+//  a  起音秒數；d 衰減時間常數；bell 改用鐘形包絡（揮空的「咻」，數字越大越尖）
+//  at 延遲開始；len 長度；v 音量；dr 失真（tanh）；sp 稀疏脈衝機率（劈啪聲、碎石聲）
+// 整個音效：len 長度、g 播放音量、send 混響量、gap 同一音效最短間隔（秒）
+const SXK=(f,v,d,at)=>({f:'hp',c0:f,d:d||.006,v,at,len:.04}); // 瞬態「喀」
+const SX={
+ // ---- 命中：輕／中／重／超必殺
+ hL:{len:.17,g:.62,L:[SXK(2600,.7),{f:'bp',c0:1900,c1:850,ct:.03,q:1.2,d:.03,v:.9,len:.1},{o:'sin',f0:230,f1:92,ft:.03,d:.05,v:1,dr:1.6,len:.15}]},
+ hM:{len:.27,g:.74,send:.08,L:[SXK(2300,.8,.008),{f:'bp',c0:1500,c1:600,ct:.05,q:1,d:.05,v:1,len:.15},{o:'sin',f0:180,f1:68,ft:.045,d:.085,v:1.15,dr:2,len:.24},{f:'bp',c0:3300,q:2,d:.02,v:.45,at:.003,len:.06,dr:2}]},
+ hH:{len:.6,g:.92,send:.22,L:[SXK(1800,1,.012),{f:'bp',c0:1150,c1:330,ct:.08,q:.9,d:.09,v:1,len:.28},{o:'sin',f0:145,f1:46,ft:.06,d:.16,v:1.35,dr:2.6,len:.45},{o:'tri',f0:330,f1:120,ft:.03,d:.05,v:.5,dr:2,len:.13},{f:'bp',c0:2700,q:1.5,d:.035,v:.55,at:.003,dr:3,len:.1},{o:'sin',f0:54,f1:40,ft:.2,a:.015,d:.24,v:.5,len:.55}]},
+ hX:{len:.95,g:1,send:.45,L:[SXK(1600,1,.016),{f:'bp',c0:1000,c1:280,ct:.1,q:.9,d:.11,v:1,len:.32},{o:'sin',f0:125,f1:36,ft:.1,d:.3,v:1.4,dr:3,len:.8},{f:'lp',c0:2600,c1:90,ct:.15,d:.3,v:1,len:.9},{f:'bp',c0:2500,q:1.4,d:.05,v:.6,at:.004,dr:3,len:.14},{o:'tri',f0:280,f1:90,ft:.05,d:.08,v:.45,dr:2,len:.2}]},
+ kS:{len:.1,g:.5,L:[{f:'hp',c0:3200,d:.004,v:.8,len:.02},{f:'bp',c0:2500,c1:1100,ct:.03,q:1.4,d:.035,v:1,len:.09}]}, // 腳：多一層皮肉拍擊聲
+ ctr:{len:.42,g:.28,send:.3,L:[{o:'sin',f0:1320,d:.2,v:.6},{o:'sin',f0:1980,d:.13,v:.35},{o:'sin',f0:2640,d:.08,v:.22},{o:'tri',f0:660,d:.09,v:.3}]}, // 反擊／確反的「叮」
+ slam:{len:.65,g:.95,send:.25,L:[{o:'sin',f0:120,f1:40,ft:.07,d:.18,v:1.4,dr:3,len:.55},{f:'lp',c0:1600,c1:160,ct:.08,d:.12,v:1,len:.35},{f:'bp',c0:2300,q:1.6,d:.04,v:.6,dr:3,len:.1},{f:'bp',c0:420,q:.8,d:.2,v:.5,at:.01,len:.5},{o:'sin',f0:85,f1:48,ft:.05,d:.06,v:.55,at:.12,len:.18}]}, // 投技摔地
+ // ---- 防禦、招架、受身、撞牆、破防
+ blk:{len:.15,g:.5,gap:.04,L:[{f:'hp',c0:4200,d:.005,v:.8,len:.02},{f:'bp',c0:1650,q:3,d:.025,v:1,len:.08},{o:'sin',f0:1900,d:.04,v:.35},{o:'sin',f0:2870,d:.03,v:.2},{o:'sin',f0:270,f1:180,ft:.02,d:.03,v:.5,len:.08}]},
+ blkH:{len:.28,g:.66,send:.1,L:[{f:'hp',c0:3600,d:.007,v:.9,len:.03},{f:'bp',c0:1100,q:2.5,d:.05,v:1,len:.15},{o:'sin',f0:1500,d:.07,v:.35},{o:'sin',f0:2310,d:.05,v:.22},{o:'sin',f0:190,f1:110,ft:.03,d:.07,v:.7,dr:1.5,len:.2}]},
+ parry:{len:.6,g:.46,send:.35,L:[{f:'hp',c0:5200,d:.01,v:.8,len:.03},{o:'sin',f0:2093,d:.26,v:.5},{o:'sin',f0:3136,d:.18,v:.36},{o:'sin',f0:4186,d:.12,v:.26},{o:'sin',f0:5274,d:.08,v:.15},{f:'bp',c0:6000,c1:2500,ct:.1,q:2,d:.12,v:.25}]},
+ tech:{len:.18,g:.3,L:[{f:'bp',c0:700,c1:2600,ct:.05,q:1.5,bell:2,v:1,len:.14},{f:'hp',c0:4000,d:.006,v:.4,len:.02}]},
+ wall:{len:.4,g:.72,send:.2,L:[{o:'sin',f0:125,f1:50,ft:.05,d:.1,v:1.1,dr:2,len:.32},{f:'lp',c0:1500,c1:200,ct:.06,d:.1,v:.9,len:.3},{f:'bp',c0:2500,q:2,d:.03,v:.5,len:.08},{f:'bp',c0:1400,q:.8,sp:.15,d:.08,v:.6,at:.02,len:.2}]},
+ gbrk:{len:.8,g:.8,send:.4,L:[{f:'hp',c0:2500,d:.02,v:1,len:.06},{o:'sin',f0:2600,d:.15,v:.3,at:.01},{o:'sin',f0:3700,d:.12,v:.25,at:.03},{o:'sin',f0:4900,d:.1,v:.2,at:.055},{f:'bp',c0:3500,q:1,sp:.08,d:.2,v:.8,len:.4},{o:'sin',f0:110,f1:40,ft:.08,d:.2,v:1.2,dr:2.5,len:.6}]},
+ // ---- 揮空：輕、重、刀
+ wL:{len:.13,g:.26,gap:.05,L:[{f:'bp',c0:750,c1:3200,ct:.05,q:1.6,bell:2,v:1}]},
+ wH:{len:.24,g:.36,gap:.06,L:[{f:'bp',c0:420,c1:2000,ct:.1,q:1.3,bell:1.6,v:1},{f:'lp',c0:520,bell:1.4,v:.5}]},
+ wB:{len:.2,g:.32,gap:.05,L:[{f:'bp',c0:1500,c1:5200,ct:.06,q:2,bell:2.2,v:1},{o:'sin',f0:3300,a:.05,d:.05,v:.1,len:.16}]},
+ // ---- 移動
+ jump:{len:.12,g:.2,gap:.08,L:[{f:'bp',c0:500,c1:1500,ct:.05,q:1.2,bell:1.5,v:.7},{o:'sin',f0:190,f1:120,ft:.02,d:.025,v:.35,len:.06}]},
+ land:{len:.15,g:.34,gap:.06,L:[{o:'sin',f0:115,f1:55,ft:.03,d:.045,v:1,dr:1.6,len:.13},{f:'lp',c0:750,d:.04,v:.6,len:.12}]},
+ dash:{len:.16,g:.28,gap:.08,L:[{f:'bp',c0:3500,q:2,d:.02,v:.7,len:.05},{f:'bp',c0:600,c1:2400,ct:.06,q:1.4,bell:1.6,v:.8,len:.15}]},
+ fall:{len:.42,g:.74,send:.15,L:[{o:'sin',f0:98,f1:42,ft:.05,d:.12,v:1.2,dr:2,len:.34},{f:'lp',c0:900,c1:200,ct:.06,d:.1,v:.9,len:.3},{f:'bp',c0:320,q:.8,d:.15,v:.4,len:.4},{o:'sin',f0:82,f1:46,ft:.04,d:.05,v:.5,at:.11,len:.15},{f:'lp',c0:600,d:.04,v:.4,at:.11,len:.1}]}, // 倒地：身體落地＋彈一下
+ // ---- 系統
+ cancel:{len:.12,g:.3,L:[{o:'sin',f0:600,f1:1900,ft:.025,d:.05,v:.5},{f:'hp',c0:6000,d:.02,v:.3,len:.05}]},
+ sup:{len:.6,g:.66,send:.5,L:[{f:'bp',c0:300,c1:3200,ct:.15,q:1.2,bell:1.2,v:.9},{o:'tri',f0:110,f1:220,ft:.15,a:.02,d:.3,v:.5},{o:'sin',f0:55,a:.01,d:.35,v:.7,dr:1.5},{o:'sin',f0:1760,a:.2,d:.2,v:.12,at:.15,len:.4}]}, // 超必殺發動
+ clash:{len:.3,g:.5,send:.2,L:[{f:'hp',c0:2500,d:.03,v:.8,len:.08},{o:'sin',f0:900,d:.06,v:.4},{o:'sin',f0:1370,d:.05,v:.3},{f:'lp',c0:800,d:.1,v:.8,len:.25}]},
+ burst:{len:.7,g:.8,send:.4,L:[{f:'lp',c0:3200,c1:180,ct:.2,d:.3,v:1},{o:'sin',f0:72,a:.01,d:.3,v:1,dr:2},{f:'bp',c0:900,c1:3000,ct:.1,q:1,bell:1.2,v:.6,len:.35}]},
+ ko:{len:1.7,g:1,send:.6,gap:.3,L:[{f:'hp',c0:2000,d:.02,v:1,len:.06},{o:'sin',f0:95,f1:30,ft:.2,d:.5,v:1.4,dr:3,len:1.5},{f:'lp',c0:1800,c1:60,ct:.3,d:.6,v:1,len:1.6},{f:'bp',c0:1100,c1:300,ct:.1,q:.9,d:.12,v:.8,len:.4},{o:'tri',f0:220,f1:55,ft:.4,a:.02,d:.5,v:.25,len:1.2}]},
+ // ---- 屬性尾音（必殺技命中時疊上，刀、棍、爪等武器的普通技也小聲疊上）
+ e_fire:{len:.45,g:.42,L:[{f:'lp',c0:1300,c1:400,ct:.2,bell:.8,v:.7},{f:'bp',c0:3000,q:1.2,sp:.03,d:.22,v:1}]},
+ e_zap:{len:.3,g:.4,L:[{o:'sq',f0:160,f1:85,ft:.08,d:.1,v:.5,dr:2},{f:'bp',c0:4200,q:1,sp:.3,d:.1,v:.7},{o:'saw',f0:2400,f1:900,ft:.04,d:.04,v:.15}]},
+ e_ice:{len:.4,g:.38,send:.2,L:[{f:'hp',c0:6000,d:.04,v:.5,len:.1},{f:'bp',c0:2600,q:2,d:.03,v:.5,len:.08},{o:'sin',f0:2830,d:.07,v:.3},{o:'sin',f0:3950,d:.06,v:.26,at:.03},{o:'sin',f0:5210,d:.06,v:.22,at:.06},{o:'sin',f0:4420,d:.05,v:.2,at:.1},{o:'sin',f0:6150,d:.05,v:.15,at:.14}]},
+ e_metal:{len:.5,g:.34,send:.3,L:[{f:'hp',c0:3000,d:.006,v:.6,len:.02},{o:'sin',f0:520,d:.25,v:.5},{o:'sin',f0:1340,d:.18,v:.4},{o:'sin',f0:2210,d:.12,v:.3},{o:'sin',f0:3170,d:.08,v:.2}]},
+ e_rock:{len:.4,g:.48,L:[{f:'bp',c0:900,q:.8,sp:.25,d:.12,v:1},{f:'lp',c0:420,d:.18,v:.6},{o:'sin',f0:72,d:.14,v:.6,dr:1.5}]},
+ e_wind:{len:.38,g:.34,L:[{f:'bp',c0:600,c1:2300,ct:.12,q:2,bell:1.4,v:1,len:.3},{f:'bp',c0:1500,c1:850,ct:.1,q:2.5,bell:1.4,v:.6,at:.06,len:.3}]},
+ e_shadow:{len:.45,g:.44,send:.3,L:[{o:'sin',f0:72,f1:48,ft:.15,a:.04,d:.2,v:.6},{f:'lp',c0:520,a:.05,d:.2,v:.5},{o:'tri',f0:230,f1:110,ft:.12,a:.03,d:.14,v:.3},{o:'sin',f0:233,f1:116,ft:.12,a:.03,d:.14,v:.22}]},
+ e_poison:{len:.4,g:.3,L:[{f:'hp',c0:3600,a:.02,d:.18,v:.6},{f:'bp',c0:800,q:4,sp:.04,d:.25,v:1}]},
+ e_blade:{len:.45,g:.4,send:.25,L:[{f:'bp',c0:4600,q:2,d:.05,v:.8,len:.1},{o:'sin',f0:3520,d:.2,v:.3},{o:'sin',f0:5280,d:.12,v:.2},{o:'sin',f0:2349,d:.15,v:.15}]},
+ e_wood:{len:.12,g:.4,L:[{o:'tri',f0:620,f1:430,ft:.01,d:.03,v:.8},{o:'sin',f0:1160,d:.02,v:.4},{f:'bp',c0:1250,q:3,d:.02,v:.6,len:.05}]},
+ e_glass:{len:.55,g:.34,send:.4,L:[{o:'sin',f0:1760,d:.3,v:.4},{o:'sin',f0:2637,d:.2,v:.3},{o:'sin',f0:3520,d:.15,v:.2},{f:'hp',c0:5000,d:.03,v:.4,len:.06},{o:'sin',f0:4699,d:.06,v:.15,at:.05}]}
+};
+// 合成一個音效（純數學，不需要 AudioContext；測試也用這個檢查音量與長度）
+function sxMake(D,seed,sr){
+ const N=Math.ceil(D.len*sr),out=new Float32Array(N);let s=(seed*2654435761>>>0)||7;
+ const r1=()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296};
+ for(const L of D.L){
+  const st=Math.round((L.at||0)*sr);if(st>=N)continue;const n=Math.min(N-st,Math.ceil((L.len||D.len)*sr));
+  const pv=1+(r1()-.5)*.08,f0=(L.f0||0)*pv,f1=(L.f1!=null?L.f1:(L.f0||0))*pv,v=L.v*(1+(r1()-.5)*.2),k=1/(L.q||.707);
+  const ia=L.a?1/(L.a*sr):0,ed=Math.exp(-1/((L.d||1e9)*sr)),pd=Math.exp(-1/((L.ft||1)*sr)),cd=Math.exp(-16/((L.ct||1)*sr)),c0=(L.c0||1000)*(1+(r1()-.5)*.1),c1=L.c1!=null?L.c1:c0;
+  let ph=L.o==='sin'?0:r1(),pe=1,ce=1,e=1,ic1=0,ic2=0,a1=0,a2=0,a3=0;
+  for(let i=0;i<n;i++){
+   let x;
+   if(L.o){const f=f1+(f0-f1)*pe;pe*=pd;ph+=f/sr;ph-=Math.floor(ph);x=L.o==='sin'?Math.sin(ph*6.283185):L.o==='tri'?1-4*Math.abs(ph-.5):L.o==='sq'?(ph<.5?.8:-.8):2*ph-1}
+   else{x=r1()*2-1;if(L.sp)x=r1()<L.sp?x*3:0}
+   if(L.f){if((i&15)===0){const c=c1+(c0-c1)*ce;ce*=cd;const g=Math.tan(Math.PI*Math.min(c,sr*.45)/sr);a1=1/(1+g*(g+k));a2=g*a1;a3=g*a2}
+    const v3=x-ic2,v1=a1*ic1+a2*v3,v2=ic2+a2*ic1+a3*v3;ic1=2*v1-ic1;ic2=2*v2-ic2;x=L.f==='lp'?v2:L.f==='bp'?v1*k:x-k*v1-v2}
+   if(L.dr)x=Math.tanh(x*L.dr);
+   let env;if(L.bell)env=Math.pow(Math.sin(Math.PI*i/n),L.bell);else if(ia&&i*ia<1)env=i*ia;else{env=e;e*=ed}
+   out[st+i]+=x*env*v}
+ }
+ let pk=0;for(let i=0;i<N;i++){const a=Math.abs(out[i]);if(a>pk)pk=a}
+ const m=pk>0?.9/pk:0,fo=Math.min(N,Math.round(sr*.008));for(let i=0;i<N;i++)out[i]*=m*(i>=N-fo?(N-i)/fo:1);
+ return out}
+const SXB={},SXT={};let SXV=0,REVIN=null,SXW=0;
+const sxHash=n=>{let h=5381;for(let i=0;i<n.length;i++)h=(h*33+n.charCodeAt(i))>>>0;return h};
+function sxBuf(n,i){const k=n+i;let b=SXB[k];if(b)return b;const sr=AC.sampleRate,d=sxMake(SX[n],sxHash(n)+i*977,sr);b=AC.createBuffer(1,d.length,sr);b.getChannelData(0).set(d);SXB[k]=b;return b}
+// 建立總線壓縮器與混響（AudioContext 第一次建立時呼叫），之後在空檔時間慢慢把所有音效合成好
+function sxInit(){
+ try{const C=AC.createDynamicsCompressor();C.threshold.value=-8;C.knee.value=6;C.ratio.value=4;C.attack.value=.004;C.release.value=.12;BUS.all.connect(C);C.connect(AC.destination)}catch(e){BUS.all.connect(AC.destination)}
+ try{const sr=AC.sampleRate,n=Math.round(sr*1.3),ir=AC.createBuffer(2,n,sr);for(let c=0;c<2;c++){const a=ir.getChannelData(c);let lp=0;for(let i=0;i<n;i++){const t=i/n;lp+=(Math.random()*2-1-lp)*(.55-.45*t);a[i]=lp*Math.pow(1-t,2.4)*(i<sr*.01?i/(sr*.01):1)}}
+  const R=AC.createConvolver();R.buffer=ir;REVIN=AC.createGain();REVIN.gain.value=.55;REVIN.connect(R);R.connect(BUS.sfx)}catch(e){REVIN=null}
+ if(!SXW){SXW=1;const L=[];for(const n in SX)for(let i=0;i<3;i++)L.push([n,i]);let j=0;const tick=()=>{const t0=performance.now();while(j<L.length&&performance.now()-t0<4){sxBuf(L[j][0],L[j][1]);j++}if(j<L.length)setTimeout(tick,25)};setTimeout(tick,150)}}
+// 播放：o.x 畫面位置（左右聲道）、o.r 音高倍率、o.v 音量倍率、o.send 額外混響
+function sxPlay(n,o){if(mute||NOFX||!SX[n])return;try{ac();const D=SX[n],now=AC.currentTime;o=o||{};
+ if(SXT[n]!==undefined&&now-SXT[n]<(D.gap||.022))return;if(SXV>=24)return;SXT[n]=now;
+ const s=AC.createBufferSource(),g=AC.createGain();s.buffer=sxBuf(n,(Math.random()*3)|0);s.playbackRate.value=(o.r||1)*(1+(Math.random()-.5)*.07);g.gain.value=D.g*(o.v==null?1:o.v);s.connect(g);let out=g;
+ if(o.x!=null&&AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=Math.max(-.75,Math.min(.75,(o.x/W-.5)*1.4));g.connect(p);out=p}
+ out.connect(BUS.sfx);const sd=(D.send||0)+(o.send||0);if(sd>0&&REVIN){const r=AC.createGain();r.gain.value=sd;out.connect(r);r.connect(REVIN)}
+ SXV++;s.onended=()=>{SXV--;try{s.disconnect();g.disconnect();out.disconnect()}catch(e){}};s.start(now)}catch(e){}}
+// 重擊時背景音樂短暫壓低（側鏈閃避），讓打擊聲更突出
+function duck(a,hold){if(!BUS||mute||NOFX)return;try{const g=BUS.mus.gain,t=AC.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(VOL.mus*(1-a),t+.015);g.setTargetAtTime(VOL.mus,t+.015+hold,.18)}catch(e){}}
+// 角色屬性（依角色編號）：必殺技命中時疊上的尾音；SXWP＝武器角色，普通技也小聲疊上
+const SXEL=['fire','metal','shadow','zap','rock','ice','wind','wood',null,'poison','wind','metal','blade','shadow','blade','blade','rock','fire','wind','glass','fire'],SXWP={7:1,12:1,14:1};
+function hitSnd(src,a,v,big,ct,last){if(mute||NOFX)return;
+ const li=chi(src.ch),x=v.x,k=a.key||'',sp=a.type==='proj'||a.type==='strike'||a.fin||/^(sp|asp|ex|sup|ctr|dsp)/.test(k);
+ if(a.throw){sxPlay('slam',{x});duck(.45,.15);return}
+ const multi=a.hits&&!last,tier=a.ex||a.fin?'hX':big?'hH':a.d>=8?'hM':'hL';
+ sxPlay(multi?'hL':tier,{x,r:1+Math.min(v.combo,12)*.012,v:multi?.75:1});
+ if(!multi&&/k|sweep|spin|flip|push|dive/.test(k))sxPlay('kS',{x,v:tier==='hL'?.55:.75});
+ const el=SXEL[li];if(el&&(sp||SXWP[li]))sxPlay('e_'+el,{x,v:a.ex||a.fin?1:sp?.85:.45});
+ if(ct)sxPlay('ctr',{x});
+ if(tier==='hX')duck(.6,.25);else if(tier==='hH'&&!multi)duck(.38,.08)}
+function whiffSnd(f,m){const h=/hp|hk|lunge|spin|upper|sweep|th/.test(m);sxPlay(chi(f.ch)===12?'wB':h?'wH':'wL',{x:f.x,v:h?1:.9})}
 // ================= 技能特效(純視覺,不影響遊戲判定) =================
 let NOFX=0;
 const P=o=>{if(NOFX)return o;const p=Object.assign({vx:0,vy:0,l:20},o);p.m=p.l;if(parts.length>700)parts.shift();parts.push(p);return p};
@@ -371,8 +473,8 @@ function fxMove(f,a,g){
 }
 // ---- 命中特效
 function hitFx(src,a,v){
- const li=li_(src),x=v.x,y=v.y-75,big=a.d>12||a.ex;
- if(ART)impact(x,y,colOf(src),big||a.launch,src.dir);
+ const li=li_(src),x=v.x,y=v.y-75,big=a.d>12||a.ex,tier=a.ex||a.fin?3:a.d>12||a.launch?2:a.d>=8?1:0;
+ kick(src.dir*[1.6,2.6,4.4,6.5][tier],0);if(ART)impact(x,y,colOf(src),tier,src.dir);
  if(a.ex)flash(colOf(src),.35,220);else if(big)flash('#ffffff',.12,90);
  flare(x,y,colOf(src),a.ex?84:big?50:30,a.ex?10:big?7:5);if(a.ex)flare(x,y,'#ffffff',50,8);
  if(li===4&&a.ex){for(let i=0;i<14;i++)rok(v.x+rr_(-40,40),GY-6,rr_(-5,5),-rr_(5,11),i%2?'#a8784a':'#6a4a2a');for(let i=0;i<8;i++)smk(v.x+rr_(-50,50),GY-10,20,'#b9967a',40);P({ring:1,flat:1,x:v.x,y:GY-2,c:'#ffb070',l:26,rs:12,lw:8});flare(v.x,GY-30,'#ffb070',96,11);G.shake=Math.max(G.shake,14)}
@@ -1316,7 +1418,7 @@ cc(a,m){if(this.cl.includes(m))return false;if(a.cn===4)return m==='ex';if(a.cn=
  rcIn(i){const r=this.r3||(this.r3=[0,0,0]);['lp','hp','lk'].forEach((k,j)=>{if(i[k])r[j]=4;else if(r[j]>0)r[j]--});if(r[0]&&r[1]&&r[2]&&(i.lp||i.hp||i.lk)){r[0]=r[1]=r[2]=0;return true}return false}
  setBuf(m){const sp=x=>x==='sp'||x==='sp2'||x==='sp3'||x==='sp4'||x==='ex'||x==='asp'||x==='upper';if(this.buf&&sp(this.buf.m)&&!sp(m)&&this.buf.t>=7)return;this.buf={m,t:10}}
  // 衝刺冷卻（幀，從衝刺開始算）：一般衝刺 DCD，攻擊命中後的衝刺取消 DCDC
- dashGo(s,cd){this.dcd=this.dcm=G.mu&2?0:Math.round((cd||DCD)*(this.pdc||1)*(this.ch.dcr||1));this.dcm=this.dcm||1;gho(this,colOf(this));this.st='dash';this.dt=13;this.dd=s;this.inv=s!==this.dir?7:0;this.vx=s*8.5;spark(this.x,GY-4,'#b9a8d8',6,1);snd(180,.1,'sine',.04,500)}
+ dashGo(s,cd){this.dcd=this.dcm=G.mu&2?0:Math.round((cd||DCD)*(this.pdc||1)*(this.ch.dcr||1));this.dcm=this.dcm||1;gho(this,colOf(this));this.st='dash';this.dt=13;this.dd=s;this.inv=s!==this.dir?7:0;this.vx=s*8.5;spark(this.x,GY-4,'#b9a8d8',6,1);sfx('dash',0,this.x)}
 start(m,nf){
  if(!nf&&m==='ex'&&this.mt<100&&this.mt>=50)m='sp';
  if((m==='sp'||m==='sp2'||m==='sp3')&&superReady(this)){m='sup';this.sr=0;this.srt=0} // 連招最後一步：必殺（任何方向）變成超奧義突進
@@ -1328,8 +1430,8 @@ start(m,nf){
  if(a.sup&&!NOFX)supRushFx(this);
  if(a.selfd&&this.hp>1){this.hp=Math.max(1,this.hp-a.selfd);if(!NOFX)selfFx(this,a.selfd)} // 捨身：出招先扣自己的體力（不會因此倒下）
  this.st='atk';this.atk=a;this.t=0;this.hit=false;this.hc=0;this.f2q=0;this.hlt=0;this.pd=0;this.buf=null;if(nf)this.cl.push(m);else this.cl=[m];if(!air)this.vx=0;
- if(a.ex){G.hitstop=24;G.supEnd=performance.now()+850;G.supName=a.name;G.supSub=a.fin===3?'超・奧義':a.fin?'極・奧義':'';G.supCol=this.ch.col;G.supCh=chi(this.ch);G.supSide=this===p1?0:1;G.shake=10;snd(100,.5,'sawtooth',.1,800)}
- else sfx(/hp|hk|lunge|spin|upper|sweep|th/.test(m)?'heavy':'swoosh');
+ if(a.ex){G.hitstop=24;G.supEnd=performance.now()+850;G.supName=a.name;G.supSub=a.fin===3?'超・奧義':a.fin?'極・奧義':'';G.supCol=this.ch.col;G.supCh=chi(this.ch);G.supSide=this===p1?0:1;G.shake=10;sfx('sup',0,this.x)}
+ else whiffSnd(this,m);
  return true;
 }
 update(i,o){
@@ -1358,7 +1460,7 @@ update(i,o){
   else if(this.hit&&!this.fu&&!a.fin&&this.t>a.su&&o.st==='hit'&&routeDone(this)){this.fn=(this.fn|0)+1;this.fu=this.fn>=(this.pfn||1)?1:0;this.rp=0;this.rpt=0;this.buf=null;if(!NOFX)gho(this,colOf(this));if(Math.abs(o.x-this.x)>72)this.x=Math.max(40,Math.min(W-40,o.x-this.dir*72));o.vx=0;this.start('fin',1);G.hitstop=Math.max(G.hitstop,16);if(!NOFX){finFx(this);achEv('fin',this)}if(G.tag)tagFin(this)}
   else if(this.hit&&this.buf&&this.t>a.su&&this.cc(a,this.buf.m)&&this.start(this.buf.m,1)){ring(this.x+this.dir*30,this.y-70,'#fff');sfx('cancel')}
   else if(this.hit&&this.db&&!(this.dcd>0)&&a.cn>=1&&a.cn<=3&&this.t>a.su&&g){const dd=this.db.d;this.db=null;this.atk=null;this.cl=[];this.dashGo(dd,DCDC);ring(this.x,this.y-60,'#7fe3ff');sfx('cancel')}
-  else if(this.hit&&a.cn===2&&this.t>a.su&&g&&this.jb>0){this.jb=0;this.atk=null;this.st='idle';this.cl=[];this.vy=-ch.jmp;this.jh=1;this.dj=0;ring(this.x,this.y-20,'#7fe3ff');snd(300,.12,'sine',.04,600)}
+  else if(this.hit&&a.cn===2&&this.t>a.su&&g&&this.jb>0){this.jb=0;this.atk=null;this.st='idle';this.cl=[];this.vy=-ch.jmp;this.jh=1;this.dj=0;ring(this.x,this.y-20,'#7fe3ff');sfx('jump',0,this.x)}
   else{
    fxMove(this,a,g);
    if(a.vx&&this.t>a.su&&this.t<=a.su+a.ac&&!this.hit)this.vx=this.dir*a.vx;else if(g)this.vx*=.8;
@@ -1390,18 +1492,18 @@ update(i,o){
    this.st='idle';
    const mv=i.r-i.l,back=this.dir>0?i.l:i.r;
    if(g&&(i.d||(back&&((o.st==='atk'&&Math.abs(o.x-this.x)<190)||projs.some(p=>p.own!==this&&Math.abs(p.x-this.x)<150))))){this.st='block';this.bc=i.d?1:0;this.vx*=.6}
-   else{this.vx=mv*ch.spd*(this.sspd||1)*(this.sl>0?.55:1)*(g?(mv&&(mv>0)!==(this.dir>0)?.85:1):.9*(ch.am||1));if(mv&&g){this.st='walk';this.walk+=.25}if((i.u||this.jb>0)&&g){this.jb=0;this.vy=-ch.jmp;this.dj=0;this.jh=1;snd(300,.12,'sine',.04,600)}else if(upE&&ch.dj&&!this.dj&&!g){this.vy=-ch.jmp*.85;this.dj=1;spark(this.x,this.y,'#e3ccff',8,1);ring(this.x,this.y,'#e3ccff');snd(500,.1,'sine',.04,900)}}
+   else{this.vx=mv*ch.spd*(this.sspd||1)*(this.sl>0?.55:1)*(g?(mv&&(mv>0)!==(this.dir>0)?.85:1):.9*(ch.am||1));if(mv&&g){this.st='walk';this.walk+=.25}if((i.u||this.jb>0)&&g){this.jb=0;this.vy=-ch.jmp;this.dj=0;this.jh=1;sfx('jump',0,this.x)}else if(upE&&ch.dj&&!this.dj&&!g){this.vy=-ch.jmp*.85;this.dj=1;spark(this.x,this.y,'#e3ccff',8,1);ring(this.x,this.y,'#e3ccff');snd(500,.1,'sine',.04,900)}}
   }
  }
  this.x+=this.vx;this.y+=this.vy;
  if(this.y<GY||this.vy<0)this.vy+=G.mu&1?.42:.8;
  if(this.y>=GY){this.y=GY;if(this.vy>0)this.vy=0}
- if(wasAir&&this.y>=GY){this.dj=0;sfx('land');landFx(this);
+ if(wasAir&&this.y>=GY){this.dj=0;if(this.st==='ko')sfx('fall',0,this.x);else if(!this.kd)sfx('land',0,this.x);landFx(this);
   if(this.st==='atk'&&this.atk&&this.atk.quake){[-1,1].forEach(s=>projs.push({k:'qk',low:1,x:this.x+s*40,y:GY-18,vx:s*7,vy:0,own:this,life:30,a:{d:8,kb:5,st:18,key:'sp',knock:1}}));G.shake=Math.max(G.shake,8)}
   spark(this.x,GY,'#b9a8d8',6,1);
   this.wb=0;
   if(this.kd&&this.st!=='ko'&&this.tb>0&&!this.nt){const rl=(i.r?1:0)-(i.l?1:0);this.st='down';this.dt=14;this.tch=1;this.kd=0;this.stun=0;this.atk=null;this.tb=0;this.vx=rl*9;if(!NOFX)techFx(this)}
-  else if(this.kd&&this.st!=='ko'){this.st='down';this.dt=40;this.kd=0;this.stun=0;this.atk=null;G.shake=Math.max(G.shake,6);ring(this.x,GY-4,'#b9a8d8');snd(80,.15,'sawtooth',.08,40)}
+  else if(this.kd&&this.st!=='ko'){this.st='down';this.dt=40;this.kd=0;this.stun=0;this.atk=null;G.shake=Math.max(G.shake,6);ring(this.x,GY-4,'#b9a8d8');sfx('fall',0,this.x);if(!NOFX)downFx(this)}
  }
  if(this.st==='ko'&&this.y>=GY)this.vx*=.9;
  this.x=Math.max(40,Math.min(W-40,this.x));
@@ -1423,17 +1525,17 @@ getHit(src,a,px){
  if(a.throw&&(a.key==='th'||a.key==='th2')&&((this.st==='atk'&&this.atk&&(this.atk.key==='th'||this.atk.key==='th2'))||(this.buf&&(this.buf.m==='th'||this.buf.m==='th2')&&this.buf.t>=5))){
   const sg=this.x>=px?1:-1;this.vx=sg*7;src.vx=-sg*7;this.stun=14;src.stun=14;this.st='hit';src.st='hit';this.atk=null;src.atk=null;this.buf=null;src.buf=null;
   ring(this.x,this.y-70,'#fff');ring(this.x,this.y-70,'#7ec8ff');pp({x:this.x,y:this.y-130,vx:0,vy:-.6,l:50,m:50,txt:'TECH!',c:'#7ec8ff',text:1,big:1});sfx('block');G.hitstop=Math.max(G.hitstop,6);return true}
- if(this.st==='atk'&&this.atk&&((this.ch.armor&&(this.atk.key==='hp'||this.atk.key==='hk'))||this.atk.arm||this.parm)&&this.t<=this.atk.su&&!a.throw){this.hp=Math.max(1,this.hp-a.d*(this.ch.ar||.5));spark(this.x,this.y-80,'#ffd23d',8);ring(this.x,this.y-80,'#ffd23d');sfx('block');G.hitstop=Math.max(G.hitstop,4);return true}
+ if(this.st==='atk'&&this.atk&&((this.ch.armor&&(this.atk.key==='hp'||this.atk.key==='hk'))||this.atk.arm||this.parm)&&this.t<=this.atk.su&&!a.throw){this.hp=Math.max(1,this.hp-a.d*(this.ch.ar||.5));spark(this.x,this.y-80,'#ffd23d',8);ring(this.x,this.y-80,'#ffd23d');sfx('blkH',0,this.x);G.hitstop=Math.max(G.hitstop,4);return true}
  const sgn=this.x>=px?1:-1;
  // 上下段：中段（含跳躍攻擊）蹲著擋不住，下段站著擋不住
  const hi=a.ovh||(src.y<GY-2&&!a.mk),lo=a.low||a.key==='sweep',mis=this.st==='block'&&((hi&&this.bc)||(lo&&!this.bc));
  if(mis&&!NOFX)pp({x:this.x,y:this.y-150,vx:0,vy:-.6,l:45,m:45,txt:hi?'中段！':'下段！',c:hi?'#ffd23d':'#7ec8ff',text:1,big:1});
  if(!a.throw&&!mis&&this.st==='block'&&this.y>=GY&&this.dir*(px-this.x)>0){
-  if(TUT&&this===p1)TUT.blk++;this.gd-=a.d*2.2*(a.gb?2:1);if(this.gd<=0){this.gd=60;this.stun=40;this.st='hit';this.vx=sgn*4;if(!NOFX){pp({x:this.x,y:this.y-150,vx:0,vy:-.6,l:50,m:50,txt:'防禦崩潰！',c:'#ff6b6b',text:1,big:1});P({ring:1,x:this.x,y:this.y-70,c:'#ff6b6b',l:18,rs:8,lw:7});sfx('ko')}G.hitstop=Math.max(G.hitstop,12);return true}if(a.drain)this.mt=Math.max(0,this.mt-a.drain);if(a.thru)passThru(src,this);
+  if(TUT&&this===p1)TUT.blk++;this.gd-=a.d*2.2*(a.gb?2:1);if(this.gd<=0){this.gd=60;this.stun=40;this.st='hit';this.vx=sgn*4;if(!NOFX){pp({x:this.x,y:this.y-150,vx:0,vy:-.6,l:50,m:50,txt:'防禦崩潰！',c:'#ff6b6b',text:1,big:1});P({ring:1,x:this.x,y:this.y-70,c:'#ff6b6b',l:18,rs:8,lw:7});sfx('gbrk',0,this.x)}G.hitstop=Math.max(G.hitstop,12);return true}if(a.drain)this.mt=Math.max(0,this.mt-a.drain);if(a.thru)passThru(src,this);
   if(a.gb){this.mt=Math.max(0,this.mt-10);if(!NOFX)pp({x:this.x,y:this.y-150,vx:0,vy:-.6,l:45,m:45,txt:'破防！',c:'#ff6b6b',text:1,big:1})}
   this.hp=Math.max(1,this.hp-a.d*(a.ex?.2:.1)*(a.chip||1));this.stun=a.gb?28:9;this.vx=sgn*a.kb*.9*(this.ch.kbr||1);this.mt=Math.min(100,this.mt+3);
-  spark(this.x+this.dir*24,this.y-85,'#7ec8ff',8);if(!NOFX)P({t:'sh',x:this.x+this.dir*26,y:this.y-70,dir:this.dir,c:'#7ec8ff',l:12,g:0,dr:1});sfx('block');G.hitstop=Math.max(G.hitstop,3);return true}
- const ct=this.st==='atk'&&this.atk&&this.t<=this.atk.su&&!a.throw,pun=this.st==='atk'&&this.atk&&this.t>this.atk.su+this.atk.ac&&!a.throw,dm=a.d*Math.max(.4,1-.12*this.combo)*(ct?1.3:pun?1.2:1)*(src.pw>0?1.25:1)*(a.mk?(this.ch.pr||1):1)*(src.wk>0?.75:1)*(src.sm?.85:1)*(src.sdm||1)*(src.rv?1.1:1)*(a.fin&&src.pfd?src.pfd:1)*(G.mu&8?1.7:1)*(G.mu&32?.6:1)*(src.ch.rg&&src.hp<src.ch.hp*(src.hm||1)*.35?1.3:1),last=!a.hits||(src.hc||0)+1>=a.hits;if(pun&&!NOFX)pp({x:this.x,y:this.y-150,vx:0,vy:-.6,l:55,m:55,txt:'確反！',c:'#ff4d6d',text:1,big:1});if(ct){pp({x:this.x,y:this.y-150,vx:0,vy:-.6,l:55,m:55,txt:'COUNTER!',c:'#ff7a3d',text:1,big:1});sfx('cancel')}
+  spark(this.x+this.dir*24,this.y-85,'#7ec8ff',8);if(!NOFX){P({t:'sh',x:this.x+this.dir*26,y:this.y-70,dir:this.dir,c:'#7ec8ff',l:12,g:0,dr:1});guardFx(this,a)}sfx(a.d>12||a.ex?'blkH':'block',0,this.x);G.hitstop=Math.max(G.hitstop,3);return true}
+ const ct=this.st==='atk'&&this.atk&&this.t<=this.atk.su&&!a.throw,pun=this.st==='atk'&&this.atk&&this.t>this.atk.su+this.atk.ac&&!a.throw,dm=a.d*Math.max(.4,1-.12*this.combo)*(ct?1.3:pun?1.2:1)*(src.pw>0?1.25:1)*(a.mk?(this.ch.pr||1):1)*(src.wk>0?.75:1)*(src.sm?.85:1)*(src.sdm||1)*(src.rv?1.1:1)*(a.fin&&src.pfd?src.pfd:1)*(G.mu&8?1.7:1)*(G.mu&32?.6:1)*(src.ch.rg&&src.hp<src.ch.hp*(src.hm||1)*.35?1.3:1),last=!a.hits||(src.hc||0)+1>=a.hits;if(pun&&!NOFX)pp({x:this.x,y:this.y-150,vx:0,vy:-.6,l:55,m:55,txt:'確反！',c:'#ff4d6d',text:1,big:1});if(ct){pp({x:this.x,y:this.y-150,vx:0,vy:-.6,l:55,m:55,txt:'COUNTER!',c:'#ff7a3d',text:1,big:1})}
  this.jh=0;this.rp=0;this.rpt=0;this.sr=0;this.srt=0;this.hp-=dm; // 被打中：自己的奧義路線重算
 if(src.pls&&src.hp>0)src.hp=Math.min(src.ch.hp*(src.hm||1),src.hp+dm*src.pls);if(this.pth&&src.hp>1)src.hp=Math.max(1,src.hp-dm*this.pth);if(G.mu&16&&src.hp>0)src.hp=Math.min(src.ch.hp*(src.hm||1),src.hp+dm*.35);this.cd+=dm;this.combo++;if(this.combo>=10&&!NOFX)achEv('combo',{src,n:this.combo});if(G.mode===3&&this===p2&&src===p1)trHit(a,this.combo);this.stun=Math.max(10,a.st-Math.min(8,Math.max(0,this.combo-4)*2))+(pun?4:0);this.st='hit';this.atk=null;this.flash=5;if(a.rev)this.x=Math.max(50,Math.min(W-50,2*px-this.x));this.vx=(this.x>=px?1:-1)*(a.mkb!==undefined&&!last?a.mkb:a.kb)*(this.ch.kbr||1);if(a.su&&a.kb>0&&(this.x<=42||this.x>=W-42))src.vx=-sgn*Math.min(7,a.kb*.7);
  if(a.psn){this.pz=Math.max(this.pz||0,a.psn);this.pzc=0}if(a.burn){this.pz=Math.max(this.pz||0,a.burn);this.pzc=1}
@@ -1447,7 +1549,7 @@ if(src.pls&&src.hp>0)src.hp=Math.min(src.ch.hp*(src.hm||1),src.hp+dm*src.pls);if
  spark(this.x,this.y-75,big?'#ffe14d':'#ffffff',big?18:11);hitFx(src,a,this);pp({x:this.x+rnd(-20,20),y:this.y-120,vx:0,vy:-1.1,l:38,m:38,txt:String(Math.round(dm)),c:big?'#ffe14d':'#fff',text:1});if(big||a.ex)ring(this.x,this.y-75,big?'#ffe14d':'#fff');
  G.hitstop=Math.max(G.hitstop,a.hits&&!last?3:a.ex?13:big?10:6);if(a.hs)G.hitstop=Math.max(G.hitstop,a.hits&&!last?Math.min(a.hs,6):a.hs); // 多段招式只有最後一段停頓長
  G.pz=Math.max(G.pz||0,a.ex?.07:big?.045:.02);G.shake=Math.max(G.shake,Math.min(10,a.d*.7));rumble(src,this,big||a.ex?1:.5); // 畫面震動、鏡頭推近、手把／手機震動（只影響畫面與觸感）
- sfx(a.throw?'throw':big?'hitbig':'hit',this.combo);
+ hitSnd(src,a,this,big,ct||pun,last);
  if(this.hp<=0&&G.mode===3&&this===p2){this.hp=this.ch.hp}else if(this.hp<=0){this.hp=0;this.st='ko';this.kt=0;this.vy=-9;this.vx=sgn*6;this.stun=0;this.atk=null;this.kd=0}
  return true;
 }}
@@ -1572,7 +1674,7 @@ function step(){
  if(G.mode===4){d1=dec(NET.inp[0],pv1);d2=dec(NET.inp[1],pv2)}
  if(G.vs>0){G.vs--;if(G.vs===0)sfx('round');return}
  G.si=(G.si|0)+1;
- if(G.hitstop>0){G.hitstop--;if(G.phase==='fight'){const bf=(p,i)=>{if(G.tag&&i.th&&(i.lk||i.hk))return;if(p.rcIn(i))p.rcq=1;const m=p.pick(i,p.y>=GY);if(m)p.setBuf(m);if(i.u&&!p.pu)p.jb=8;p.pu=i.u;if(i.dash)p.db={d:i.dash,t:8}};const ab=inputs(1);bf(p1,ab[0]);if(ab[1])bf(p2,ab[1])}return}
+ if(G.hitstop>0){G.hitstop--;partStep();if(G.phase==='fight'){const bf=(p,i)=>{if(G.tag&&i.th&&(i.lk||i.hk))return;if(p.rcIn(i))p.rcq=1;const m=p.pick(i,p.y>=GY);if(m)p.setBuf(m);if(i.u&&!p.pu)p.jb=8;p.pu=i.u;if(i.dash)p.db={d:i.dash,t:8}};const ab=inputs(1);bf(p1,ab[0]);if(ab[1])bf(p2,ab[1])}return}
  G.frame++;G.shake*=.88;if(G.mt>0)G.mt--;
  if(G.phase==='ko'&&G.frame%2)return;
  let i1=NI,i2=NI;
@@ -1587,14 +1689,13 @@ function step(){
   if(p.ret&&p.life===p.ret){p.vx=-p.vx;p.rb=1}if(p.rb&&Math.abs(p.x-p.own.x)<28)p.life=0;if(p.cool>0)p.cool--;if(p.hm){const tg=ps?p1:p2,dy=(tg.y-70)-p.y;p.vy=Math.max(-2.5,Math.min(2.5,(p.vy||0)+(dy>0?.12:-.12)))}
   const t=ps?p1:p2,r=p.big?28:14,bx=p.strike?[p.x-26,0,p.x+26,GY]:p.wl?[p.x-16,GY-110,p.x+16,GY]:[p.x-r,p.y-r,p.x+r,p.y+r];
   if(p.life>0&&!(p.cool>0)&&t.st!=='ko'&&ov(bx,hurt(t))&&t.getHit(p.own,p.a,p.strike?p.own.x:p.x)){if(p.ph>1){p.ph--;p.cool=8}else{p.life=0;projEnd(p);if(p.big)ring(p.x,p.y,'#ffe14d')}}
-  for(const q of projs)if(q!==p&&sideOf(q.own)!==ps&&!p.strike&&!q.strike&&Math.abs(q.x-p.x)<24&&Math.abs(q.y-p.y)<40&&p.life>0&&q.life>0){if(!p.big&&!p.wl)p.life=0;if(!q.big&&!q.wl)q.life=0;spark(p.x,p.y,'#fff',16);ring(p.x,p.y,'#fff');snd(200,.15,'sawtooth',.05,60)}
+  for(const q of projs)if(q!==p&&sideOf(q.own)!==ps&&!p.strike&&!q.strike&&Math.abs(q.x-p.x)<24&&Math.abs(q.y-p.y)<40&&p.life>0&&q.life>0){if(!p.big&&!p.wl)p.life=0;if(!q.big&&!q.wl)q.life=0;spark(p.x,p.y,'#fff',16);ring(p.x,p.y,'#fff');sfx('clash',0,p.x)}
   if(p.x<-40||p.x>W+40)p.life=0;
  }
  projs=projs.filter(p=>p.life>0);
  if((G.phase==='ko'||G.phase==='over')&&G.win>=0){const w=G.win?p2:p1;if(w.y>=GY&&(w.st==='idle'||w.st==='walk'||w.st==='block')){w.st='win';w.kt=0;w.vx=0}}
- if(!NOFX){for(const p of parts){if(!p.ring){p.x+=p.vx;p.y+=p.vy;p.vy+=p.text?0:(p.g===undefined?.25:p.g);p.vx*=(p.dr||.97);if(p.grow)p.s+=p.grow;if(p.vr)p.rot+=p.vr}p.l--}
- parts=parts.filter(p=>p.l>0);
- const dd=Math.abs(p1.x-p2.x);let tz=Math.min(1.3,Math.max(1,640/(dd+260))),tcx=(p1.x+p2.x)/2;
+ partStep();
+ if(!NOFX){const dd=Math.abs(p1.x-p2.x);let tz=Math.min(1.3,Math.max(1,640/(dd+260))),tcx=(p1.x+p2.x)/2;
  // 街機畫風：超必殺發動時推近到發動者、KO 時推近到倒下的一方（只影響畫面）
  if(ART&&!NOFX){const fc=camFocus();if(fc){tz=Math.max(tz,fc.z);tcx=fc.x}}
  G.cam.z+=(tz+(G.pz||0)-G.cam.z)*.15;G.pz=(G.pz||0)*.85;G.cam.cx+=(tcx-G.cam.cx)*.12}
@@ -1611,7 +1712,9 @@ function step(){
   }
  }
 }
-
+// 粒子（火花、煙、光芒等純視覺）每格前進；命中停頓時角色定格，但火花照常播放（不會卡在第一格）
+function partStep(){if(NOFX)return;for(const p of parts){if(!p.ring){p.x+=p.vx;p.y+=p.vy;p.vy+=p.text?0:(p.g===undefined?.25:p.g);p.vx*=(p.dr||.97);if(p.grow)p.s+=p.grow;if(p.vr)p.rot+=p.vr}p.l--}
+ parts=parts.filter(p=>p.l>0)}
 // 畫風：1＝街機（粗墨線、硬邊陰影、斜切 HUD、人群），0＝經典
 let ART=1;try{const v=localStorage.getItem('fd_art');if(v!==null)ART=+v?1:0}catch(e){}
 let OLW=ART?1.6:1,OUTX=ART?2.4:0;
@@ -1702,7 +1805,7 @@ const IK=(A,B,l1,l2,s)=>{const dx=B[0]-A[0],dy=B[1]-A[1],dd=Math.hypot(dx,dy)||1
 function drawF(f){
  const d=f.dir,ch=f.ch,w=ch.w,li=chi(ch),AL=altOf(f),L=AL?LOOKA[li]:LOOK[li],CC=AL?L.col:ch.col,CC2=AL?L.col2:ch.col2,GA=ctx.globalAlpha,fl=f.flash>0||!!f.tint,C=c=>f.tint||(fl?tsh(c,.68):c),OUT='#0c0c1c';
  if(!f.ns){ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(f.x,GY+3,Math.max(10,30-(GY-f.y)*.08),7,0,0,6.3);ctx.fill()}
- ctx.save();ctx.translate(f.x+(f.st==='hit'&&G.hitstop>0?(Math.random()-.5)*6:0),f.y);
+ ctx.save();ctx.translate(f.x+(f.st==='hit'&&G.hitstop>0?(G.si&1?1:-1)*Math.min(5,1.2+G.hitstop*.4):0),f.y); // 停頓中被打的一方左右交替抖動，停頓越長抖越大
  if(f.st==='ko'){const k=Math.min(1.5,f.kt*.1);ctx.translate(0,-7*k);ctx.rotate(-d*k)}
  if(f.st==='down'){const k=1.5*Math.min(1,f.dt/16);ctx.translate(0,-7*k);ctx.rotate(-d*k)}
  if(f.sc)ctx.scale(f.sc,f.sc);
@@ -2209,6 +2312,7 @@ function draw(){
  ctx.setTransform(RS,0,0,RS,0,0);ctx.imageSmoothingQuality='high';
  ctx.save();
  if(G.shake>.5){const sk=G.shake*(CALM?.2:1);ctx.translate((Math.random()-.5)*sk,(Math.random()-.5)*sk)}
+ camKick();
  const z=G.cam.z,l=Math.max(0,Math.min(W-W/z,G.cam.cx-W/(2*z)));
  ctx.scale(z,z);ctx.translate(-l,-(H-H/z));
  bgDraw(l);amb();crowdDraw(l);hzDraw();if(p1)superBg();
@@ -2470,11 +2574,11 @@ function iceWall(p){const al=Math.min(1,p.life/20);ctx.save();ctx.globalAlpha=al
 // 回復：綠色光點往上飄＋數字
 function healFx(f,n){for(let i=0;i<14;i++)P({t:'e',x:f.x+rr_(-24,24),y:f.y-rr_(10,110),vx:0,vy:-rr_(.5,2),l:30,s:rr_(3,5),c:'#7dffb0',g:-.01,dr:.98});pp({x:f.x,y:f.y-150,vx:0,vy:-.7,l:45,m:45,txt:'+'+n,c:'#7dffb0',text:1,big:1});snd(520,.3,'triangle',.06,880)}
 // 精準招架、受身、撞牆的特效
-function parryFx(f,px){const x=f.x+(px>=f.x?1:-1)*22;P({ring:1,x,y:f.y-70,c:'#7fe3ff',l:14,rs:6,lw:6});flare(x,f.y-80,'#bff4ff',70,10);pp({x:f.x,y:f.y-150,vx:0,vy:-.6,l:45,m:45,txt:'招架！',c:'#7fe3ff',text:1,big:1});flash('#bff4ff',.18,120);snd(1400,.12,'square',.05,2200);snd(700,.2,'triangle',.05)}
-function techFx(f){for(let i=0;i<5;i++)smk(f.x+rr_(-16,16),GY-6,12,'#9aa0b8',20);pp({x:f.x,y:f.y-120,vx:0,vy:-.6,l:35,m:35,txt:'受身',c:'#cfd2ff',text:1});snd(300,.08,'sine',.04,600)}
-function wallFx(f){const x=f.x<W/2?36:W-36;P({ring:1,x,y:f.y-60,c:'#ffffff',l:16,rs:7,lw:6});for(let i=0;i<8;i++)rok(x,f.y-rr_(30,100),(f.x<W/2?1:-1)*rr_(1,4),-rr_(1,4),'#8a8fa8');pp({x:f.x,y:f.y-150,vx:0,vy:-.6,l:40,m:40,txt:'撞牆！',c:'#ffd23d',text:1,big:1});noise(.3,.18,900,'lowpass',90)}
+function parryFx(f,px){const x=f.x+(px>=f.x?1:-1)*22;P({ring:1,x,y:f.y-70,c:'#7fe3ff',l:14,rs:6,lw:6});flare(x,f.y-80,'#bff4ff',70,10);pp({x:f.x,y:f.y-150,vx:0,vy:-.6,l:45,m:45,txt:'招架！',c:'#7fe3ff',text:1,big:1});flash('#bff4ff',.18,120);sfx('parry',0,f.x)}
+function techFx(f){for(let i=0;i<5;i++)smk(f.x+rr_(-16,16),GY-6,12,'#9aa0b8',20);pp({x:f.x,y:f.y-120,vx:0,vy:-.6,l:35,m:35,txt:'受身',c:'#cfd2ff',text:1});sfx('tech',0,f.x)}
+function wallFx(f){const x=f.x<W/2?36:W-36;P({ring:1,x,y:f.y-60,c:'#ffffff',l:16,rs:7,lw:6});for(let i=0;i<8;i++)rok(x,f.y-rr_(30,100),(f.x<W/2?1:-1)*rr_(1,4),-rr_(1,4),'#8a8fa8');pp({x:f.x,y:f.y-150,vx:0,vy:-.6,l:40,m:40,txt:'撞牆！',c:'#ffd23d',text:1,big:1});sfx('wall',0,f.x)}
 // 爆氣：震開對手
-function burstFx(f){const c=colOf(f);P({ring:1,x:f.x,y:f.y-70,c:'#ffffff',l:20,rs:11,lw:8});P({ring:1,x:f.x,y:f.y-70,c,l:16,rs:8,lw:5});flare(f.x,f.y-70,c,120,12);pp({x:f.x,y:f.y-150,vx:0,vy:-.7,l:50,m:50,txt:'爆氣！',c:'#ffe14d',text:1,big:1});flash(c,.3,180);G.shake=Math.max(G.shake,10);snd(120,.5,'sawtooth',.1,600);noise(.4,.2,2000,'lowpass',200)}
+function burstFx(f){const c=colOf(f);P({ring:1,x:f.x,y:f.y-70,c:'#ffffff',l:20,rs:11,lw:8});P({ring:1,x:f.x,y:f.y-70,c,l:16,rs:8,lw:5});flare(f.x,f.y-70,c,120,12);pp({x:f.x,y:f.y-150,vx:0,vy:-.7,l:50,m:50,txt:'爆氣！',c:'#ffe14d',text:1,big:1});flash(c,.3,180);G.shake=Math.max(G.shake,10);sfx('burst',0,f.x)}
 // ===== 新角色（拳、蠍、蝶、機）的招式特效、飛行道具與超必殺背景（純視覺，不影響判定）=====
 // 由 18-roster2.js 的 fxMove2／hitFx2／projFx2／projEnd2／drawProj2／supPattern2 在 li>=8 時呼叫
 // 自訂繪圖粒子：每幀重畫一次的形狀（鎖鏈、光束）
@@ -3104,8 +3208,31 @@ function impactFrame(){const now=performance.now(),ia=now-(G.ifAt||-1e9);if(ia<0
  for(const g of[p1,p2])drawF(Object.assign({},g,{tint:'#120c16',lo:1,rk:g,ns:1,tr:[],lt:-9,mt:0,flash:0,pz:0,wk:0,sl:0,pw:0}))}
 // 汗滴／水花：沿速度方向拉長的亮白水滴
 function dropDraw(p,al){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.vy,p.vx));ctx.fillStyle='rgba(225,240,255,'+(al*.9).toFixed(2)+')';ctx.beginPath();ctx.ellipse(0,0,p.s*2,p.s*.85,0,0,6.3);ctx.fill();ctx.fillStyle='rgba(255,255,255,'+al.toFixed(2)+')';ctx.beginPath();ctx.arc(p.s*.6,-p.s*.25,p.s*.35,0,6.3);ctx.fill();ctx.restore()}
-function impact(x,y,c,big,dir){if(NOFX)return;if(big)for(let i=0;i<7;i++)P({t:'fn',x:x+dir*6,y:y-10+Math.random()*12,vx:dir*(1.5+Math.random()*5),vy:-1.5-Math.random()*4,g:.32,dr:.97,l:18+Math.random()*12|0,s:1.2+Math.random()*1.8,draw:dropDraw});const n=big?12:9,k=[];for(let i=0;i<n;i++)k.push(.55+Math.random()*.45);P({t:'sb',x:x+dir*6,y,c,l:big?9:7,s:big?74:46,rot:Math.random()*6.28,k,g:0,dr:1});
+// 命中火花（依輕／中／重／超必殺分 4 級）：中心白光、往攻擊方向噴的火星、星芒、光痕，中段以上加一圈往前推的衝擊波
+function impact(x,y,c,tier,dir){if(NOFX)return;const big=tier>=2;
+ if(big)for(let i=0;i<7;i++)P({t:'fn',x:x+dir*6,y:y-10+Math.random()*12,vx:dir*(1.5+Math.random()*5),vy:-1.5-Math.random()*4,g:.32,dr:.97,l:18+Math.random()*12|0,s:1.2+Math.random()*1.8,draw:dropDraw});
+ const n=big?12:9,k=[];for(let i=0;i<n;i++)k.push(.55+Math.random()*.45);P({t:'sb',x:x+dir*6,y,c,l:[8,9,11,13][tier],s:[42,54,74,92][tier],rot:Math.random()*6.28,k,g:0,dr:1});
+ P({t:'fn',x:x+dir*4,y,l:big?5:4,g:0,dr:1,s:[15,20,30,42][tier],c,draw:coreDraw});
+ const m=CALM?3:[5,7,10,14][tier];for(let i=0;i<m;i++){const a=(dir>0?0:Math.PI)+rr_(-.6,.6),sp=rr_(7,12)+tier*2;P({t:'sk',x:x+dir*4,y:y+rr_(-6,6),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:rnd(6,11),c:i%3?'#ffffff':c,g:.1,dr:.84})}
+ if(tier)P({t:'fn',x:x+dir*10,y,dir,l:big?12:9,g:0,dr:1,s:tier,c,draw:swDraw});
  for(let i=0;i<(big?4:2);i++)slh(x+dir*rr_(0,20),y+rr_(-14,14),(dir>0?0:Math.PI)+rr_(-.35,.35),rr_(60,110),'#ffffff',7)}
+// 中心白光：前 1～2 格最亮，帶角色色的光暈
+function coreDraw(p,al){const r=p.s*(1.25-.35*al);glow(p.x,p.y,r*2.4,p.c,al*(CALM?.5:1));ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,al*1.3)*(CALM?.5:1);ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(p.x,p.y,r*.55*al+2,0,6.3);ctx.fill();ctx.restore()}
+// 衝擊波：直立的橢圓環沿攻擊方向推出去（重擊兩圈）
+function swDraw(p,al){const pr=1-al,s=p.s,w=CALM?.5:1;ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+ for(let j=0;j<(s>=2?2:1);j++){const q=Math.max(0,pr-j*.18)/(1-j*.18);if(q<=0)continue;const cx=p.x+p.dir*q*(24+s*12),rx=(5+q*12)*(1+s*.25),ry=(18+q*44)*(1+s*.22)*(j?.75:1),a2=(1-q)*w;
+  ctx.beginPath();ctx.ellipse(cx,p.y,rx,ry,0,p.dir>0?-1.35:1.79,p.dir>0?1.35:4.49);ctx.strokeStyle=p.c;ctx.globalAlpha=a2*.35;ctx.lineWidth=9+s*2;ctx.stroke();ctx.strokeStyle='#ffffff';ctx.globalAlpha=a2;ctx.lineWidth=2+s*.6;ctx.stroke()}
+ ctx.restore()}
+// 擋住：藍白火星往攻擊方彈回、中心小白光
+function guardFx(f,a){const x=f.x+f.dir*26,y=f.y-82,h=a.d>12||a.ex;P({t:'fn',x,y,l:3,g:0,dr:1,s:h?18:12,c:'#7ec8ff',draw:coreDraw});
+ for(let i=0;i<(CALM?2:h?8:5);i++){const an=(f.dir>0?0:Math.PI)+rr_(-.9,.9),sp=rr_(5,10);P({t:'sk',x,y:y+rr_(-10,10),vx:Math.cos(an)*sp,vy:Math.sin(an)*sp-1,l:rnd(6,10),c:i%2?'#ffffff':'#7ec8ff',g:.2,dr:.85})}
+ kick(-f.dir*(h?2.2:1.2),0)}
+// 倒地：身體砸地揚起兩側塵土＋畫面往下頓一下
+function downFx(f){for(const s of[-1,1])for(let i=0;i<(CALM?2:4);i++)P({t:'sm',x:f.x+s*rr_(6,36),y:GY-6-rr_(0,8),vx:s*rr_(.8,2.6),vy:-rr_(.1,.7),l:rnd(22,34),s:rr_(7,13),c:'#a89a8a',g:-.01,dr:.93,grow:.55});kick(0,3.5)}
+// 鏡頭頓挫：命中時畫面往攻擊方向推一下再彈回（只影響畫面；減少閃光模式下幅度降低）
+const CKICK={x:0,y:0,t:-1e9};
+function kick(x,y){if(NOFX)return;const now=performance.now(),q=now-CKICK.t<120?.5:0;CKICK.x=x+CKICK.x*q;CKICK.y=y+CKICK.y*q;CKICK.t=now}
+function camKick(){const e=performance.now()-CKICK.t;if(e<0||e>=170)return;const u=e/170,k=(1-u)*(1-u)*Math.cos(u*Math.PI*1.6)*(CALM?.3:1);ctx.translate(CKICK.x*k,CKICK.y*k)}
 function drawStar(p,al){const pr=1-al,R=p.s*(.5+.6*Math.min(1,pr*2.2))*(CALM?.6:1),n=p.k.length;if(CALM)al*=.5;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.globalCompositeOperation='lighter';
  const star=(rs,ri)=>{ctx.beginPath();for(let i=0;i<n*2;i++){const a=i/(n*2)*6.283,r=i%2?ri:rs*p.k[i>>1];i?ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r):ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath()};
  ctx.globalAlpha=al;star(R,R*.3);ctx.fillStyle=p.c;ctx.fill();ctx.globalAlpha=Math.min(1,al*1.4);star(R*.62,R*.2);ctx.fillStyle='#ffffff';ctx.fill();ctx.restore()}
