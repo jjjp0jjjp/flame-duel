@@ -2129,13 +2129,16 @@ function drawF(f){
  const armUp=fh[1]<sh-24&&fh[0]<40&&!ch.staff&&!ch.blade;if(armUp)arm(7,fh,1);
  // 脖子（粗短）＋下巴的影子
  {const nb=sp(.94,-fs*1.5*w),nt=hpt(-.1,YNG?.64:.7);limb(nb,nt,(soft?4.6:YNG?5.1:5.6)*w,(soft?3.9:YNG?4.3:4.7)*w,.2*w,L.skin);if(!YNG){const m1=lerp(nb,nt,.15),m2=hpt(.3,.95);crease(tsh(L.skin,-.45),.8,[[m1[0]+d*3,m1[1],m1[0]+d*5,(m1[1]+m2[1])/2,m2[0],m2[1]]])}}
- if(PS&&dt){ctx.fillStyle=tsh(L.skin,-.55);ctx.beginPath();ctx.ellipse(hx+d*HR*.1,hy+HR*(YNG?.88:.98),HR*.48,YNG?2:2.4,.25*d,0,6.3);ctx.fill()}
+ // 不再畫下巴投在脖子上的深色影子（看起來像下巴有陰影）
  // 頭後面的頭帶尾、帽兜尾、長髮（物理）
  if(li===0||li===8||li===12){const k=li===0?1.1:1;strip(RB('hb',HS(-d*14,-6),5,5.4*k,.13,.2,-.95,.3),3.8*hk*k,2.2*hk,L.hb,4)}
  if(li===2)strip(RB('hd',HS(-d*11,-7),4,6,.28,.15,-.9,.4),5*hk,3*hk,L.hair,5);
  if(li===17){const q=RB('hr',HS(-d*12,-4),5,6.2,.5,.07,-.45,.9);strip(q,6*hk,3.4*hk,L.hair,6);if(PS&&!fl){const e=q[q.length-1];glow(e[0],e[1]+2,10,'#ff6b35',.7)}}
  // 頭
  part(hpath,hc,HR*1.5,MT('skin'));
+ // 下巴不要陰影：耳朵前面的下半張臉（臉頰到下巴、下顎線）補回膚色底色，再描回外框；後腦與耳後的陰影保留
+ if(PS&&dt&&!fl&&li!==2&&li!==11){const q=[[.16,.28],[.98,.26],[1.25,.6],[1.18,1.25],[.55,1.32],[.02,1.12],[-.06,.78],[.04,.44]].map(u=>hpt(u[0],u[1])),jp=new Path2D();q.forEach((u,i)=>i?jp.lineTo(u[0],u[1]):jp.moveTo(u[0],u[1]));jp.closePath();
+  ctx.save();ctx.clip(hpath);ctx.fillStyle=C(BK?tsh(hc,-.26):hc);ctx.fill(jp);ctx.restore();ctx.strokeStyle=tln(hc);ctx.lineWidth=IW;ctx.stroke(hpath)}
  if(PS&&!fl&&li!==2&&li!==11){ // 耳朵
   const E=hpt(-.12,.16),ep=new Path2D();ep.ellipse(E[0],E[1],2.3,3.5,.15*d,0,6.3);part(ep,L.skin,3);if(dt){ctx.strokeStyle=tsh(L.skin,-.5);ctx.lineWidth=.8;ctx.beginPath();ctx.arc(E[0]+d*.3,E[1],1.3,d>0?-1.4:Math.PI-1.4,d>0?1.4:Math.PI+1.4);ctx.stroke()}}
  if(PS&&dt&&!fl&&!YNG&&li!==2&&li!==11&&li!==9){ // 顴骨、法令紋（只有成熟角色有；年輕角色不畫，免得看起來老）
