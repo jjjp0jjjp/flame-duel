@@ -18,6 +18,7 @@ function qPerf(){
  const now=performance.now(),dt=now-QL;QL=now;
  if(QM!==0||G.phase==='menu'||G.pause||QA>=2||dt>100)return;
  QT=QT?QT*.95+dt*.05:dt;if(++QN_<180)return;
+ if(QT>20&&GFXA&&gfxOn()){GFXA=0;QN_=0;QT=0;toast('畫面較忙，已關閉角色光影質感');return} // 先關角色光影層，還是太慢才降解析度
  if(QT>20){QA++;QN_=0;QT=0;fitCanvas();bg=makeBg(STG[G.stage]);toast('畫面較忙，已自動降低畫質')}
 }
 // 場景光線直接畫進背景（只在生成背景時算一次，並且會跟著鏡頭移動）
@@ -42,10 +43,13 @@ function castShadow(){const lx=[740,700,220,640,480,480,760][G.stage];
 function mkFX(){
  const S=STG[G.stage],mk=()=>{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const b=c.getContext('2d');b.scale(RS,RS);return[c,b]};
  const[v,vb]=mk(),g=vb.createRadialGradient(W/2,H*.55,H*.35,W/2,H*.55,W*.68);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.38)');vb.fillStyle=g;vb.fillRect(0,0,W,H);
- FX={k:G.stage+'/'+RS,v};
+ // 調色（烘進同一張覆蓋圖，不增加每幀成本）：主光源方向一團場景燈光色的光暈、畫面下緣壓暗，讓整個畫面像被同一盞燈照著
+ if(ART){const lx=LIGHTX[G.stage]!=null?LIGHTX[G.stage]:480,lg=vb.createRadialGradient(lx,-20,10,lx,-20,W*.75);lg.addColorStop(0,rgba(S.l,.2));lg.addColorStop(.45,rgba(S.l,.07));lg.addColorStop(1,rgba(S.l,0));vb.fillStyle=lg;vb.fillRect(0,0,W,H);
+  const bd=vb.createLinearGradient(0,H*.72,0,H);bd.addColorStop(0,'rgba(0,0,0,0)');bd.addColorStop(1,'rgba(4,2,10,.28)');vb.fillStyle=bd;vb.fillRect(0,H*.72,W,H*.28)}
+ FX={k:G.stage+'/'+RS+'/'+ART,v};
 }
 function postFx(){
- if(!FX||FX.k!==G.stage+'/'+RS)mkFX();
+ if(!FX||FX.k!==G.stage+'/'+RS+'/'+ART)mkFX();
  ctx.save();ctx.globalCompositeOperation='lighter';
  const now=performance.now();if(FL&&now<FL.t){ctx.globalAlpha=Math.min(1,(FL.t-now)/FL.d)*FL.a;ctx.fillStyle=FL.c;ctx.fillRect(0,0,W,H)}
  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.drawImage(FX.v,0,0,W,H);ctx.restore();

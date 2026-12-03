@@ -639,7 +639,7 @@ function draw(){
  bgDraw(l);amb();crowdDraw(l);hzDraw();if(p1)superBg();
  if(p1&&qHigh()){reflect();if(ART)castShadow()}
  if(p1){
-  [p1,p2].sort((a,b)=>(b.st==='ko'||b.st==='down')-(a.st==='ko'||a.st==='down')).forEach(drawF);
+  [p1,p2].sort((a,b)=>(b.st==='ko'||b.st==='down')-(a.st==='ko'||a.st==='down')).forEach(f=>drawFX(f)); // 高畫質：筆觸紋理＋輪廓光（45-gfx.js）
   for(const p of projs)drawProj(p);
   drawParts(parts);
   ctx.globalAlpha=1;

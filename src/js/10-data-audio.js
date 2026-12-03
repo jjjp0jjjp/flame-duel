@@ -1,5 +1,6 @@
 window.addEventListener('error',e=>{try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99;background:#7a1020;color:#fff;font:12px/1.5 monospace;padding:8px 12px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}d.textContent='⚠ 遊戲發生錯誤（請把這段文字回報）：\n'+(e.message||'')+'\n'+String(e.filename||'').split('/').pop()+':'+(e.lineno||'')+':'+(e.colno||'')}catch(x){}});
-const cv=document.getElementById('c'),ctx=cv.getContext('2d'),W=960,H=540,GY=450;
+const cv=document.getElementById('c'),W=960,H=540,GY=450;
+let ctx=cv.getContext('2d'); // let：角色高畫質合成時會暫時改畫到離屏畫布（45-gfx.js）
 const FONT="'Noto Sans TC','Microsoft JhengHei',sans-serif";
 const MV={
  lp:{d:6,su:3,ac:3,rc:7,r:70,h:-82,st:16,kb:3,cn:1},
