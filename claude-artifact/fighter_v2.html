@@ -1991,7 +1991,8 @@ function drawF(f){
   shoe(F,Kl)};
  const HPl=[0,hip],SHl=[ln*d,sh];let vx=SHl[0]-HPl[0],vy=SHl[1]-HPl[1];const tl=Math.hypot(vx,vy)||1;vx/=tl;vy/=tl;
  const nx=-vy,ny=vx,hw=10.5*w,sw=14*w;
- const soft=FEM[li]===1,YNG=!(li===4||li===13||li===16||ch.boss),hr=li===1?15:li===2?13:li===4?16:14,HSZ=YNG?1.22:1.12,FK=YNG?HSZ/1.1:HSZ,HR=(li===1?11.4:li===4||li===16?11.8:li===2?10.4:soft?10.2:10.8)*HSZ,hk=HR/hr; // HSZ：頭的大小（配合寬肩大拳的身形，頭不要顯得太小）；FK：五官跟著頭放大 // soft＝女性角色（霜、月、蝶、燼、鏡） // YNG：年輕角色（頭稍大、臉較短）；岩、巫、巨、頭目維持成熟臉
+ const soft=FEM[li]===1,YNG=!(li===4||li===13||li===16||ch.boss),MY=YNG&&!soft, // MY：年輕男性（稜角下顎、劍眉、喉結等男性特徵）
+ hr=li===1?15:li===2?13:li===4?16:14,HSZ=YNG?1.22:1.12,FK=YNG?HSZ/1.1:HSZ,HR=(li===1?11.4:li===4||li===16?11.8:li===2?10.4:soft?10.2:10.8)*HSZ,hk=HR/hr; // HSZ：頭的大小（配合寬肩大拳的身形，頭不要顯得太小）；FK：五官跟著頭放大 // soft＝女性角色（霜、月、蝶、燼、鏡） // YNG：年輕角色（頭稍大、臉較短）；岩、巫、巨、頭目維持成熟臉
  const hx=ln*d*1.2+d,hy=sh-17;
  // 髮型等多邊形（原本以舊頭身設計，畫在縮放後的頭部座標系裡）
  const poly=(pts,fill,ox,oy)=>{if(fill===L.hair&&dt&&!fl&&!poly.in){poly.in=1;let cx=0,cy=0;for(const q of pts){cx+=q[0];cy+=q[1]}cx/=pts.length;cy/=pts.length;poly(pts.map(q=>[cx+(q[0]-cx)*1.07-1.6,cy+(q[1]-cy)*1.05+1.4]),tsh(fill,-.38),ox,oy);poly.in=0} // 髮量底層
@@ -2020,7 +2021,7 @@ function drawF(f){
  const ko=f.st==='ko'||f.st==='down',hit=f.st==='hit',hc=li===2?L.hair:L.skin;
  // 頭：額頭→眉骨→鼻→唇→下巴→下顎角→後腦，一條外框（3/4 側臉）
  const hpath=new Path2D();
- {const FP=YNG?(soft?[[.8,-.62],[.92,-.32],[.9,-.1],[.94,.12],[1.07,.35],[.96,.42],[.9,.45],[.93,.54],[.88,.6],[.91,.66],[.85,.74],[.87,.84],[.76,.95],[.52,.98],[.06,.78],[-.22,.56]]:[[.8,-.62],[.93,-.32],[.92,-.1],[.97,.12],[1.13,.36],[1,.43],[.92,.46],[.95,.56],[.9,.63],[.93,.7],[.86,.78],[.9,.88],[.8,.99],[.55,1.01],[.05,.8],[-.24,.56]]):soft?[[.8,-.6],[.93,-.26],[.9,-.06],[1.08,.36],[.98,.48],[.92,.54],[.94,.64],[.88,.74],[.9,.84],[.78,.96],[.74,1.06],[.52,1.16],[.14,1.02],[-.2,.8],[-.42,.52]]:[[.8,-.6],[.95,-.26],[.92,-.06],[1.16,.36],[1.04,.48],[.94,.52],[.97,.64],[.91,.73],[.94,.83],[.84,.94],[.86,1.06],[.62,1.2],[.18,1.06],[-.2,.8],[-.42,.52]]; // 年輕臉：臉短、鼻小、下巴圓 // 年輕臉輪廓（動漫側臉比例）：額頭→小而尖的鼻子→上唇→嘴角凹→下唇→下巴尖→斜的下顎線回到耳下
+ {const FP=YNG?(soft?[[.8,-.62],[.92,-.32],[.9,-.1],[.94,.12],[1.07,.35],[.96,.42],[.9,.45],[.93,.54],[.88,.6],[.91,.66],[.85,.74],[.87,.84],[.76,.95],[.52,.98],[.06,.78],[-.22,.56]]:[[.8,-.62],[.93,-.32],[.94,-.12],[.98,.1],[1.15,.37],[1.01,.44],[.92,.47],[.95,.56],[.9,.63],[.93,.7],[.87,.77],[.92,.86],[.92,.97],[.84,1.04],[.56,1.06],[.2,.98],[-.02,.86],[-.08,.76],[-.26,.56]]):soft?[[.8,-.6],[.93,-.26],[.9,-.06],[1.08,.36],[.98,.48],[.92,.54],[.94,.64],[.88,.74],[.9,.84],[.78,.96],[.74,1.06],[.52,1.16],[.14,1.02],[-.2,.8],[-.42,.52]]:[[.8,-.6],[.95,-.26],[.92,-.06],[1.16,.36],[1.04,.48],[.94,.52],[.97,.64],[.91,.73],[.94,.83],[.84,.94],[.86,1.06],[.62,1.2],[.18,1.06],[-.2,.8],[-.42,.52]]; // 年輕臉：臉短、鼻小、下巴圓 // 年輕臉輪廓（動漫側臉比例）：額頭→小而尖的鼻子→上唇→嘴角凹→下唇→下巴尖→斜的下顎線回到耳下
   const pts=FP.map(q=>[hx+d*q[0]*HR,hy+q[1]*HR]);const CX=YNG?.06:-.04,RX=YNG?.86:.99,A0=YNG?150:122,AS=YNG?16.8:19.6;for(let k=0;k<=10;k++){const an=(A0+k*AS)*Math.PI/180;pts.push([hx+d*(CX+Math.cos(an)*RX)*HR,hy+(-.06+Math.sin(an)*.99)*HR])} // 後腦：年輕角色前後較窄（直立橢圓）
   const n=pts.length,m=i=>{const a=pts[i%n],b=pts[(i+1)%n];return[(a[0]+b[0])/2,(a[1]+b[1])/2]},s0=m(n-1);hpath.moveTo(s0[0],s0[1]);for(let i=0;i<n;i++){const e=m(i);hpath.quadraticCurveTo(pts[i][0],pts[i][1],e[0],e[1])}hpath.closePath()}
  const hpt=(u,v)=>[hx+d*u*HR,hy+v*HR];
@@ -2134,7 +2135,8 @@ function drawF(f){
  const bUp=bh[1]<sh-24;if(bUp)arm(-9,bh,0);
  const armUp=fh[1]<sh-24&&fh[0]<40&&!ch.staff&&!ch.blade;if(armUp)arm(7,fh,1);
  // 脖子（粗短）＋下巴的影子
- {const nb=sp(.94,-fs*1.5*w),nt=hpt(-.1,YNG?.64:.7);limb(nb,nt,(soft?4.6:YNG?5.1:5.6)*w,(soft?3.9:YNG?4.3:4.7)*w,.2*w,L.skin);if(!YNG){const m1=lerp(nb,nt,.15),m2=hpt(.3,.95);crease(tsh(L.skin,-.45),.8,[[m1[0]+d*3,m1[1],m1[0]+d*5,(m1[1]+m2[1])/2,m2[0],m2[1]]])}}
+ {const nb=sp(.94,-fs*1.5*w),nt=hpt(-.1,YNG?.64:.7);limb(nb,nt,(soft?4.6:YNG?5.5:5.6)*w,(soft?3.9:YNG?4.7:4.7)*w,.2*w,L.skin);
+  if(MY&&PS&&dt&&!fl&&li!==2&&li!==9&&li!==11){const ux=nt[0]-nb[0],uy=nt[1]-nb[1],l=Math.hypot(ux,uy)||1,nx=-uy/l,ny=ux/l,sg=nx*d>0?1:-1,q=lerp(nb,nt,.5),r=4.9*w,a0=[q[0]+nx*sg*r*.82-ux/l*2.2,q[1]+ny*sg*r*.82-uy/l*2.2],a1=[q[0]+nx*sg*r*1.12,q[1]+ny*sg*r*1.12],a2=[q[0]+nx*sg*r*.82+ux/l*2.2,q[1]+ny*sg*r*.82+uy/l*2.2];crease(tsh(L.skin,-.4),.9,[[a0[0],a0[1],a1[0],a1[1],a2[0],a2[1]]])} /* 喉結 */if(!YNG){const m1=lerp(nb,nt,.15),m2=hpt(.3,.95);crease(tsh(L.skin,-.45),.8,[[m1[0]+d*3,m1[1],m1[0]+d*5,(m1[1]+m2[1])/2,m2[0],m2[1]]])}}
  // 不再畫下巴投在脖子上的深色影子（看起來像下巴有陰影）
  // 頭後面的頭帶尾、帽兜尾、長髮（物理）
  if(li===0||li===8||li===12){const k=li===0?1.1:1;strip(RB('hb',HS(-d*14,-6),5,5.4*k,.13,.2,-.95,.3),3.8*hk*k,2.2*hk,L.hb,4)}
@@ -2275,7 +2277,7 @@ function drawF(f){
  // 臉：眼（上眼瞼粗、眼白、虹膜、反光）、眉、鼻孔、嘴；受擊閉眼張嘴，KO 翻白眼
  function face(){
   // 年輕角色：眼睛大而亮、位置略低、眉毛細而上揚；五官都在較短的臉上（MV：嘴、鼻往上移）
-  const atk=f.st==='atk'&&a&&f.t>a.su,dk='#1a1012',E=hpt(li===2?.6:YNG?.55:.52,YNG?.1:.04),ex=E[0],ey=E[1],D=d,ES=(YNG?1.16:1)*FK,EH=YNG?1.38:1,X=(u,v)=>[ex+D*u*ES,ey+v*ES],XE=(u,v)=>[ex+D*u*ES,ey+v*ES*EH],MV=YNG?(soft?-.13:-.09):0;
+  const atk=f.st==='atk'&&a&&f.t>a.su,dk='#1a1012',E=hpt(li===2?.6:YNG?.55:.52,YNG?.1:.04),ex=E[0],ey=E[1],D=d,ES=(YNG?(MY?1.1:1.16):1)*FK,EH=YNG?(MY?1.24:1.38):1,X=(u,v)=>[ex+D*u*ES,ey+v*ES],XE=(u,v)=>[ex+D*u*ES,ey+v*ES*EH],MV=YNG?(soft?-.13:-.09):0;
   {const m=ctx.getTransform();EYEPT=[m.a*ex+m.c*ey+m.e,m.b*ex+m.d*ey+m.f]} // 眼睛的畫面座標（超必殺特寫的眼神閃光對準這裡）
   if(li===2){glow(ex,ey,8,'#e3ccff',.7);ctx.fillStyle='#f3e8ff';ctx.beginPath();ctx.ellipse(ex,ey,2.8,1.5,0,0,6.3);ctx.fill();return}
   const noEye=li===11||li===19||li===18,noMouth=li===2||li===9||li===11||li===13||li===16;
@@ -2285,23 +2287,25 @@ function drawF(f){
    else{
     const ep=new Path2D(),p0=YNG?XE(-2.4,-.4):XE(-2.3,.3),p1_=XE(YNG?-.4:-.2,YNG?-2.1:-1.9),p2_=YNG?XE(2.2,.05):XE(2.3,-.5),p3=XE(YNG?0:.2,YNG?1.45:1.5); /* 年輕：外眼角上揚、內眼角略低 */ep.moveTo(p0[0],p0[1]);ep.quadraticCurveTo(p1_[0],p1_[1],p2_[0],p2_[1]);ep.quadraticCurveTo(p3[0],p3[1],p0[0],p0[1]);ep.closePath();
     ctx.fillStyle=YNG?'#fbf8f2':'#f4ede2';ctx.fill(ep);
-    if(!ko){ctx.save();ctx.clip(ep);const ic=YNG?X(.55,.1):X(.75,-.05),ir=YNG?1.6:1.35;ctx.fillStyle=L.eye||'#3a2418';ctx.beginPath();ctx.arc(ic[0],ic[1],ir*ES,0,6.3);ctx.fill();
+    if(!ko){ctx.save();ctx.clip(ep);const ic=YNG?X(.55,MY?-.12:.1):X(.75,-.05),ir=MY?1.5:YNG?1.6:1.35;ctx.fillStyle=L.eye||'#3a2418';ctx.beginPath();ctx.arc(ic[0],ic[1],ir*ES,0,6.3);ctx.fill();
      if(YNG){ctx.fillStyle='rgba(255,255,255,.28)';ctx.beginPath();ctx.arc(ic[0]-D*.2,ic[1]+.9,ir*.75,0,6.3);ctx.fill()} // 虹膜下半較亮
      ctx.fillStyle='#0a0606';ctx.beginPath();ctx.arc(ic[0]+D*.15,ic[1],.6*ES,0,6.3);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ic[0]+D*.35*ES,ic[1]-.6*ES,(YNG?.55:.38)*ES,0,6.3);ctx.fill();if(YNG){ctx.beginPath();ctx.arc(ic[0]-D*.55,ic[1]+.8,.32,0,6.3);ctx.fill()}ctx.restore()}
-    ctx.strokeStyle=dk;ctx.lineWidth=YNG?1.5:1.45;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.quadraticCurveTo(p1_[0],p1_[1],p2_[0],p2_[1]);ctx.stroke();
+    ctx.strokeStyle=dk;ctx.lineWidth=MY?1.75:YNG?1.5:1.45;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.quadraticCurveTo(p1_[0],p1_[1],p2_[0],p2_[1]);ctx.stroke();
     if(YNG){const t0=XE(-3.2,-1.05);ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.lineTo(t0[0],t0[1]);ctx.stroke()} // 外眼角往上的小勾
     if(soft){const Q=t=>[(1-t)*(1-t)*p0[0]+2*t*(1-t)*p1_[0]+t*t*p2_[0],(1-t)*(1-t)*p0[1]+2*t*(1-t)*p1_[1]+t*t*p2_[1]];ctx.lineWidth=.9;ctx.beginPath();for(const[t,dx,dy]of[[.1,-1.5,-1],[.24,-1.1,-1.45]]){const q=Q(t);ctx.moveTo(q[0],q[1]);ctx.lineTo(q[0]+D*dx*ES*.8,q[1]+dy*ES*.8)}ctx.stroke()} // 睫毛：從上眼線靠外眼角處往外上方翹
     if(!YNG){ctx.lineWidth=.6;ctx.beginPath();const q0=X(-1.6,.9),q1=X(.4,1.6),q2=X(2,.2);ctx.moveTo(q0[0],q0[1]);ctx.quadraticCurveTo(q1[0],q1[1],q2[0],q2[1]);ctx.stroke()}}
    // 眼窩陰影（眉骨下）、顴骨高光
-   if(dt&&YNG){const ck=hpt(.56,.34);ctx.fillStyle=soft?'#ff8a8a':'#e8907a';ctx.globalAlpha*=soft?.26:.07;ctx.beginPath();ctx.ellipse(ck[0],ck[1],3*FK,1.5*FK,-.15*d,0,6.3);ctx.fill();ctx.globalAlpha/=soft?.26:.07} // 年輕：臉頰淡淡紅暈
+   if(dt&&YNG&&!MY){const ck=hpt(.56,.34);ctx.fillStyle=soft?'#ff8a8a':'#e8907a';ctx.globalAlpha*=soft?.26:.07;ctx.beginPath();ctx.ellipse(ck[0],ck[1],3*FK,1.5*FK,-.15*d,0,6.3);ctx.fill();ctx.globalAlpha/=soft?.26:.07} // 年輕：臉頰淡淡紅暈
    if(dt&&!YNG){const g0=X(-2.8,-1.9),g1=X(.2,-2.9),g2=X(2.9,-1.3);ctx.strokeStyle=tsh(L.skin,-.32);ctx.lineWidth=1.3;ctx.globalAlpha*=.8;ctx.beginPath();ctx.moveTo(g0[0],g0[1]);ctx.quadraticCurveTo(g1[0],g1[1],g2[0],g2[1]);ctx.stroke();ctx.globalAlpha/=.8;
     const ck=hpt(.62,.3);ctx.fillStyle=tsh(L.skin,.32);ctx.globalAlpha*=.55;ctx.beginPath();ctx.ellipse(ck[0],ck[1],2.2,1.2,-.3*d,0,6.3);ctx.fill();ctx.globalAlpha/=.55}
    // 眉毛：粗、往鼻樑壓低（攻擊、受擊時更低）
    const bp=new Path2D();
-   if(YNG){const BY=-1,o=X(-3.1,-2.45+BY-ang*.2),at=X(-.3,-4.15+BY+ang*.4),it=X(2.9,-3.05+BY+ang*.9),ib=X(2.75,-2.1+BY+ang*.9),ab=X(-.3,-3.3+BY+ang*.4);bp.moveTo(o[0],o[1]);bp.quadraticCurveTo(at[0],at[1],it[0],it[1]);bp.lineTo(ib[0],ib[1]);bp.quadraticCurveTo(ab[0],ab[1],o[0],o[1])} // 年輕：眉頭粗、眉尾收細的自然弧度
+   if(MY){const o=X(-3.4,-3.25-ang*.2),at=X(-.4,-4.4+ang*.3),it=X(3.15,-3.45+ang*.9),ib=X(3.05,-2.05+ang*.9),ab=X(-.4,-3+ang*.3);bp.moveTo(o[0],o[1]);bp.quadraticCurveTo(at[0],at[1],it[0],it[1]);bp.lineTo(ib[0],ib[1]);bp.quadraticCurveTo(ab[0],ab[1],o[0],o[1])} // 男性：粗而直、貼近眼睛、眉頭往鼻樑壓的劍眉
+   else if(YNG){const BY=-1,o=X(-3.1,-2.45+BY-ang*.2),at=X(-.3,-4.15+BY+ang*.4),it=X(2.9,-3.05+BY+ang*.9),ib=X(2.75,-2.1+BY+ang*.9),ab=X(-.3,-3.3+BY+ang*.4);bp.moveTo(o[0],o[1]);bp.quadraticCurveTo(at[0],at[1],it[0],it[1]);bp.lineTo(ib[0],ib[1]);bp.quadraticCurveTo(ab[0],ab[1],o[0],o[1])} // 年輕：眉頭粗、眉尾收細的自然弧度
    else{const c0=X(-2.9,-2.9-ang*.2),c1=X(.2,-3.9+ang*.4),c2=X(3,-2.2+ang*.9),c3=X(2.8,-1.2+ang*.9),c4=X(0,-2.6+ang*.4),c5=X(-2.8,-2.1-ang*.2);bp.moveTo(c0[0],c0[1]);bp.quadraticCurveTo(c1[0],c1[1],c2[0],c2[1]);bp.lineTo(c3[0],c3[1]);bp.quadraticCurveTo(c4[0],c4[1],c5[0],c5[1])}bp.closePath();ctx.fillStyle=brC;ctx.fill(bp);ctx.strokeStyle=dk;ctx.lineWidth=.6;ctx.stroke(bp)}
   // 鼻孔
-  if(YNG){const n0=hpt(soft?.9:.93,soft?.4:.42),n1=hpt(soft?.95:.99,soft?.41:.43);ctx.strokeStyle=tln(L.skin);ctx.lineWidth=.8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(n0[0],n0[1]);ctx.lineTo(n1[0],n1[1]);ctx.stroke()}else{const n0=hpt(.9,.44),n1=hpt(.98,.5),n2=hpt(1.03,.46);ctx.strokeStyle=tln(L.skin);ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(n0[0],n0[1]);ctx.quadraticCurveTo(n1[0],n1[1],n2[0],n2[1]);ctx.stroke()}
+  if(YNG){const n0=hpt(soft?.9:.93,soft?.4:.42),n1=hpt(soft?.95:.99,soft?.41:.43);ctx.strokeStyle=tln(L.skin);ctx.lineWidth=.8;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(n0[0],n0[1]);ctx.lineTo(n1[0],n1[1]);ctx.stroke();
+   if(MY&&dt){const b0=hpt(.9,.06),b1=hpt(.93,.24),b2=hpt(.98,.33),w0=hpt(.86,.36),w1=hpt(.84,.42),w2=hpt(.89,.45);ctx.strokeStyle=tsh(L.skin,-.3);ctx.lineWidth=.75;ctx.beginPath();ctx.moveTo(b0[0],b0[1]);ctx.quadraticCurveTo(b1[0],b1[1],b2[0],b2[1]);ctx.stroke();ctx.strokeStyle=tln(L.skin);ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(w0[0],w0[1]);ctx.quadraticCurveTo(w1[0],w1[1],w2[0],w2[1]);ctx.stroke()}} /* 男性：鼻樑側線＋鼻翼 */else{const n0=hpt(.9,.44),n1=hpt(.98,.5),n2=hpt(1.03,.46);ctx.strokeStyle=tln(L.skin);ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(n0[0],n0[1]);ctx.quadraticCurveTo(n1[0],n1[1],n2[0],n2[1]);ctx.stroke()}
   if(!noMouth){
    if(hit||ko||atk){const m=new Path2D(),a1=hpt(.66,.66+MV),a2=hpt(.93,.62+MV),a3=hpt(.91,(hit||ko?.9:.8)+MV*1.2),a4=hpt(.7,(hit||ko?.86:.78)+MV*1.2);m.moveTo(a1[0],a1[1]);m.lineTo(a2[0],a2[1]);m.lineTo(a3[0],a3[1]);m.lineTo(a4[0],a4[1]);m.closePath();ctx.fillStyle='#4a1414';ctx.fill(m);
     ctx.save();ctx.clip(m);ctx.fillStyle='#f4ede2';ctx.fillRect(Math.min(a1[0],a2[0])-1,a1[1]-3,Math.abs(a2[0]-a1[0])+2,3.6);ctx.restore();ctx.strokeStyle=dk;ctx.lineWidth=.8;ctx.stroke(m)}
