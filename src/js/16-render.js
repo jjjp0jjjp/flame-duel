@@ -96,7 +96,7 @@ function drawF(f){
  if(f.sc)ctx.scale(f.sc,f.sc);
  if(ART){ctx.scale(1.02,1.05);const q=squash(f);if(q)ctx.scale(q[0],q[1])}
  ctx.lineCap='round';ctx.lineJoin='round';
- let hip=-52,sh=-98+Math.sin(G.frame*.12)*1.5,ln=0,ff=[18,0],bf=[-18,0],fh=FEM[li]===1?[36,-87]:[32,-90],bh=FEM[li]===1?[14,-74]:[20,-83],kl=0,trk=null; // 女性角色：前手前伸、後手放低的開放架式
+ let hip=-52,sh=-98+Math.sin(G.frame*.12)*1.5,ln=0,ff=[18,0],bf=[-18,0],fh=FEM[li]===1?[38,-95]:[38,-103],bh=FEM[li]===1?[16,-78]:[24,-99],kl=0,trk=null; // 女性角色：前手前伸、後手放低的開放架式
  const a=f.atk;
  if(f.st==='walk'){const s=Math.sin(f.walk)*16,c=Math.cos(f.walk);ff=[14+s,-Math.max(0,c)*8];bf=[-14-s,-Math.max(0,-c)*8];sh+=Math.abs(Math.sin(f.walk))*-1.5}
  if(f.y<GY-2){ff=[24,-28];bf=[-4,-14]}
@@ -191,10 +191,11 @@ function drawF(f){
  // 手臂：上臂外側是三角肌→三頭肌，內側是二頭肌；前臂靠手肘粗、手腕細
  const arm=(sx,hnd,front)=>{const A=[ln+sx*(soft?.82:1),sh+3],E=IK(A,hnd,24,24,1),Sl=R(A),El=R(E),H=R(hnd),SL=soft?.78:YNG?.93:1,ra=7.6*w*SL,rb=5.3*w*SL,fa=5.8*w*SL,fb=3.9*w*SL;
   const UO=[.06,ra*1.36,.55,rb*1.4],UI=[.38,ra*.92,.7,rb*1.52],iu=side(Sl,El,H,[0,1]);
-  part(iu>0?mpath(Sl,El,ra,rb,UI,UO):mpath(Sl,El,ra,rb,UO,UI),L.ua,(ra+rb)*.8,MT('ua'));
-  if(L.ua===L.skin&&!soft){const ux=El[0]-Sl[0],uy=El[1]-Sl[1],l=Math.hypot(ux,uy)||1,nx=-uy/l*iu,ny=ux/l*iu,q=(t,s)=>[Sl[0]+ux*t+nx*s,Sl[1]+uy*t+ny*s],a1=q(.32,ra*.15),a2=q(.62,rb*.3),a3=q(.85,rb*.2),b1=q(.1,-ra*.55),b2=q(.3,-ra*.2),b3=q(.42,-ra*.62);crease(tsh(L.skin,-.42),.8,[[a1[0],a1[1],a2[0],a2[1],a3[0],a3[1]],[b1[0],b1[1],b2[0],b2[1],b3[0],b3[1]]])}
+  // 先畫前臂、再畫上臂：手肘由上臂的末端蓋住，看起來是手肘而不是一顆球形關節
   const FO=[.2,fa*1.38,.55,fb*1.5],FI=[.16,fa*1.12,.6,fb*1.2],ifr=side(El,H,[H[0]+(H[0]-El[0]),H[1]+(H[1]-El[1])],[0,-1]);
   part(ifr>0?mpath(El,H,fa,fb,FO,FI):mpath(El,H,fa,fb,FI,FO),L.fa,(fa+fb)*.8,MT('fa'));
+  part(iu>0?mpath(Sl,El,ra,rb,UI,UO):mpath(Sl,El,ra,rb,UO,UI),L.ua,(ra+rb)*.8,MT('ua'));
+  if(L.ua===L.skin&&!soft){const ux=El[0]-Sl[0],uy=El[1]-Sl[1],l=Math.hypot(ux,uy)||1,nx=-uy/l*iu,ny=ux/l*iu,q=(t,s)=>[Sl[0]+ux*t+nx*s,Sl[1]+uy*t+ny*s],a1=q(.32,ra*.15),a2=q(.62,rb*.3),a3=q(.85,rb*.2),b1=q(.1,-ra*.55),b2=q(.3,-ra*.2),b3=q(.42,-ra*.62);crease(tsh(L.skin,-.42),.8,[[a1[0],a1[1],a2[0],a2[1],a3[0],a3[1]],[b1[0],b1[1],b2[0],b2[1],b3[0],b3[1]]])}
   if(PS&&dt){const ux=(El[0]-Sl[0])/24,uy=(El[1]-Sl[1])/24,vx=(H[0]-El[0]),vy=(H[1]-El[1]),vl=Math.hypot(vx,vy)||1,nx=-uy*iu,ny=ux*iu,bend=1-(ux*vx+uy*vy)/vl;
    if(bend>.15){const c=tsh(BK?tsh(L.fa,-.26):L.fa,-.45),a1=[El[0]-ux*4+nx*fa*.8,El[1]-uy*4+ny*fa*.8],a2=[El[0]+nx*fa*.25,El[1]+ny*fa*.25],a3=[El[0]+vx/vl*4+nx*fa*.8,El[1]+vy/vl*4+ny*fa*.8];crease(c,.9,[[a1[0],a1[1],a2[0],a2[1],a3[0],a3[1]]]);
     if(!BK){ctx.fillStyle=tsh(L.fa,.35);ctx.globalAlpha*=.7;ctx.beginPath();ctx.ellipse(El[0]-nx*fa*.55,El[1]-ny*fa*.55,1.6,1.1,0,0,6.3);ctx.fill();ctx.globalAlpha/=.7}}
@@ -220,9 +221,10 @@ function drawF(f){
  // 腿：大腿前側股四頭肌、後側膕旁肌；小腿肚在後；寬褲在褲管、膝蓋處有褶
  const leg=(foot,back)=>{const Hh=[back?-3:3,hip],Kk=IK(Hh,foot,28,28,-1),Hl=R(Hh),Kl=R(Kk),F=R(foot),bg=K.bag,SL=soft?.9:YNG?.96:1,ra=8.6*w*Math.pow(bg,.7)*SL,rb=5.9*w*Math.min(bg,1.12)*SL,ka=6.2*w*Math.min(bg,1.08)*SL,kb=(bg>1.1?5.6:4.1)*w*SL;
   const ih=side(Hl,Kl,F,[-d,0]),TQ=[.25,ra*1.1,.62,rb*1.42],TH=[.3,ra*.96,.72,rb*1.12];
-  part(ih>0?mpath(Hl,Kl,ra*.8,rb,TH,TQ):mpath(Hl,Kl,ra*.8,rb,TQ,TH),L.th,(ra+rb)*.8,MT('th'));
+  // 先畫小腿、再畫大腿：膝蓋由大腿末端蓋住（不再有球形關節圈），短褲褲管也正確蓋在腿上
   const ic=side(Kl,F,[Kl[0]+(Kl[0]-Hl[0]),Kl[1]+(Kl[1]-Hl[1])],[-d,0]),CA=bg>1.1?[.3,ka*1.25,.75,kb*1.35]:[.2,ka*1.48,.55,kb*1.42],SH=bg>1.1?[.3,ka*1.12,.75,kb*1.3]:[.3,ka*1.02,.7,kb*1.05];
   part(ic>0?mpath(Kl,F,ka,kb,SH,CA):mpath(Kl,F,ka,kb,CA,SH),L.sn,(ka+kb)*.8,MT('sn'));
+  part(ih>0?mpath(Hl,Kl,ra*.8,rb,TH,TQ):mpath(Hl,Kl,ra*.8,rb,TQ,TH),L.th,(ra+rb)*.8,MT('th'));
   if(PS&&dt){const ux=(Kl[0]-Hl[0])/28,uy=(Kl[1]-Hl[1])/28,nx=-uy*ih,ny=ux*ih,sc=BK?tsh(L.sn,-.26):L.sn;
    if(!BK){ctx.fillStyle=tsh(sc,.3);ctx.globalAlpha*=.75;ctx.beginPath();ctx.ellipse(Kl[0]-nx*ka*.62,Kl[1]-ny*ka*.62,2.4,1.6,Math.atan2(uy,ux),0,6.3);ctx.fill();ctx.globalAlpha/=.75}
    const k1=[Kl[0]+nx*ka*.85-ux*3,Kl[1]+ny*ka*.85-uy*3],k2=[Kl[0]+nx*ka*.35,Kl[1]+ny*ka*.35],k3=[Kl[0]+nx*ka*.85+(F[0]-Kl[0])*.12,Kl[1]+ny*ka*.85+(F[1]-Kl[1])*.12];crease(tsh(sc,-.45),.9,[[k1[0],k1[1],k2[0],k2[1],k3[0],k3[1]]]);
@@ -370,7 +372,10 @@ function drawF(f){
  }
  // 前側腿
  if(PS&&dt){ctx.fillStyle='rgba(8,4,16,.3)';ctx.beginPath();ctx.ellipse(HPl[0]-d*2,hip+10,6*w,5,0,0,6.3);ctx.fill()} // 跨下陰影
- leg(ff,0);
+ // 前腿上端不畫進腰部以上的軀幹範圍：大腿頂端的圓弧不會在腰帶上方露出一圈（像球形關節）
+ if(PS){const cut=.12,hb=TPS.findIndex(q=>q[1]<0),FR=TPS.slice(0,hb),BKs=TPS.slice(hb),at=(A,t)=>{for(let i=0;i<A.length-1;i++){const a=A[i],b=A[i+1];if((a[0]-t)*(b[0]-t)<=0){const u=(t-a[0])/((b[0]-a[0])||1);return a[1]+(b[1]-a[1])*u}}return A[0][1]};
+  const pts=[[cut,at(FR,cut)],...FR.filter(q=>q[0]>cut),...BKs.filter(q=>q[0]>cut),[cut,at(BKs,cut)]].map(q=>sp(q[0],fs*q[1]*w*1.03)),cp=new Path2D();cp.rect(-400,-500,800,800);pts.forEach((q,i)=>i?cp.lineTo(q[0],q[1]):cp.moveTo(q[0],q[1]));cp.closePath();
+  ctx.save();ctx.clip(cp,'evenodd');leg(ff,0);ctx.restore()}else leg(ff,0);
  // 腰帶＋結＋飄動的帶尾
  const b0=sp(.04,hw*1.12),b1=sp(.04,-hw*1.12);
  if(PS&&dt){ctx.strokeStyle='rgba(8,4,16,.35)';ctx.lineWidth=4;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(b0[0],b0[1]+4);ctx.lineTo(b1[0],b1[1]+4);ctx.stroke()}
