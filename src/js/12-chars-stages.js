@@ -333,11 +333,11 @@ function supCine(k){
  // 速度線：往出招反方向飛過
  if(!CALM){ctx.save();ctx.globalCompositeOperation='lighter';for(let i=0;i<34;i++){const y=-80+((i*37)%160),x=((i*193+t*2600*(1+i%3)*.5)%(W*2))-W,l=60+(i%5)*40;ctx.globalAlpha=al*(.1+(i%4)*.06);ctx.fillStyle=i%3?'#ffffff':col2;ctx.fillRect(-sd*x-(sd>0?l:0),y,l,1+(i%3))}ctx.restore()}
  // 臉部特寫（頭在色帶中段，伸出的拳頭在下緣）
- const sc=4,hx=-sd*(210-ez*36),hy=-14;portrait(ch,'sup',hx-sd*20*sc,hy+117*sc,sc,sd,G.supSide);
+ const sc=4,hx=-sd*(210-ez*36),hy=-14;EYEPT=null;portrait(ch,'sup',hx-sd*20*sc,hy+117*sc,sc,sd,G.supSide);
  // 背光：色帶靠臉那側的一道光
  {ctx.save();ctx.globalCompositeOperation='lighter';const gl=ctx.createRadialGradient(hx,hy,10,hx,hy,190);gl.addColorStop(0,'rgba(255,255,255,.0)');gl.addColorStop(.55,rgba(hex6(col2),.18*al));gl.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=gl;ctx.fillRect(hx-200,-82,400,164);ctx.restore()}
  // 眼神閃光
- if(!CALM&&e>.22&&e<.7){const s2=Math.sin((e-.22)/.48*Math.PI),ex=hx+sd*5.6*sc,ey=hy+.4*sc;ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(ex,ey);ctx.fillStyle='#ffffff';for(const[r,w,an]of[[46*s2,3,0],[30*s2,2.4,Math.PI/2],[18*s2,1.6,Math.PI/4],[18*s2,1.6,-Math.PI/4]]){ctx.save();ctx.rotate(an);ctx.beginPath();ctx.moveTo(-r,0);ctx.lineTo(0,-w);ctx.lineTo(r,0);ctx.lineTo(0,w);ctx.closePath();ctx.fill();ctx.restore()}ctx.globalAlpha=.8;ctx.drawImage(glowSpr(col2),-22*s2,-22*s2,44*s2,44*s2);ctx.restore()}
+ if(!CALM&&e>.22&&e<.7){const s2=Math.sin((e-.22)/.48*Math.PI);let ex=hx+sd*5.6*sc,ey=hy+.4*sc;if(EYEPT){const q=ctx.getTransform().invertSelf().transformPoint(new DOMPoint(EYEPT[0],EYEPT[1]));ex=q.x;ey=q.y}ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(ex,ey);ctx.fillStyle='#ffffff';for(const[r,w,an]of[[46*s2,3,0],[30*s2,2.4,Math.PI/2],[18*s2,1.6,Math.PI/4],[18*s2,1.6,-Math.PI/4]]){ctx.save();ctx.rotate(an);ctx.beginPath();ctx.moveTo(-r,0);ctx.lineTo(0,-w);ctx.lineTo(r,0);ctx.lineTo(0,w);ctx.closePath();ctx.fill();ctx.restore()}ctx.globalAlpha=.8;ctx.drawImage(glowSpr(col2),-22*s2,-22*s2,44*s2,44*s2);ctx.restore()}
  ctx.restore();
  // 上下框線：白線＋角色色光
  ctx.fillStyle='#fff';ctx.fillRect(-W,-85,W*2,3);ctx.fillRect(-W,82,W*2,3);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=al*.6;ctx.fillStyle=col;ctx.fillRect(-W,-91,W*2,5);ctx.fillRect(-W,86,W*2,5);ctx.restore();
