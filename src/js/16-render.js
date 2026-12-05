@@ -635,7 +635,7 @@ function draw(){
  if(G.shake>.5){const sk=G.shake*(CALM?.2:1);ctx.translate((Math.random()-.5)*sk,(Math.random()-.5)*sk)}
  camKick();
  const z=G.cam.z,l=Math.max(0,Math.min(W-W/z,G.cam.cx-W/(2*z)));
- ctx.scale(z,z);ctx.translate(-l,-(H-H/z));
+ camApply(); // 縮放、平移、超必殺傾斜（37-arcade.js）
  bgDraw(l);amb();crowdDraw(l);hzDraw();if(p1)superBg();
  if(p1&&qHigh()){reflect();if(ART)castShadow()}
  if(p1){

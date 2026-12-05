@@ -57,7 +57,22 @@ function arcMsg(el,al){
  ctx.restore()}
 // 衝擊星芒：尖銳多角星＋白色核心＋速度線
 // 鏡頭變換（世界座標→畫面），給畫在世界外層的奧義美術用
-function camApply(){const z=G.cam.z,l=Math.max(0,Math.min(W-W/z,G.cam.cx-W/(2*z)));ctx.scale(z,z);ctx.translate(-l,-(H-H/z))}
+// 鏡頭（只影響畫面）：縮放 z、水平中心 cx、往上平移 py（世界座標）；超必殺時以畫面中心微微旋轉
+function camApply(){const z=G.cam.z,l=Math.max(0,Math.min(W-W/z,G.cam.cx-W/(2*z))),r=camRoll();
+ if(r){const k=1+1.9*Math.abs(r);ctx.translate(W/2,H/2);ctx.rotate(r);ctx.scale(k,k);ctx.translate(-W/2,-H/2)} // 旋轉時稍微放大，畫面四角不露出場景外
+ ctx.scale(z,z);ctx.translate(-l,-(H-H/z)+(G.cam.py||0))}
+// 街機畫風的鏡頭距離：依兩人距離拉近（角色約佔畫面一半），兩人都要在畫面內；
+// 跳起來時鏡頭先往上平移，平移到極限（地面不能被下方 HUD 蓋住）才拉遠；頭頂永遠在上方血條底下
+const CZMAX=1.6;
+function camTarget(dd){if(!ART)return[Math.min(1.3,Math.max(1,640/(dd+260))),0];
+ const top=Math.min(p1.y,p2.y);let z=Math.min(CZMAX,Math.max(1,(W-40)/(dd+300)));z=Math.max(1,Math.min(z,408/(GY-(top-190))));return[z,camPan(z,top)]}
+// 需要的往上平移量：最高的頭頂（腳下往上 190）要在上方 HUD（畫面 92px）底下；最多平移到地面離畫面底 40px
+function camPan(z,fy){const top=fy-190,need=H-(H-92)/z-top,cap=Math.max(0,(H-GY)-40/z);return Math.max(0,Math.min(cap,need))}
+// 超必殺發動：鏡頭朝發動者那側傾斜，發動瞬間轉過去、演出結束後慢慢轉回；KO 慢動作時也微微傾斜
+function camRoll(){if(!ART||CALM||!p1)return 0;const now=performance.now();let r=0;
+ if(G.supEnd&&now<G.supEnd+420){const t=now-(G.supEnd-850),e=t<0?0:t<130?t/130:t<850?1:Math.max(0,1-(t-850)/420),s=G.supSide?1:-1;r=s*.045*e*e*(3-2*e)}
+ else if(G.phase==='ko'&&G.pt>60){const l=p1.st==='ko'?p1:p2.st==='ko'?p2:null;if(l)r=(l.x<G.cam.cx?-1:1)*.022}
+ return r}
 // 奧義期間：場景壓暗、從出招者往外放射角色色光（畫在背景與角色之間，角色保持明亮）
 function superBg(){const now=performance.now();let a=0,f=null;
  if(now<G.supEnd&&G.supSide!==undefined){const k=(G.supEnd-now)/850;a=Math.min(1,(1-k)*6,k*4+.5);f=G.supSide?p2:p1}
@@ -75,11 +90,22 @@ function dropDraw(p,al){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(
 // 命中火花（依輕／中／重／超必殺分 4 級）：中心白光、往攻擊方向噴的火星、星芒、光痕，中段以上加一圈往前推的衝擊波
 function impact(x,y,c,tier,dir){if(NOFX)return;const big=tier>=2;
  if(big)for(let i=0;i<7;i++)P({t:'fn',x:x+dir*6,y:y-10+Math.random()*12,vx:dir*(1.5+Math.random()*5),vy:-1.5-Math.random()*4,g:.32,dr:.97,l:18+Math.random()*12|0,s:1.2+Math.random()*1.8,draw:dropDraw});
- const n=big?12:9,k=[];for(let i=0;i<n;i++)k.push(.55+Math.random()*.45);P({t:'sb',x:x+dir*6,y,c,l:[8,9,11,13][tier],s:[42,54,74,92][tier],rot:Math.random()*6.28,k,g:0,dr:1});
+ // 潑墨爆裂：純色塊＋粗黑外框（參考 3D 卡通格鬥的平塗特效），先長大、再從中間開洞散開；碎片往攻擊方向飛
+ {const n=[7,8,10,12][tier],k=[];for(let i=0;i<n;i++)k.push(.5+Math.random()*.5);P({t:'fn',x:x+dir*8,y,c,c2:tsh(c,.6),dir,l:[9,10,12,14][tier],s:[34,44,62,80][tier],rot:rr_(-.5,.5),k,g:0,dr:1,draw:inkDraw});
+  for(let i=0;i<(CALM?2:[3,4,6,9][tier]);i++){const a=(dir>0?0:Math.PI)+rr_(-.95,.95),sp=rr_(4,9)+tier*1.2;P({t:'fn',x:x+dir*10,y:y+rr_(-8,8),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1.5,g:.28,dr:.9,l:rnd(10,17),s:rr_(4,7)+tier*1.6,rot:a,vr:rr_(-.3,.3),c:i%3?c:'#ffffff',draw:shardDraw})}}
  P({t:'fn',x:x+dir*4,y,l:big?5:4,g:0,dr:1,s:[15,20,30,42][tier],c,draw:coreDraw});
  const m=CALM?3:[5,7,10,14][tier];for(let i=0;i<m;i++){const a=(dir>0?0:Math.PI)+rr_(-.6,.6),sp=rr_(7,12)+tier*2;P({t:'sk',x:x+dir*4,y:y+rr_(-6,6),vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:rnd(6,11),c:i%3?'#ffffff':c,g:.1,dr:.84})}
  if(tier)P({t:'fn',x:x+dir*10,y,dir,l:big?12:9,g:0,dr:1,s:tier,c,draw:swDraw});
  for(let i=0;i<(big?4:2);i++)slh(x+dir*rr_(0,20),y+rr_(-14,14),(dir>0?0:Math.PI)+rr_(-.35,.35),rr_(60,110),'#ffffff',7)}
+// 潑墨爆裂：不規則尖角星形，往攻擊方向拉長；後半段中間用 evenodd 開洞、洞越來越大直到散掉
+function inkDraw(p,al){const pr=1-al,n=p.k.length,gr=Math.min(1,pr*3.2),R=p.s*(.42+.58*(1-Math.pow(1-gr,3)))*(CALM?.7:1),hole=pr<.42?0:Math.min(.98,(pr-.42)/.5);
+ ctx.save();ctx.translate(p.x,p.y);ctx.scale(p.dir,1);ctx.rotate(p.rot);ctx.scale(1.3,1);
+ const star=(rs,ri,off)=>{for(let i=0;i<n*2;i++){const a=i/(n*2)*6.283+off,r=i%2?ri:rs*p.k[i>>1],X=Math.cos(a)*r,Y=Math.sin(a)*r;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)}ctx.closePath()};
+ ctx.beginPath();star(R,R*.44,0);if(hole>0)star(R*hole*1.02,R*hole*.55,.22);ctx.lineJoin='miter';ctx.miterLimit=4;ctx.lineWidth=3.4;ctx.strokeStyle='#140a16';ctx.fillStyle=p.c;ctx.fill('evenodd');ctx.stroke();
+ if(hole<.55){ctx.beginPath();star(R*.62,R*.28,.1);if(hole>0)star(R*hole*.9,R*hole*.5,.3);ctx.fillStyle=p.c2;ctx.fill('evenodd');ctx.beginPath();star(R*.33,R*.15,.2);ctx.fillStyle='#ffffff';ctx.fill()}
+ ctx.restore()}
+// 碎片：細長三角，純色＋黑框，邊飛邊縮小
+function shardDraw(p,al){const s=p.s*(.4+.6*al);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.beginPath();ctx.moveTo(s*1.7,0);ctx.lineTo(-s*.6,-s*.45);ctx.lineTo(-s*.35,s*.5);ctx.closePath();ctx.lineJoin='miter';ctx.lineWidth=1.8;ctx.strokeStyle='#140a16';ctx.fillStyle=p.c;ctx.fill();ctx.stroke();ctx.restore()}
 // 中心白光：前 1～2 格最亮，帶角色色的光暈
 function coreDraw(p,al){const r=p.s*(1.25-.35*al);glow(p.x,p.y,r*2.4,p.c,al*(CALM?.5:1));ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,al*1.3)*(CALM?.5:1);ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(p.x,p.y,r*.55*al+2,0,6.3);ctx.fill();ctx.restore()}
 // 衝擊波：直立的橢圓環沿攻擊方向推出去（重擊兩圈）
@@ -153,8 +179,8 @@ function smear(f,P,py,c){
  ctx.beginPath();ctx.arc(sx,sy,r*1.04,Math.min(a0,a1),Math.max(a0,a1));ctx.arc(sx,sy,r*.62,Math.max(a0,a1),Math.min(a0,a1),true);ctx.closePath();ctx.fill();ctx.restore()}
 function camFocus(){
  const now=performance.now();
- if(now<G.supEnd&&G.supSide!==undefined){const f=G.supSide?p2:p1;return{z:1.38,x:f.x}}
- if(G.phase==='ko'&&G.pt>60){const l=p1.st==='ko'?p1:p2.st==='ko'?p2:null;if(l)return{z:1.3,x:l.x}}
+ if(now<G.supEnd&&G.supSide!==undefined){const f=G.supSide?p2:p1;return{z:1.88,x:f.x+(G.supSide?-1:1)*30}} // 推近到發動者（略偏向出招方向）
+ if(G.phase==='ko'&&G.pt>60){const l=p1.st==='ko'?p1:p2.st==='ko'?p2:null;if(l)return{z:1.7,x:l.x}}
  return null}
 // 前景：畫面最下方兩側的剪影，移動得比地面快，增加景深（螢幕座標）
 function fgDraw(){

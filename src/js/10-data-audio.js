@@ -59,7 +59,8 @@ const STG=[
  {n:'天空神殿',k:'sky',s:['#1b3a6b','#4a7fc0','#bfe3ff'],b:['#e8eef8','#c8d4e8'],w:'#fff3c0',g:['#d8c8a8','#7a6a50'],l:'#ffe9a0',m:'#fffbe0'}
 ];
 function makeBg(S,flat){
- const c=document.createElement('canvas'),rs=RS||1;c.width=Math.round(W*rs);c.height=Math.round(H*rs);const b=c.getContext('2d');b.scale(rs,rs);
+ let hz=1;try{hz=!flat&&ART&&qHigh()?1.45:1}catch(e){} // 街機畫風高畫質：場景做大一點（鏡頭拉近也清楚）；載入時 ART 等還沒宣告，用預設
+ const c=document.createElement('canvas'),rs=(RS||1)*hz;c.width=Math.round(W*rs);c.height=Math.round(H*rs);const b=c.getContext('2d');b.scale(rs,rs);
  // 高畫質場景（12e-stage-art.js）：主圖＝天空到地面，c.mid＝中景透明圖層，c.gfade＝倒影淡出用的地面
  const sk=STG.indexOf(S);if(sk>=0&&sk<7){const mc=document.createElement('canvas');mc.width=c.width;mc.height=c.height;const mb=mc.getContext('2d');mb.scale(rs,rs);let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
   saPaint(sk,b,mb,S,r);
