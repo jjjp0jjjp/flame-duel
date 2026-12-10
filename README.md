@@ -19,6 +19,7 @@
 | `rooms-worker/` | 房間配對 Worker + Durable Object（`Room`） |
 | `pages/_worker.template.js` | Pages 進階模式 worker：送出頁面、把 `/api/ws` 轉給 `ROOMS` |
 | `pages/build.mjs` | 把 `index.html` 壓縮嵌入，產生 `dist/_worker.js` |
+| `commentary-worker/` | 賽後解說員 Worker：打完一場，用 Claude 寫一句毒舌短評（預設關閉） |
 | `tests/` | 本機模擬伺服器 + Playwright 雙視窗連線測試 |
 | `claude-artifact/fighter_v2.html` | claude.ai artifact 版（使用 artifact 的 room 功能，不走上面的伺服器） |
 
@@ -36,6 +37,32 @@ cd ..
 node pages/build.mjs
 wrangler pages deploy dist --project-name flame-duel-fighter
 ```
+
+## 賽後解說員（Claude API）
+
+打完一場（對電腦、本機雙人、線上對戰），遊戲把比分、剩血、最高連擊送到 `commentary-worker`，Worker 用 Claude 寫一句賽後短評，顯示在結算畫面。遊戲只送數字和角色名，Worker 會檢查格式，所以這個端點不能被拿來亂問 Claude。
+
+`index.html` 裡的 `CMT_URL` 預設是空的，也就是功能關閉；部署 Worker 之後填入網址才會開啟。
+
+```bash
+cd commentary-worker
+npm install
+npm test                         # 不花錢：用假回應檢查 Worker
+
+# 1. 先在自己電腦上試一句（會花一點 API 額度）
+ant auth login                   # 或 export ANTHROPIC_API_KEY=你的金鑰
+npm run try
+
+# 2. 部署 Worker
+wrangler secret put ANTHROPIC_API_KEY
+wrangler deploy                  # 會印出 https://flame-duel-commentary.<子網域>.workers.dev
+
+# 3. 把印出的網址加上 /commentary，填進 index.html 的 CMT_URL，再照上面「部署」第 2 步重新部署 Pages
+```
+
+- 模型在 `commentary-worker/wrangler.toml` 的 `MODEL` 設定，預設 `claude-opus-5-5`；改成 `claude-haiku-5-5` 每句大約便宜 40 倍。
+- 次數限制：每個 IP 每分鐘 3 次，全部每分鐘 10 次。API 額度是預先儲值的，花完就停，不會超額扣款（除非你在 Console 開了自動儲值）。
+- 金鑰只放在 Worker secret 或本機的 `.dev.vars`（已在 `.gitignore`），不要寫進任何會提交的檔案。
 
 ## 本機測試
 

@@ -1,0 +1,31 @@
+name = "flame-duel-commentary"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[vars]
+# 用哪個 Claude 模型。改成 "claude-haiku-5-5" 每句大約便宜 40 倍。
+MODEL = "claude-opus-5-5"
+# 只接受這些網址發出的請求（遊戲線上版，和本機測試伺服器）
+ALLOWED_ORIGINS = "https://flame-duel-fighter.pages.dev,http://localhost:8790"
+
+# 每個 IP 每分鐘最多 3 次（一場對戰本來就要好幾分鐘）
+[[ratelimits]]
+name = "PER_IP"
+namespace_id = "2101"
+
+  [ratelimits.simple]
+  limit = 3
+  period = 60
+
+# 全部玩家加起來每分鐘最多 10 次
+[[ratelimits]]
+name = "GLOBAL"
+namespace_id = "2102"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+# 金鑰用 wrangler secret 設定，絕對不要寫在這裡：
+#   wrangler secret put ANTHROPIC_API_KEY

@@ -67,6 +67,13 @@ textarea{width:100%;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;backgrou
 window.addEventListener('error',e=>{try{let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99;background:#7a1020;color:#fff;font:12px/1.5 monospace;padding:8px 12px;white-space:pre-wrap;max-height:40vh;overflow:auto';document.body.appendChild(d)}d.textContent='⚠ 遊戲發生錯誤（請把這段文字回報）：\n'+(e.message||'')+'\n'+String(e.filename||'').split('/').pop()+':'+(e.lineno||'')+':'+(e.colno||'')}catch(x){}});
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),W=960,H=540,GY=450;
 const FONT="'Noto Sans TC','Microsoft JhengHei',sans-serif";
+// 賽後解說員：填入 commentary-worker 部署後的網址（例如 https://flame-duel-commentary.你的子網域.workers.dev/commentary）。留空就關閉。
+const CMT_URL='';
+const CMT={mc:[0,0],line:'',busy:0,req:0,asked:0},CMT_FALLBACK=['這場打得真精彩！','勝負只在一瞬間！','輸的那位，再來一局討回公道吧！'];
+function askCommentary(w){if(!CMT_URL||CMT.asked||!/^https?:$/.test(location.protocol)||!(G.mode===1||G.mode===2||G.mode===4))return;CMT.asked=1;const l=w===p1?p2:p1,k=w===p1?0:1,id=++CMT.req;CMT.busy=1;CMT.line='';
+ const body={mode:G.mode===1?'cpu':G.mode===4?'online':'local',winner:w.ch.n,loser:l.ch.n,winnerSide:w===p1?'P1':G.mode===1?'CPU':'P2',score:[w.wins,l.wins],hpLeft:Math.max(0,Math.min(100,Math.round(100*w.hp/w.ch.hp))),combo:{winner:Math.min(99,CMT.mc[k]),loser:Math.min(99,CMT.mc[1-k])}};
+ const ac=new AbortController(),to=setTimeout(()=>ac.abort(),25000),done=t=>{clearTimeout(to);if(id!==CMT.req)return;CMT.busy=0;CMT.line=t||CMT_FALLBACK[Math.random()*CMT_FALLBACK.length|0]};
+ fetch(CMT_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:ac.signal}).then(r=>r.ok?r.json():null).then(j=>done(j&&typeof j.line==='string'?j.line.slice(0,60):'')).catch(()=>done(''))}
 const MV={
  lp:{d:6,su:3,ac:3,rc:7,r:70,h:-82,st:16,kb:3,cn:1},
  hp:{d:11,su:7,ac:3,rc:13,r:80,h:-82,st:18,kb:6,cn:2},
@@ -547,7 +554,7 @@ getHit(src,a,px){
   this.hp=Math.max(1,this.hp-a.d*(a.ex?.2:.1));this.stun=9;this.vx=sgn*a.kb*.9*(this.ch.kbr||1);this.mt=Math.min(100,this.mt+3);
   spark(this.x+this.dir*24,this.y-85,'#7ec8ff',8);sfx('block');G.hitstop=Math.max(G.hitstop,3);return true}
  const ct=this.st==='atk'&&this.atk&&this.t<=this.atk.su&&!a.throw,dm=a.d*Math.max(.4,1-.12*this.combo)*(ct?1.3:1);if(ct){pp({x:this.x,y:this.y-150,vx:0,vy:-.6,l:55,m:55,txt:'COUNTER!',c:'#ff7a3d',text:1,big:1});sfx('cancel')}
- this.jh=0;this.hp-=dm;this.cd+=dm;this.combo++;this.stun=Math.max(10,a.st-Math.min(8,Math.max(0,this.combo-4)*2));this.st='hit';this.atk=null;this.flash=5;if(a.rev)this.x=Math.max(50,Math.min(W-50,2*px-this.x));this.vx=(this.x>=px?1:-1)*a.kb*(this.ch.kbr||1);if(a.su&&(this.x<=42||this.x>=W-42))src.vx=-sgn*Math.min(7,a.kb*.7);
+ this.jh=0;this.hp-=dm;this.cd+=dm;this.combo++;if(src===p1||src===p2){const ck=src===p1?0:1;if(this.combo>CMT.mc[ck])CMT.mc[ck]=this.combo}this.stun=Math.max(10,a.st-Math.min(8,Math.max(0,this.combo-4)*2));this.st='hit';this.atk=null;this.flash=5;if(a.rev)this.x=Math.max(50,Math.min(W-50,2*px-this.x));this.vx=(this.x>=px?1:-1)*a.kb*(this.ch.kbr||1);if(a.su&&(this.x<=42||this.x>=W-42))src.vx=-sgn*Math.min(7,a.kb*.7);
  if(a.launch||a.knock||a.throw){this.vy=a.throw?-8:a.knock?-6:-10;this.kd=1}
  else if(this.y<GY){this.vy=Math.min(this.vy,-3);this.kd=1}
  src.mt=Math.min(100,src.mt+dm*1.3*(src.ch.mg||1));this.mt=Math.min(100,this.mt+dm*.7);
@@ -596,7 +603,7 @@ function aiInput(me,op){
 }
 
 function startRound(){G.win=-1;p1.reset();p2.reset();projs=[];parts=[];G.cam={z:1,cx:W/2};G.phase='intro';G.pt=100;G.time=60;G.tf=0;G.msg='ROUND '+G.round;G.mt=G.mm=100;sfx('round')}
-function startGame(m){G.mode=m;G.frame=0;G.hitstop=0;G.shake=0;for(const o of[pv1,pv2])for(const k in o)delete o[k];bg=makeBg(STG[G.stage]);p1=new F(CH[sel[0]],0);p2=new F(CH[sel[1]],1);G.round=1;G.pause=false;document.getElementById('menu').style.display='none';startRound();G.vs=m===3?0:110;if(G.vs)sfx('vs')}
+function startGame(m){G.mode=m;G.frame=0;G.hitstop=0;G.shake=0;for(const o of[pv1,pv2])for(const k in o)delete o[k];bg=makeBg(STG[G.stage]);p1=new F(CH[sel[0]],0);p2=new F(CH[sel[1]],1);G.round=1;CMT.mc=[0,0];CMT.line='';CMT.busy=0;CMT.asked=0;CMT.req++;G.pause=false;document.getElementById('menu').style.display='none';startRound();G.vs=m===3?0:110;if(G.vs)sfx('vs')}
 function toMenu(){if(NET.room){netQuit(1);return}G.phase='menu';G.mt=0;lab();document.getElementById('menu').style.display='flex'}
 function endRound(why){
  const ko1=p1.st==='ko',ko2=p2.st==='ko';let w=null;
@@ -639,7 +646,7 @@ function step(){
  }else if(G.phase==='ko'){
   if(--G.pt<=0){
    if(p1.wins>=2||p2.wins>=2){
-    G.phase='over';const w=p1.wins>p2.wins?p1:p2.wins>p1.wins?p2:null;if(G.mode===1&&w)rec(w===p1);
+    G.phase='over';const w=p1.wins>p2.wins?p1:p2.wins>p1.wins?p2:null;if(G.mode===1&&w)rec(w===p1);if(w)askCommentary(w);
     G.msg=w?(w===p1?'P1 ':G.mode===1?'電腦 ':'P2 ')+w.ch.n+' 獲勝!':'平手';G.mt=G.mm=1e9;snd(660,.4,'triangle',.07,990)
    }else{G.round++;startRound()}
   }
@@ -815,6 +822,7 @@ function draw(){
   ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.fillStyle='#fff';ctx.font='bold 28px '+FONT;
   const st=NET.stallT?performance.now()-NET.stallT:0,tx=NET.gone?'對手已離開':st>8000?'連線中斷，按 Esc 離開':st>500?'等待對手…':'';
   if(tx){ctx.strokeText(tx,W/2,H/2+90);ctx.fillText(tx,W/2,H/2+90)}ctx.restore()}
+ if(G.phase==='over'&&CMT_URL&&(CMT.busy||CMT.line)){const t=CMT.busy?'解說員思考中…':'解說：'+CMT.line;ctx.save();ctx.textAlign='center';let fs=24;do{ctx.font='bold '+fs+'px '+FONT}while(ctx.measureText(t).width>W-80&&--fs>12);ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(20,H-112,W-40,44);ctx.fillStyle=CMT.busy?'#ffffffaa':'#ffe14d';ctx.fillText(t,W/2,H-82);ctx.restore()}
  if(G.phase==='over'){ctx.textAlign='center';ctx.font='bold 24px '+FONT;ctx.fillStyle='#fff';ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(0,H-58,W,40);ctx.fillStyle='#fff';ctx.fillText(G.mode===4?(NET.reL?(NET.reR?'準備開始…':'已送出再戰邀請，等待對手…'):(NET.reR?'對手想再戰一局！按 Enter 接受　Esc 離開':'按 Enter 再戰一局　Esc 離開')):'按 Enter 或點擊畫面回到選單',W/2,H-30)}
  if(G.pause){
   ctx.fillStyle='#000c';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='900 50px '+FONT;ctx.fillText('暫停',W/2,96);
