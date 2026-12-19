@@ -106,4 +106,4 @@ function supHud(){if(!p1||!p2||G.phase==='menu')return;[p1,p2].forEach((f,k)=>{c
   if(!used&&n>0&&G.phase==='fight'&&isHuman(k)){const s='超奧義：下一招 '+(R[n]==='sp'?'必殺（發動突進）':routeName(R[n])),yy=ART?272:224,pul=CALM?1:.75+.25*Math.sin(G.frame*.4);ctx.font='italic 900 15px '+FONT;ctx.strokeText(s,x0,yy);ctx.globalAlpha=n>=R.length-1?pul:1;ctx.fillStyle=n>=R.length-1?'#fff6a8':'#ffd27a';ctx.fillText(s,x0,yy)}
   ctx.restore()})}
 // 超奧義突進起手：金色殘影、「超奧義！」
-function supRushFx(f){gho(f,'#ffe14d');P({ring:1,x:f.x,y:f.y-70,c:'#ffe14d',l:18,rs:9,lw:6});pp({x:f.x,y:f.y-170,vx:0,vy:-.6,l:45,m:45,txt:'超奧義！',c:'#ffe14d',text:1,big:1});flash('#ffe14d',.2,160);snd(300,.3,'sawtooth',.08,1200)}
+function supRushFx(f){gho(f,'#ffe14d',1);P({ring:1,x:f.x,y:f.y-70,c:'#ffe14d',l:18,rs:9,lw:6});pp({x:f.x,y:f.y-170,vx:0,vy:-.6,l:45,m:45,txt:'超奧義！',c:'#ffe14d',text:1,big:1});flash('#ffe14d',.2,160);snd(300,.3,'sawtooth',.08,1200)}

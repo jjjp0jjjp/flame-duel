@@ -6,7 +6,7 @@ function emb(x,y,c,n,sp,l,sz,up){if(fxLo())n=Math.ceil(n/2);for(let i=0;i<n;i++)
 const smk=(x,y,sz,c,l)=>P({t:'sm',x,y,vx:(Math.random()-.5)*1.4,vy:-Math.random()*1.2,l:l||26,s:sz,c:c||'#8a8fa8',g:-.02,dr:.95,grow:.8});
 const rok=(x,y,vx,vy,c)=>P({t:'rk',x,y,vx,vy,l:34+rnd(0,16),s:4+Math.random()*5,c:c||'#7d879c',g:.35,dr:.99,rot:Math.random()*6,vr:(Math.random()-.5)*.5});
 const slh=(x,y,ang,len,c,l)=>P({t:'sl',x,y,ang,len,l:l||12,c,g:0,dr:1});
-const gho=(f,tint)=>{const c=Object.assign({},f);c.tr=[];c.lt=-9;c.mt=0;c.hit=false;c.flash=0;c.tint=tint;P({t:'gh',f:c,l:14,g:0,dr:1})};
+// 殘影 gho(f,tint,force) 在 46-vfx.js：畫在角色後方、依移動距離拉開間距
 function crk(x){const pts=[];let cx=-70;while(cx<70){pts.push([cx,(Math.random()-.5)*9]);cx+=9+Math.random()*10}P({t:'ck',x,y:GY+1,pts,l:55,g:0,dr:1})}
 const li_=f=>chi(f.ch);
 // ---- 發光貼圖（依顏色快取）：取代 shadowBlur 與逐顆畫圓，光暈更柔、成本更低
@@ -25,7 +25,7 @@ function fxMove(f,a,g){
  if(t===1&&(a.ovh||a.low)&&!a.air){const c=a.ovh?'#ffd23d':'#7ec8ff',sg=a.ovh?1:-1,yy=a.ovh?y-150:GY-8;P({t:'fn',x,y:yy,l:16,g:0,dr:1,draw:(p,al)=>{ctx.save();ctx.globalAlpha=al;ctx.fillStyle=c;ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(p.x-10,p.y-7*sg);ctx.lineTo(p.x+10,p.y-7*sg);ctx.lineTo(p.x,p.y+7*sg);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}})}
  if(t===1&&(k==='sp'||k==='sp2'||k==='sp3'||k==='asp'||k==='ex')){const c=colOf(f);flare(x+d*26,y-82,c,k==='ex'?72:40,k==='ex'?10:6);if(k==='ex'){P({ring:1,x,y:y-60,c,l:18,rs:9,lw:6});emb(x,y-60,c,18,6,24,5,1);spark(x,y-60,c,14)}}
  if(a.fx&&act&&(t===a.su+1||(a.hits&&(t-a.su-1)%(a.gap||4)===0)))basicFx(f,a,ex,ey);
- if(a.vx&&act){if(t%2===0)gho(f,colOf(f));if(g)smk(x-d*16,GY-8,10,'#9aa0b8',20)}
+ if(a.vx&&act){if(t%2===0)gho(f,colOf(f));if(g&&(!ART||t%3===1))smk(x-d*16,GY-8,ART?13:10,'#9aa0b8',20)} // 街機畫風的煙團比較大、間隔畫
  if(li===0){
   if(k==='sp3'&&t>=a.su&&t<=a.su+a.ac+6){for(let i=0;i<6;i++)emb(x+d*rr_(12,32),y-rr_(25,135),Math.random()<.5?'#ffcf4a':'#ff6a1a',1,1.4,20,rr_(6,12),1.8);if(t===a.su)P({ring:1,flat:1,x,y:GY-2,c:'#ff7a2a',l:16,rs:6,lw:5})}
   else if(a.type==='proj'||k==='ex'){if(t<=a.su){const tx=x+d*45,ty=y-72,px=tx+rr_(-60,60),py=ty+rr_(-50,50);P({t:'e',x:px,y:py,vx:(tx-px)*.13,vy:(ty-py)*.13,l:8,s:rr_(3,5),c:k==='ex'?'#ffe060':'#ff8a2a',g:0,dr:1})}if(t===a.su)emb(x+d*45,y-72,'#ffd24a',10,4,18,5,0)}
@@ -35,9 +35,9 @@ function fxMove(f,a,g){
   else if(a.dive&&!g&&t>=a.su){emb(x,y-60,'#cfe6ff',1,1,12,4,0);if(t%3===0)smk(x,y-90,9,'#8a8fa8',14)}
   else if(act&&t%2===0&&!a.air)P({t:'sm',x:ex,y:ey,vx:0,vy:-.2,l:12,s:7,c:'#cfe6ff',g:0,dr:1,grow:.6});
  }else if(li===2){
-  if(a.back&&t===1){smk(x,y-60,22,'#3a2a6a',24);gho(f,'#b46bff');emb(x,y-60,'#e3ccff',14,5,18,3,0)}
+  if(a.back&&t===1){smk(x,y-60,22,'#3a2a6a',24);gho(f,'#b46bff',1);emb(x,y-60,'#e3ccff',14,5,18,3,0)}
   if(a.back&&t===2||a.tele&&t===a.su+1){smk(x,y-60,22,'#3a2a6a',24);emb(x,y-60,'#e3ccff',14,5,18,3,0);P({ring:1,x,y:y-60,c:'#b46bff',l:14,rs:5,lw:4})}
-  if(a.tele&&t===a.su){smk(x,y-60,22,'#3a2a6a',24);gho(f,'#b46bff')}
+  if(a.tele&&t===a.su){smk(x,y-60,22,'#3a2a6a',24);gho(f,'#b46bff',1)}
   if(a.tele&&t===a.su+1)P({t:'ar',x:x+d*30,y:y-70,dir:d,c:'#e3ccff',l:14,g:0,dr:1});
   if(k==='ex'&&t===a.su)smk(x,y-60,26,'#3a2a6a',28);
   if(act&&t%2===0&&!a.air&&!a.vx&&!a.tele)emb(ex,ey,Math.random()<.5?'#b46bff':'#e3ccff',2,1.4,12,3,0);
@@ -75,7 +75,8 @@ function landFx(f){
 function projFx(p){if(p.k==='ast'){if(!NOFX&&G.frame%3===0)smk(p.x-Math.sign(p.vx)*20,GY-10,10,'#9aa0b8',14);return}
  const li=li_(p.own),sg=p.vx>=0?1:-1;
  if(li===2){P({t:'e',x:p.x,y:p.y+rr_(-4,4),vx:-p.vx*.1+rr_(-.5,.5),vy:rr_(-.6,.6),l:14,s:rr_(2.5,4.5),c:Math.random()<.5?'#b46bff':'#e3ccff',g:0,dr:.9});if(G.frame%4===0)slh(p.x-p.vx*1.5,p.y,Math.atan2(p.vy||0,p.vx),26,'#e3ccff',8)}
- else if(li===0){const n=p.big?4:2;for(let i=0;i<n;i++)P({t:'e',x:p.x-sg*rr_(0,14),y:p.y+rr_(-1,1)*(p.big?22:8),vx:-p.vx*.15,vy:-rr_(.3,1.8),l:rnd(14,26),s:(p.big?rr_(3.5,6.5):rr_(3,6)),c:['#ffd24a','#ff7a2a','#ff4a1a'][rnd(0,3)],g:-.06,dr:.96})}
+ else if(li===0){if(ART&&!fxLo()){if(p.big||Math.random()<.6)for(let i=0;i<(p.big?2:1);i++)P({t:'sm',fire:1,ta:Math.atan2(-.85,-sg*.55),x:p.x-sg*(p.big?rr_(150,230):rr_(22,34)),y:p.y+rr_(-1,1)*(p.big?22:7),vx:-p.vx*.1,vy:-rr_(.3,1.1),l:rnd(9,15),s:p.big?rr_(5,8):rr_(3.2,5.5),grow:.1,c:['#ff7a1c','#e8401c','#ff9a1f'][rnd(0,3)],g:-.05,dr:.95});return} // 街機畫風：拖出卡通火團（46-vfx.js 的煙團畫法）
+  const n=p.big?4:2;for(let i=0;i<n;i++)P({t:'e',x:p.x-sg*rr_(0,14),y:p.y+rr_(-1,1)*(p.big?22:8),vx:-p.vx*.15,vy:-rr_(.3,1.8),l:rnd(14,26),s:(p.big?rr_(3.5,6.5):rr_(3,6)),c:['#ffd24a','#ff7a2a','#ff4a1a'][rnd(0,3)],g:-.06,dr:.96})}
  else if(li===1){if(G.frame%2===0)smk(p.x-sg*6,GY-6,9,'#9aa0b8',22);if(G.frame%3===0)rok(p.x,GY-14,rr_(-1,1),-2-Math.random()*3)}
  else if(li===3){if(p.wait>0){if(p.wait%3===0)P({t:'zz',x:p.x+rr_(-20,20),y:GY-rr_(4,20),ang:-1.57+rr_(-.6,.6),len:rr_(10,24),c:'#ffe680',l:5,g:0,dr:1})}else if(!p.strike){P({t:'e',x:p.x-sg*rr_(0,10),y:p.y+rr_(-6,6),vx:-p.vx*.1,vy:rr_(-.5,.5),l:10,s:rr_(2,4),c:Math.random()<.5?'#ffe680':'#8fe8ff',g:0,dr:.9});if(G.frame%2===0)P({t:'zz',x:p.x,y:p.y,ang:rr_(0,6.28),len:rr_(12,22),c:'#fff3b0',l:4,g:0,dr:1})}}
  else if(li===4){if(p.k==='qk'){if(G.frame%2===0)rok(p.x,GY-10,rr_(-1,1),-2-Math.random()*3,'#8a6a4a')}else if(G.frame%3===0)smk(p.x-sg*8,p.y,8,'#b9967a',16)}
@@ -111,6 +112,7 @@ function kunai(x,y,ang){
  ctx.restore();
 }
 function fireball(p,r){
+ if(ART&&!fxLo()){toonFire(p,r);return} // 街機畫風：卡通火焰（46-vfx.js）
  const ang=Math.atan2(p.vy||0,p.vx),t=G.frame+(p.x|0);
  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(ang);ctx.globalCompositeOperation='lighter';
  for(let i=0;i<3;i++){const L=r*(3.2-i*.7)*(1+.18*Math.sin(t*.7+i*2)),w=r*(1.05-i*.25),wob=Math.sin(t*.5+i)*r*.25;
@@ -120,10 +122,11 @@ function fireball(p,r){
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r*1.5,0,6.3);ctx.fill();ctx.restore();
 }
 function dragon(p){
- const d=p.vx>=0?1:-1,t=G.frame;ctx.save();ctx.globalCompositeOperation='lighter';
+ const d=p.vx>=0?1:-1,t=G.frame;ctx.save();
+ if(ART&&!fxLo())toonDragon(p);else{ctx.globalCompositeOperation='lighter';
  for(let k=15;k>=0;k--){const bx=p.x-d*k*15,by=p.y+Math.sin(t*.35-k*.55)*(6+k*.9)*Math.min(1,k/2),r=(28-k*1.4)*(k===0?1.15:1),a=1-k/18;
   const g=ctx.createRadialGradient(bx,by,0,bx,by,r);g.addColorStop(0,`rgba(255,${240-k*8},${170-k*9},${a})`);g.addColorStop(.5,`rgba(255,${120-k*4},30,${a*.7})`);g.addColorStop(1,'rgba(200,30,10,0)');
-  ctx.fillStyle=g;ctx.beginPath();ctx.arc(bx,by,r,0,6.3);ctx.fill()}
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(bx,by,r,0,6.3);ctx.fill()}}
  ctx.globalCompositeOperation='source-over';const hx=p.x,hy=p.y;
  ctx.fillStyle='#ffe9a8';ctx.strokeStyle='#8a2410';ctx.lineWidth=2;
  for(const o of[0,9]){ctx.beginPath();ctx.moveTo(hx-d*(2+o),hy-16);ctx.quadraticCurveTo(hx-d*(24+o),hy-36,hx-d*(42+o),hy-30);ctx.quadraticCurveTo(hx-d*(24+o),hy-24,hx-d*(8+o),hy-12);ctx.closePath();ctx.fill();ctx.stroke()}
@@ -159,13 +162,13 @@ function drawProj(p){if(p.k==='ast'){drawAssist(p);return}projTrail(p);
 }
 // 批次繪製：火星（e）與光痕（sk）都是加亮混合，結果與順序無關，
 // 所以同色、同透明度（分 4 級）的合併成一條路徑一次畫完，其他粒子照舊逐顆畫
-function drawParts(L){
+function drawParts(L,TS){ // TS：煙塵已經先畫成卡通煙團（街機畫風，46-vfx.js），這裡跳過
  const B=new Map();
- for(const p of L){if(p.t==='e'||p.t==='sk'){const q=Math.min(3,p.l/p.m*4|0),k=p.t+p.c+q;let b=B.get(k);if(!b){b={t:p.t,c:p.c,a:(q+.5)/4,ps:[]};B.set(k,b)}b.ps.push(p)}else drawParticle(p)}
+ for(const p of L){if(TS&&p.t==='sm')continue;if(p.t==='e'||p.t==='sk'){const q=Math.min(3,p.l/p.m*4|0),k=p.t+p.c+q;let b=B.get(k);if(!b){b={t:p.t,c:p.c,a:(q+.5)/4,ps:[]};B.set(k,b)}b.ps.push(p)}else drawParticle(p)}
  ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
  for(const b of B.values()){
   if(b.t==='e'){const k=.4+.6*b.a;ctx.fillStyle=b.c;
-   ctx.globalAlpha=b.a*.28;ctx.beginPath();for(const p of b.ps){const r=p.s*k*1.9;ctx.moveTo(p.x+r,p.y);ctx.arc(p.x,p.y,r,0,6.3)}ctx.fill();
+   ctx.globalAlpha=b.a*(ART?.2:.28);ctx.beginPath();for(const p of b.ps){const r=p.s*k*(ART?1.5:1.9); /* 街機畫風：光暈小一點，火星比較利落 */ctx.moveTo(p.x+r,p.y);ctx.arc(p.x,p.y,r,0,6.3)}ctx.fill();
    ctx.globalAlpha=b.a;ctx.beginPath();for(const p of b.ps){const r=p.s*k;ctx.moveTo(p.x+r,p.y);ctx.arc(p.x,p.y,r,0,6.3)}ctx.fill()}
   else{ctx.globalAlpha=b.a;ctx.strokeStyle=b.c;ctx.lineWidth=2.2;ctx.beginPath();for(const p of b.ps){ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*3,p.y-p.vy*3)}ctx.stroke()}}
  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
@@ -180,7 +183,7 @@ function drawParticle(p){
  else if(p.t==='sl'){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.ang);const L=p.len*(1-al*.3),lw=3*al+1;ctx.lineCap='round';ctx.globalCompositeOperation='lighter';ctx.strokeStyle=p.c;ctx.globalAlpha=al*.35;ctx.lineWidth=lw*4;ctx.beginPath();ctx.moveTo(-L/2,0);ctx.lineTo(L/2,0);ctx.stroke();ctx.globalAlpha=al;ctx.lineWidth=lw;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.stroke();ctx.restore()}
  else if(p.t==='ar'){const pr=1-al,sw=1.9*Math.min(1,pr*3+.3);ctx.save();ctx.translate(p.x-p.dir*34,p.y);ctx.scale(p.dir,1);ctx.lineCap='round';ctx.beginPath();ctx.arc(0,0,62,-1.0,-1.0+sw);ctx.strokeStyle=p.c;ctx.globalAlpha=al*.3;ctx.lineWidth=(9*al+2)*2.4;ctx.stroke();ctx.globalAlpha=al;ctx.lineWidth=9*al+2;ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.restore()}
  else if(p.t==='ck'){ctx.save();ctx.translate(p.x,p.y);ctx.lineJoin='round';ctx.beginPath();p.pts.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.strokeStyle='#070a14';ctx.lineWidth=5;ctx.stroke();ctx.strokeStyle='rgba(159,214,255,.9)';ctx.lineWidth=1.6;ctx.stroke();ctx.restore()}
- else if(p.t==='gh'){ctx.globalAlpha=al*.45;drawF(p.f)}
+ else if(p.t==='gh'){} // 殘影在角色之前由 ghostDraw() 畫（46-vfx.js）
  else if(p.t==='zz'){ctx.save();ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(p.x,p.y);for(let i=1;i<=5;i++)ctx.lineTo(p.x+Math.cos(p.ang)*p.len*i/5+(Math.random()-.5)*10,p.y+Math.sin(p.ang)*p.len*i/5+(Math.random()-.5)*10);ctx.globalCompositeOperation='lighter';ctx.strokeStyle=p.c;ctx.globalAlpha=al*.3;ctx.lineWidth=(2*al+.6)*4;ctx.stroke();ctx.globalAlpha=al;ctx.lineWidth=2*al+.6;ctx.stroke();ctx.restore()}
  else if(p.t==='sb')drawStar(p,al);
  else if(p.t==='bolt'){bolt(p.x,0,GY,al,p.w||1)}

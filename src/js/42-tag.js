@@ -19,7 +19,7 @@ function tagSwap(k,forced){const T=G.tag,o=k?p2:p1,n=T.r[k];
  n.x=o.x;n.y=GY;n.vx=0;n.vy=0;n.dir=o.dir;n.st='idle';n.atk=null;n.stun=0;n.buf=null;n.hit=false;n.t=0;n.wins=o.wins;n.mt=o.mt;n.combo=0;n.kd=0;n.dcd=0;n.pf=0;n.flash=6;
  if(!forced){o.st='idle';o.atk=null;o.vx=0;o.vy=0;o.y=GY}
  if(k)p2=n;else p1=n;T.r[k]=o;T.cd[k]=forced?60:180;
- if(!NOFX){gho(o,colOf(o));ring(n.x,n.y-70,colOf(n));emb(n.x,n.y-70,colOf(n),14,5,18,4,1);pp({x:n.x,y:n.y-160,vx:0,vy:-.6,l:45,m:45,txt:forced?'上場！':'換人！',c:colOf(n),text:1,big:1})}snd(520,.12,'triangle',.05,880)}
+ if(!NOFX){gho(o,colOf(o),1);ring(n.x,n.y-70,colOf(n));emb(n.x,n.y-70,colOf(n),14,5,18,4,1);pp({x:n.x,y:n.y-160,vx:0,vy:-.6,l:45,m:45,txt:forced?'上場！':'換人！',c:colOf(n),text:1,big:1})}snd(520,.12,'triangle',.05,880)}
 function tagAssist(k){const T=G.tag,f=k?p2:p1,d=f.dir;T.ac[k]=420;
  projs.push({k:'ast',x:f.x-d*70,y:GY-70,vx:d*10,vy:0,own:f,side:k,ci:CH.indexOf(T.r[k].ch),life:60,big:1,a:{d:9,kb:10,st:22,key:'ast',knock:1}});
  if(!NOFX){const r=T.r[k];pp({x:f.x,y:f.y-170,vx:0,vy:-.6,l:40,m:40,txt:r.ch.n+' 援護！',c:colOf(r),text:1})}snd(660,.1,'triangle',.05,990)}

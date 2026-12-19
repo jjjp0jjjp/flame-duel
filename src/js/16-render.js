@@ -89,7 +89,7 @@ function hitLow(f){const k=f.rk||f;let v=HITK.get(k);if(!v){v={st:'',lo:0};HITK.
  return v.lo}
 const IK=(A,B,l1,l2,s)=>{const dx=B[0]-A[0],dy=B[1]-A[1],dd=Math.hypot(dx,dy)||1;if(dd>=l1+l2-.5)return[A[0]+dx*l1/(l1+l2),A[1]+dy*l1/(l1+l2)];const a=(l1*l1-l2*l2+dd*dd)/(2*dd),h=Math.sqrt(Math.max(0,l1*l1-a*a));return[A[0]+dx*a/dd-dy/dd*h*s,A[1]+dy*a/dd+dx/dd*h*s]};
 function drawF(f){
- const d=f.dir,ch=f.ch,w=ch.w,li=chi(ch),AL=altOf(f),L=AL?LOOKA[li]:LOOK[li],CC=AL?L.col:ch.col,CC2=AL?L.col2:ch.col2,GA=ctx.globalAlpha,fl=f.flash>0||!!f.tint,C=c=>f.tint||(fl?tsh(c,.68):c),OUT='#0c0c1c';
+ const d=f.dir,ch=f.ch,w=ch.w,li=chi(ch),AL=altOf(f),L=AL?LOOKA[li]:LOOK[li],CC=AL?L.col:ch.col,CC2=AL?L.col2:ch.col2,GA=ctx.globalAlpha,fl=!!f.tint||hitWhite(f),C=c=>f.tint||(fl?tsh(c,.7):c),OUT='#0c0c1c';
  if(!f.ns){ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(f.x,GY+3,Math.max(10,30-(GY-f.y)*.08),7,0,0,6.3);ctx.fill()}
  ctx.save();ctx.translate(f.x+(f.st==='hit'&&G.hitstop>0?(G.si&1?1:-1)*Math.min(5,1.2+G.hitstop*.4):0),f.y); // 停頓中被打的一方左右交替抖動，停頓越長抖越大
  if(f.st==='ko'){const k=Math.min(1.5,f.kt*.1);ctx.translate(0,-7*k);ctx.rotate(-d*k)}
@@ -639,9 +639,11 @@ function draw(){
  bgDraw(l);amb();crowdDraw(l);hzDraw();if(p1)superBg();
  if(p1&&qHigh()){reflect();if(ART)castShadow()}
  if(p1){
+  ghostDraw(); // 殘影畫在角色後方（46-vfx.js）
   [p1,p2].sort((a,b)=>(b.st==='ko'||b.st==='down')-(a.st==='ko'||a.st==='down')).forEach(f=>drawFX(f)); // 高畫質：筆觸紋理＋輪廓光（45-gfx.js）
+  const TSm=ART&&!fxLo()&&toonSmoke(parts); // 卡通煙團、火團在飛行道具後面（46-vfx.js）
   for(const p of projs)drawProj(p);
-  drawParts(parts);
+  drawParts(parts,TSm);
   ctx.globalAlpha=1;
   if(G.hb)drawBoxes();
   if(G.win>=0&&(G.phase==='over'||(G.phase==='ko'&&G.pt<100))){const wf=G.win?p2:p1;if(wf.st==='win')quote(wf)}

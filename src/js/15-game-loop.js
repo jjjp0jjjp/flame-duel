@@ -16,7 +16,7 @@ function endRound(why){
 function step(){
  if(G.phase==='menu'||G.pause||(RP&&RP.end))return;
  if(G.mode===4){d1=dec(NET.inp[0],pv1);d2=dec(NET.inp[1],pv2)}
- if(G.vs>0){G.vs--;if(G.vs===0)sfx('round');return}
+ if(G.vs>0){G.vs--;if(G.vs===0)sfx('round');else if(ART&&G.vs===(G.vm||110)-16)sfx('slam');return} // VS 字重擊登場的聲音
  G.si=(G.si|0)+1;
  if(G.hitstop>0){G.hitstop--;partStep();if(G.phase==='fight'){const bf=(p,i)=>{if(G.tag&&i.th&&(i.lk||i.hk))return;if(p.rcIn(i))p.rcq=1;const m=p.pick(i,p.y>=GY);if(m)p.setBuf(m);if(i.u&&!p.pu)p.jb=8;p.pu=i.u;if(i.dash)p.db={d:i.dash,t:8}};const ab=inputs(1);bf(p1,ab[0]);if(ab[1])bf(p2,ab[1])}return}
  G.frame++;G.shake*=.88;if(G.mt>0)G.mt--;

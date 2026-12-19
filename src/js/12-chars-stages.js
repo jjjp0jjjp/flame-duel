@@ -349,6 +349,7 @@ function supCine(k){
  ctx.restore()}
 // ---- 出場（VS）畫面
 function vsScreen(){
+ if(ART){vsArt();return} // 街機畫風的 VS 畫面在 47-vs.js
  const t=(G.vm||110)-G.vs,e=Math.min(1,t/16),o=Math.min(1,G.vs/12);
  ctx.save();ctx.globalAlpha=o;ctx.fillStyle='#07070f';ctx.fillRect(0,0,W,H);
  [[p1,1,0],[p2,-1,1]].forEach(([f,sd,i])=>{

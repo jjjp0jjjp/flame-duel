@@ -22,6 +22,7 @@ function drawFX(f){
  const A=L.ax,B=L.bx;A.setTransform(1,0,0,1,0,0);A.globalAlpha=1;A.globalCompositeOperation='source-over';A.clearRect(x0,y0,w,h);A.setTransform(M);
  const main=ctx;ctx=A;try{drawF(f)}finally{ctx=main}
  A.setTransform(1,0,0,1,0,0);A.globalAlpha=1;A.globalCompositeOperation='source-atop';
+ if(f.flash>0){const ag=hitAge(f);if(ag>2&&ag<10){A.fillStyle='rgba(255,248,236,'+(.55*(1-(ag-3)/7)).toFixed(3)+')';A.fillRect(x0,y0,w,h)}} // 閃白退場（46-vfx.js）
  // 筆觸紋理（跟著鏡頭縮放，角色移動時紋理不會在身上滑動太明顯：以角色位置為原點）
  if(!L.tex)L.tex=A.createPattern(brushTex(),'repeat');const sc=Math.hypot(M.a,M.b);
  A.save();A.translate(M.a*f.x+M.e,M.d*f.y+M.f);A.scale(sc*.55,sc*.55);A.fillStyle=L.tex;A.fillRect((x0-(M.a*f.x+M.e))/(sc*.55),(y0-(M.d*f.y+M.f))/(sc*.55),w/(sc*.55),h/(sc*.55));A.restore();
