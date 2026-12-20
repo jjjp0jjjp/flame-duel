@@ -20,15 +20,20 @@ def B(p):  # 遊戲座標 → Blender 座標
 MATS = [
     ('skin', '#f0c09a', 1, 0), ('top', '#e8473b', 1, 0), ('pants', '#2b2d42', 1, 0), ('wrap', '#b02a22', 1, 0),
     ('glove', '#c0302a', 1, 3), ('white', '#f6f6f6', 1, 0), ('shoe', '#f4f4f4', 1, 3), ('sole', '#b9bccb', 1, 0),
-    ('belt', '#ffd23d', 1, 0), ('hair', '#ff6a3d', 1, 3), ('eyew', '#fffaf0', 0, 1), ('iris', '#2a1612', 0, 1),
-    ('brow', '#4a1c12', 0, 1), ('mouth', '#6a2a24', 0, 1), ('emblem', '#ffd23d', 0, 1), ('shine', '#ffffff', 0, 1),
+    ('belt', '#ffd23d', 1, 0), ('hair', '#ff6a3d', 1, 6), ('eyew', '#fbf8f2', 0, 1), ('iris', '#3a2418', 0, 1),
+    ('brow', '#c4502e', 0, 1), ('mouth', '#462b34', 0, 1), ('emblem', '#ffd23d', 0, 1), ('shine', '#ffffff', 0, 1),
     ('lapel', '#ffffff', 0, 1), ('lace', '#c8ccd8', 0, 1), ('cuff', '#f6f6f6', 1, 0),
     ('face', '#f0c09a', 1, 2), ('lid', '#1a1012', 0, 1),
-    ('mouthO', '#4a1414', 0, 1), ('teeth', '#f4ede2', 0, 1), ('lidc', '#1a1012', 0, 1), ('browA', '#4a1c12', 0, 1),
+    ('mouthO', '#4a1414', 0, 1), ('teeth', '#f4ede2', 0, 1), ('lidc', '#1a1012', 0, 1), ('browA', '#c4502e', 0, 1),
     ('knot', '#ffd23d', 1, 5), ('earl', '#5a3a34', 0, 1),
+    ('irisl', '#716159', 0, 1), ('pupil', '#0a0606', 0, 1), ('browO', '#1a1012', 0, 1), ('browAO', '#1a1012', 0, 1),
+    ('nosel', '#462b34', 0, 1), ('noseb', '#c8987c', 0, 1), ('mouthL', '#1a1012', 0, 1),
+    ('bang', '#ff6a3d', 1, 16), ('earm', '#f0c09a', 1, 12),
 ]
-# 第 4 欄：0＝卡通明暗、1＝貼片（不受光、不描邊）、2＝臉（只有柔和的兩階，同 2D 臉上不做硬陰影）、3＝卡通＋光澤（頭髮、拳套、鞋）、
-#        5＝卡通＋深度往鏡頭偏（腰帶結與帶尾：2D 裡畫在腿上面，3D 裡抬起的近側大腿不該把它擋掉）
+# 第 4 欄：0＝卡通明暗、1＝貼片（不受光、不描邊）、2＝臉（只有柔和的兩階，同 2D 臉上不做硬陰影）、3＝卡通＋光澤（拳套、鞋）、
+#        5＝卡通＋深度往鏡頭偏（腰帶結與帶尾：2D 裡畫在腿上面，3D 裡抬起的近側大腿不該把它擋掉）；
+#        6＝頭髮（卡通＋光澤，但暗面多、亮面與輪廓光少：2D 的頭髮以飽和的底色為主）；
+#        再加 10＝細外框（瀏海、耳朵：疊在頭上的小零件，外框太粗會把頭帶、臉頰蓋掉）
 # 表情貼片（mouthO 張嘴、teeth 牙齒、lidc 閉眼、browA 怒眉）平常隱藏，遊戲依狀態切換
 # 身體分 8 個部位：每個頂點記下到各部位的距離，著色器逐像素取最近的部位上色，並在部位交界畫線（衣服邊緣、肌肉分界）
 REG = ['neck', 'delt', 'uarm', 'farm', 'torso', 'pec', 'pelv', 'legs']
@@ -74,8 +79,8 @@ BI = {b[0]: i for i, b in enumerate(BONES)}
 def clear():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
-def new_obj(name, bm, mat, grp, bone=None):
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])  # 面一律朝外（背面剔除、外框要用）
+def new_obj(name, bm, mat, grp, bone=None, recalc=True):
+    if recalc: bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])  # 面一律朝外（背面剔除、外框要用）
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me); bm.free()
     o = bpy.data.objects.new(name, me)
@@ -107,17 +112,6 @@ def cap(p0, p1, r0, r1, mat, grp='body', bone=None, seg=20):
         g = bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=max(6, seg * 3 // 5), radius=r)
         bmesh.ops.translate(bm, vec=p, verts=g['verts'])
     return new_obj('c', bm, mat, grp, bone)
-
-def stroke(pts, w, t, nrm, mat, grp, bone):
-    """細線貼片（耳內線、閉眼線）：每段一個扁長方塊，兩端多出半個線寬讓轉角接起來；nrm＝表面法線（線的厚度方向）"""
-    bm = bmesh.new(); n = Vector(nrm).normalized()
-    for a, b in zip(pts, pts[1:]):
-        a, b = Vector(a), Vector(b); d = b - a; L = d.length; x = d / L; y = n.cross(x).normalized(); z = x.cross(y)
-        g = bmesh.ops.create_cube(bm, size=1)['verts']
-        M = Matrix(((x.x * (L + w), y.x * w, z.x * t, 0), (x.y * (L + w), y.y * w, z.y * t, 0), (x.z * (L + w), y.z * w, z.z * t, 0), (0, 0, 0, 1)))
-        c = (a + b) / 2
-        bmesh.ops.transform(bm, matrix=Matrix.Translation(B(c)) @ Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1))) @ M, verts=g)
-    return new_obj('s', bm, mat, grp, bone)
 
 def cyl(p0, p1, r0, r1, mat, grp, bone, seg=14):
     """有底的圓柱（護腕：兩端都藏在拳套、前臂裡，不需要球形端蓋）"""
@@ -172,11 +166,6 @@ def ell_ax(c, axes, radii, mat, grp, bone, seg=12, ring=8):
     M = Matrix(((a.x, b.x, cc.x, 0), (a.y, b.y, cc.y, 0), (a.z, b.z, cc.z, 0), (0, 0, 0, 1)))
     bmesh.ops.transform(bm, matrix=Matrix.Translation(B(c)) @ M, verts=bm.verts)
     return new_obj('ea', bm, mat, grp, bone)
-
-def surf_x(bvh, y, z, dflt=10.0):
-    """從前方（+X）往後打到網格表面的 x（遊戲座標），用來把貼片貼在臉、胸口上"""
-    loc = bvh.ray_cast(B((60, y, z)), Vector((-1, 0, 0)))[0]
-    return loc.x if loc is not None else dflt
 
 def surf_view(bvh, u, v, th):
     """3/4 視角（往鏡頭轉 th 弧度）下，畫面座標 (u 橫, v 高) 那條視線打到網格表面的點（遊戲座標）與朝鏡頭方向"""
@@ -236,7 +225,7 @@ for z in (1, -1):
     E((-0.4, 99.4, 16.2 * z), (7.2, 7.4, 7.2), 'skin', reg=1)  # 三角肌
 E((-3.4, 86, 0), (7.6, 13.5, 14.4), 'top', reg=4)     # 背闊肌
 E((-1.2, 101.0, 0), (6.0, 4.8, 11.0), 'skin', reg=0)  # 斜方肌
-C((-0.4, 100, 0), (0.9, 112.5, 0), 6.6, 6.0, 'skin', reg=0)  # 脖子（粗）
+C((-0.4, 100, 0), (-0.6, 111.5, 0), 6.6, 5.6, 'skin', reg=0)  # 脖子（粗）：頂端藏在下顎裡
 for s in ('R', 'L'):
     S, El, Wr, _, u = J['arm' + s]
     C(tuple(S), tuple(El), 6.1, 4.9, 'skin', reg=2)                                            # 上臂
@@ -295,85 +284,314 @@ for v in bo.data.vertices:
 bo['rd'] = rd; bo['cw'] = cw
 
 # ================= 頭（剛體：head）=================
+# 大小與側臉輪廓對齊 2D 的頭（半徑 HR＝13.2、中心約 (0.4, 120)）。遊戲裡頭朝鏡頭只轉 TH（接近側臉）：
+# 和 2D 一樣只看得到近側的眼睛，遠側的眼睛藏在鼻樑後面，所以不做。
+# 五官、瀏海、耳內線都是「沿視線投影」的形狀：在 TH 視角的畫面座標 (u 橫、v 高) 裡照 2D 的畫法描出來，
+# 再沿視線貼到頭上，所以從遊戲鏡頭看起來就是 2D 的五官（鏡頭是正交投影，頭的轉角固定）。
+TH = 0.42                      # 頭朝鏡頭轉的角度：要和 48-3d.js 的 M3Y.h 一樣
+CT, SN = math.cos(TH), math.sin(TH)
+TW = Vector((SN, 0, CT))       # 朝鏡頭的方向（遊戲座標）
+HR3, HCX, HCY = 13.2, 0.4, 120.0
+U0 = HCX * CT                  # 頭中心的畫面 u
+hp = lambda a, b: (U0 + a * HR3, HCY - b * HR3)   # 同 2D 的 hpt(a, b)（b 往下為正）
+def scr(u, v, w=0.0):          # 畫面座標 (u, v)＋往鏡頭的深度 w → 遊戲座標
+    return Vector((u * CT + w * SN, v, -u * SN + w * CT))
+def tip_at(u, v, z):           # 畫面上的 (u, v)、模型的 z → 遊戲座標（頭髮尖端用）
+    return ((u + z * SN) / CT, v, z)
+
+def vray(bvhs, u, v):
+    """畫面 (u, v) 的視線打到的最前面一點（遊戲座標）；沒打到回傳 None"""
+    o = scr(u, v, 80.0); best = None
+    for t in bvhs:
+        loc = t.ray_cast(B(o), B(-TW))[0]
+        if loc is not None:
+            P = Vector((loc.x, loc.z, -loc.y))
+            if best is None or P.dot(TW) > best.dot(TW): best = P
+    return best
+
+def prof(bvhs, v, lo=0.0, hi=30.0):
+    """畫面高度 v 的頭部前緣（剪影最前面的 u）"""
+    for _ in range(24):
+        m_ = (lo + hi) / 2
+        if vray(bvhs, m_, v) is None: hi = m_
+        else: lo = m_
+    return lo
+
+# ---- 畫面座標的 2D 形狀工具
+def _n2(x, y):
+    l = math.hypot(x, y) or 1.0
+    return (x / l, y / l)
+def qbez(p0, c, p1, n=12):
+    return [((1 - t) ** 2 * p0[0] + 2 * t * (1 - t) * c[0] + t * t * p1[0], (1 - t) ** 2 * p0[1] + 2 * t * (1 - t) * c[1] + t * t * p1[1]) for t in (i / n for i in range(n + 1))]
+def circ(c, r, n=18):
+    return [(c[0] + r * math.cos(i / n * math.tau), c[1] + r * math.sin(i / n * math.tau)) for i in range(n)]
+def area2(P):
+    return sum(P[i][0] * P[(i + 1) % len(P)][1] - P[(i + 1) % len(P)][0] * P[i][1] for i in range(len(P)))
+def ccw(P):
+    return list(P) if area2(P) > 0 else list(P)[::-1]
+def clip(P, Q):
+    """多邊形 P ∩ 凸多邊形 Q（Sutherland–Hodgman）"""
+    P = ccw(P); Q = ccw(Q)
+    for i in range(len(Q)):
+        a, b = Q[i], Q[(i + 1) % len(Q)]
+        sd = lambda p: (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+        out = []
+        for j in range(len(P)):
+            p, q = P[j], P[(j + 1) % len(P)]; sp, sq = sd(p), sd(q)
+            if sp >= 0: out.append(p)
+            if (sp >= 0) != (sq >= 0):
+                t = sp / (sp - sq); out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+        P = out
+        if len(P) < 3: return []
+    return P
+def grow(P, d):
+    """多邊形往外擴 d（描邊用）"""
+    P = ccw(P); n = len(P); out = []
+    for i in range(n):
+        a, b, c = P[i - 1], P[i], P[(i + 1) % n]
+        n1 = _n2(b[1] - a[1], a[0] - b[0]); n2 = _n2(c[1] - b[1], b[0] - c[0]); m_ = _n2(n1[0] + n2[0], n1[1] + n2[1])
+        k = max(0.4, m_[0] * n1[0] + m_[1] * n1[1])
+        out.append((b[0] + m_[0] * d / k, b[1] + m_[1] * d / k))
+    return out
+def sline(pts, w, nc=5):
+    """折線 → 圓頭粗線的外形（寬 w）"""
+    h = w / 2; L = []; R = []
+    for i, p in enumerate(pts):
+        a = pts[max(0, i - 1)]; c = pts[min(len(pts) - 1, i + 1)]
+        t = _n2(c[0] - a[0], c[1] - a[1]); L.append((p[0] - t[1] * h, p[1] + t[0] * h)); R.append((p[0] + t[1] * h, p[1] - t[0] * h))
+    def arc(p, t, fwd):
+        a0 = math.atan2(t[0], -t[1]) if fwd else math.atan2(-t[0], t[1])
+        return [(p[0] + h * math.cos(a0 - math.pi * k / nc), p[1] + h * math.sin(a0 - math.pi * k / nc)) for k in range(1, nc)]
+    te = _n2(pts[-1][0] - pts[-2][0], pts[-1][1] - pts[-2][1]); ts = _n2(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1])
+    return L + arc(pts[-1], te, True) + R[::-1] + arc(pts[0], ts, False)
+
+def _flat(poly, maxe):
+    """畫面座標多邊形 → 三角化、細分到邊長 < maxe 的 bmesh（還在 (u, v, 0) 平面上）"""
+    P = []
+    for p in ccw(poly):
+        if not P or math.hypot(p[0] - P[-1][0], p[1] - P[-1][1]) > 1e-4: P.append(p)
+    if len(P) > 3 and math.hypot(P[0][0] - P[-1][0], P[0][1] - P[-1][1]) < 1e-4: P.pop()
+    bm = bmesh.new()
+    f = bm.faces.new([bm.verts.new((u, v, 0.0)) for u, v in P])
+    bmesh.ops.triangulate(bm, faces=[f], quad_method='BEAUTY', ngon_method='BEAUTY')
+    for _ in range(6):
+        lg = [e for e in bm.edges if e.calc_length() > maxe]
+        if not lg: break
+        bmesh.ops.subdivide_edges(bm, edges=lg, cuts=1, use_grid_fill=True)
+        bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    return bm
+
+def _depth(bvhs, u, v):
+    P = vray(bvhs, u, v); k = 0
+    while P is None and k < 40:   # 剛好在剪影外：往頭中心挪一點找深度
+        k += 1; P = vray(bvhs, u + (U0 - u) * 0.025 * k, v)
+    return P.dot(TW) if P is not None else 0.0
+
+def vdecal(poly, mat, off, bvhs, grp='face', bone='head', maxe=1.3):
+    """沿視線投影的貼片（單面、不受光、不描邊）：每個頂點貼到表面後再往鏡頭浮 off"""
+    if len(poly) < 3: return None
+    bm = _flat(poly, maxe)
+    for v in bm.verts:
+        u, w = v.co.x, v.co.y
+        v.co = B(scr(u, w, _depth(bvhs, u, w) + off))
+    bm.normal_update(); tw = B(TW)
+    for f in bm.faces:
+        if f.normal.dot(tw) < 0: f.normal_flip()
+    return new_obj('vd', bm, mat, grp, bone, recalc=False)
+
+def vslab(poly, mat, depthf, offf, th, grp, bone, maxe=0.9):
+    """沿視線投影的薄片（有厚度、會描外框）：depthf(u, v)＝表面深度，前面在 +offf(u, v)，背面再往後 th"""
+    bm0 = _flat(poly, maxe)
+    uv = [(v.co.x, v.co.y) for v in bm0.verts]; idx = {v: i for i, v in enumerate(bm0.verts)}
+    tris = [[idx[v] for v in f.verts] for f in bm0.faces]
+    bnd = [(idx[e.verts[0]], idx[e.verts[1]]) for e in bm0.edges if len(e.link_faces) == 1]
+    bm0.free()
+    bm = bmesh.new(); F = []; K = []
+    for u, w in uv:
+        d = depthf(u, w); o = offf(u, w)
+        F.append(bm.verts.new(B(scr(u, w, d + o)))); K.append(bm.verts.new(B(scr(u, w, d + o - th))))
+    for t in tris:
+        bm.faces.new([F[i] for i in t]); bm.faces.new([K[i] for i in t[::-1]])
+    for a, b in bnd:
+        bm.faces.new((F[a], F[b], K[b], K[a]))
+    return new_obj('vs', bm, mat, grp, bone)
+
+# ---- 頭型：側臉輪廓照 2D（額頭 12.7、鼻樑 13.3、鼻尖、嘴唇、方下巴、下顎角）
 head = []
-HE = lambda c, r, mat='skin', **k: head.append(ell(c, r, mat, 'head', 'head', **k))
-# 年輕的臉：平滑的蛋形，只留一點下顎角與下巴（男性特徵），不做顴骨、法令的起伏（會顯老）
-HE((0, 122.4, 0), (13.0, 13.4, 11.6), 'face')          # 腦殼
-HE((4.4, 114.6, 0), (8.6, 9.8, 9.4), 'face')           # 臉
-HE((8.8, 108.4, 0), (3.8, 3.4, 4.6), 'face')           # 下巴
-for z in (1, -1):
-    HE((2.6, 110.8, 6.2 * z), (4.0, 3.2, 3.0), 'face') # 下顎角（淡淡的稜角）
-HE((10.4, 121.6, 0), (2.4, 1.6, 7.4), 'face')          # 眉骨
-HE((12.0, 116.8, 0), (2.0, 3.0, 1.5), 'face', rot=Matrix.Rotation(math.radians(-14), 4, Vector((0, -1, 0))))  # 鼻子（小）
+HE = lambda c, r, rz=0: head.append(ell(c, r, 'face', 'head', 'head', rot=Matrix.Rotation(math.radians(rz), 4, Vector((0, -1, 0))) if rz else None))
+HE((0.6, 121.4, 0), (11.1, 11.0, 9.3))          # 腦殼
+HE((5.2, 121.8, 0), (7.4, 7.6, 7.9))            # 額頭
+HE((10.6, 120.9, 0), (2.1, 1.5, 5.4))           # 眉骨
+HE((5.4, 115.8, 0), (6.8, 6.2, 7.5))            # 臉頰一帶
+HE((8.2, 111.4, 0), (4.2, 3.4, 4.9))            # 嘴部
+HE((11.0, 112.7, 0), (1.9, 1.5, 3.1))           # 上唇
+HE((10.9, 110.9, 0), (1.7, 1.2, 2.7))           # 下唇
+HE((10.6, 107.9, 0), (1.9, 1.9, 3.0))           # 下巴（方一點：男性）
+HE((4.4, 109.6, 0), (7.4, 3.3, 6.8), rz=-15)    # 下顎（往後上揚；寬一點＝男性的方下顎，但不做會鼓出一圈輪廓的下顎角）
+head.append(cap((12.0, 119.7, 0), (14.7, 115.6, 0), 1.0, 0.9, 'face', 'head', 'head', seg=16))  # 鼻樑
+HE((14.5, 115.4, 0), (1.3, 1.2, 1.4))           # 鼻頭（鼻翼用線畫，同 2D）
 bpy.ops.object.select_all(action='DESELECT')
 for o in head: o.select_set(True)
 bpy.context.view_layer.objects.active = head[0]
 bpy.ops.object.join()
 ho = bpy.context.active_object; ho.name = 'head'
-m = ho.modifiers.new('rm', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = 0.5
+m = ho.modifiers.new('rm', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = 0.32
 bpy.ops.object.modifier_apply(modifier='rm')
-m = ho.modifiers.new('sm', 'SMOOTH'); m.factor = 0.8; m.iterations = 6
+# 平滑：零件交界的凹折要抹平（不然背面外擴的外框會從凹處穿出來，臉上出現黑色裂紋），但鼻子要保留：離鼻樑越近平滑越少
+_na, _nb = Vector((12.0, 119.7, 0)), Vector((14.7, 115.6, 0))
+def _nd(p):
+    t = max(0.0, min(1.0, (p - _na).dot(_nb - _na) / (_nb - _na).length_squared)); return (p - (_na + (_nb - _na) * t)).length
+vg = ho.vertex_groups.new(name='sm')
+for v in ho.data.vertices:
+    d = _nd(Vector((v.co.x, v.co.z, -v.co.y))); t = max(0.0, min(1.0, (d - 1.6) / 2.6))
+    vg.add([v.index], 0.15 + 0.85 * t * t * (3 - 2 * t), 'REPLACE')
+m = ho.modifiers.new('sm', 'SMOOTH'); m.factor = 0.8; m.iterations = 22; m.vertex_group = 'sm'
 bpy.ops.object.modifier_apply(modifier='sm')
-m = ho.modifiers.new('dc', 'DECIMATE'); m.ratio = 0.05
+m = ho.modifiers.new('dc', 'DECIMATE'); m.ratio = 0.035
 bpy.ops.object.modifier_apply(modifier='dc')
 ho['mat'] = 'face'; ho['grp'] = 'head'; ho['bone'] = 'head'
-smooth_normals(ho, 12, 1.0)
-for z in (1, -1):
-    ell((-1.4, 117.0, 11.4 * z), (3.3, 4.7, 2.0), 'skin', 'head', 'head', seg=12, ring=8)  # 耳朵
-    pts = [(-1.4 + 2.0 * math.cos(a), 117.0 + 2.9 * math.sin(a), (13.15) * z) for a in [math.radians(t) for t in (70, 130, 180, 230, 290)]]
-    stroke(pts, 0.8, 0.5, (0, 0, z), 'earl', 'face', 'head')                               # 耳內 C 形線
-# 五官（貼片）：眼白、虹膜、反光、眉毛、嘴
-for z in (1, -1):
-    ell((10.75, 118.6, 4.9 * z), (1.0, 3.0, 2.6), 'eyew', 'face', 'head', seg=12, ring=8)       # 眼白（大）
-    ell((11.45, 118.3, 5.2 * z), (0.75, 2.3, 1.55), 'iris', 'face', 'head', seg=10, ring=6)    # 虹膜
-    ell((11.95, 119.5, 5.6 * z), (0.4, 0.75, 0.55), 'shine', 'face', 'head', seg=6, ring=4)    # 反光
-    box((11.25, 121.3, 4.8 * z), (1.3, 0.95, 5.8), 'lid', 'face', 'head', ry=-6 * z, rx=6 * z)  # 粗上眼瞼
-    box((11.6, 123.7, 5.0 * z), (1.4, 1.5, 5.6), 'brow', 'face', 'head', ry=-8 * z, rx=-14 * z) # 劍眉：往鼻樑壓低
-box((12.05, 110.5, 0), (0.9, 0.55, 4.0), 'mouth', 'face', 'head')
-for z in (1, -1):
-    box((12.55, 114.4, 1.3 * z), (0.6, 0.45, 1.3), 'mouth', 'face', 'head', ry=-20 * z)  # 鼻孔的短線
-# 表情（平常隱藏）：受擊閉眼「>」（尖端朝鼻樑）、怒眉、張嘴＋上排牙齒
+smooth_normals(ho, 12, 1.0)  # 外框沿大幅平滑過的法線外擴：小三角形才不會翻面（臉上冒出黑線）；臉的外框另外往後推（48-3d.js）
 hbvh = BVHTree.FromObject(ho, bpy.context.evaluated_depsgraph_get())
-for z in (1, -1):
-    P = lambda y, zz, o=0.35: (surf_x(hbvh, y, zz * z) + o, y, zz * z)
-    for a, b in (((119.9, 7.0), (118.3, 3.3)), ((118.3, 3.3), (117.2, 6.7))):
-        stroke([P(*a), P(*b)], 1.0, 0.6, (0.87, 0, 0.5 * z), 'lidc', 'face', 'head')
-    box((surf_x(hbvh, 122.7, 5.0 * z) + 0.1, 122.7, 5.0 * z), (1.4, 1.5, 5.6), 'browA', 'face', 'head', ry=-8 * z, rx=-24 * z)
-xm = surf_x(hbvh, 110.4, 0)
-ell((xm - 0.3, 110.2, 0), (0.95, 1.8, 2.5), 'mouthO', 'face', 'head', seg=10, ring=6)
-box((xm + 0.45, 111.4, 0), (0.6, 0.6, 3.3), 'teeth', 'face', 'head')
+HB = [hbvh]
+print('profile', [(v, round(prof(HB, v), 2)) for v in (128, 124, 121.6, 118.7, 115.2, 113.8, 112.6, 110.8, 108.6, 107)])
 
-# ================= 頭髮（剛體：head）：髮帽＋放射狀的尖刺，融合後保留尖端 =================
-hair = [ell((-0.8, 125.6, 0), (14.0, 11.8, 12.6), 'hair', 'hair', 'head')]
-SP = [  # 髮根（遊戲座標）, 方向, 長度, 粗細
-    ((4, 133, 0), (0.45, 1, 0), 15, 4.6), ((-2, 134, 3), (-0.1, 1, 0.15), 17, 4.8), ((-7, 132, -3), (-0.6, 0.9, -0.1), 17, 4.8),
-    ((-11, 128, 2), (-1, 0.55, 0.1), 16, 4.6), ((-12, 121, -2), (-1, 0.1, 0), 13, 4.2), ((-9, 124, 8), (-0.8, 0.45, 0.6), 13, 4.0),
-    ((-9, 124, -8), (-0.8, 0.45, -0.6), 13, 4.0), ((0, 130, 9), (0, 0.8, 0.75), 11, 3.8), ((0, 130, -9), (0, 0.8, -0.75), 11, 3.8),
-    ((8, 129, 4), (0.9, 0.5, 0.25), 10, 3.6), ((9, 127, -3), (0.85, 0.35, -0.2), 9, 3.4),
-]
-for root, d, L, r in SP:
-    dv = Vector(d).normalized()
-    hair.append(cone(root, tuple(Vector(root) + dv * L), r, 'hair', 'hair', 'head'))
-# 瀏海：額前往下的短尖
-for z, L in ((4, 6.5), (-1, 7.5), (-5, 6)):
-    hair.append(cone((9.5, 127.5, z), (13.6, 121.5, z * 1.1), 2.6, 'hair', 'hair', 'head'))
-for z, ty in ((5.2, 121.0), (1.4, 119.6), (-2.6, 120.4), (-6.2, 122.0)):   # 垂在額前的瀏海尖
-    hair.append(cone((10.6, 128.0, z), (13.4, ty, z * 1.12), 2.5, 'hair', 'hair', 'head'))
+# ---- 五官（照 2D 的 face()：MY＝年輕男性）
+E = hp(.55, .1); ES = 1.22; EH = 1.24          # 2D：ES＝1.1×FK、FK＝HSZ/1.1（HSZ 1.22）
+X = lambda a, b: (E[0] + a * ES, E[1] - b * ES)
+XE = lambda a, b: (E[0] + a * ES, E[1] - b * ES * EH)
+p0, c1, p2, c2 = XE(-2.4, -.4), XE(-.4, -2.1), XE(2.2, .05), XE(0, 1.45)   # 杏仁眼：外眼角上揚、內眼角略低
+upper = qbez(p0, c1, p2, 14)
+almond = ccw(upper + qbez(p2, c2, p0, 10)[1:-1])
+ic = X(.55, -.12)                                 # 虹膜中心
+vdecal(almond, 'eyew', 0.16, HB, maxe=0.9)                  # 眼白
+vdecal(clip(circ(ic, 1.5 * ES, 22), almond), 'iris', 0.22, HB)                                   # 虹膜（被眼瞼裁掉上下）
+vdecal(clip(clip(circ((ic[0] - .2, ic[1] - .9), 1.125, 16), circ(ic, 1.5 * ES, 22)), almond), 'irisl', 0.26, HB)  # 虹膜下半較亮
+vdecal(clip(circ((ic[0] + .15, ic[1]), .6 * ES, 12), almond), 'pupil', 0.30, HB)               # 瞳孔
+vdecal(clip(circ((ic[0] + .35 * ES, ic[1] + .6 * ES), .55 * ES, 10), almond), 'shine', 0.34, HB)  # 反光
+vdecal(clip(circ((ic[0] - .55, ic[1] - .8), .32, 8), almond), 'shine', 0.34, HB)
+vdecal(sline(upper, 1.75), 'lid', 0.40, HB, maxe=1.3)       # 粗上眼線
+vdecal(sline([p0, XE(-3.2, -1.05)], 1.2), 'lid', 0.40, HB)   # 外眼角往上的小勾
+def brow_shape(ang):                              # 劍眉：粗而直、貼近眼睛、眉頭往鼻樑壓（ang＝1：怒眉）
+    o, at, it, ib, ab = X(-3.4, -3.25 - ang * .2), X(-.4, -4.4 + ang * .3), X(3.15, -3.45 + ang * .9), X(3.05, -2.05 + ang * .9), X(-.4, -3 + ang * .3)
+    return ccw(qbez(o, at, it, 12) + qbez(ib, ab, o, 12)[:-1])
+for ang, mb, mo in ((0, 'brow', 'browO'), (1, 'browA', 'browAO')):
+    b_ = brow_shape(ang)
+    vdecal(grow(b_, 0.32), mo, 0.42, HB)          # 眉毛描邊
+    vdecal(b_, mb, 0.47, HB)
+lc = [X(-2.2, -1), X(1.8, .4), X(-2, 1.6)]        # 閉眼「>」（受擊、倒地）
+for a_, b_ in ((lc[0], lc[1]), (lc[1], lc[2])):
+    vdecal(sline([a_, b_], 1.5), 'lidc', 0.40, HB, maxe=1.3)
+# 鼻、嘴：2D 的位置跟著 3D 的側臉輪廓前後挪（3D 的鼻尖、嘴唇在畫面上比 2D 略後面）
+dN = prof(HB, 115.1) - hp(1.15, .37)[0]
+dM = prof(HB, 112.6) - hp(.95, .56)[0]
+hpN = lambda a, b: (hp(a, b)[0] + dN, hp(a, b)[1])
+hpM = lambda a, b: (hp(a, b)[0] + dM, hp(a, b)[1])
+print('dN', round(dN, 2), 'dM', round(dM, 2))
+vdecal(sline([hpN(.93, .42), hpN(.99, .43)], 0.8), 'nosel', 0.3, HB)                          # 鼻孔
+vdecal(sline(qbez(hpN(.86, .36), hpN(.84, .42), hpN(.89, .45), 6), 0.7), 'nosel', 0.3, HB)    # 鼻翼
+vdecal(sline(qbez(hp(.9, .06), hpN(.93, .24), hpN(.98, .33), 8), 0.75), 'noseb', 0.25, HB)    # 鼻樑側線
+vdecal(sline(qbez(hpM(.66, .66), hpM(.8, .70), hpM(.91, .62), 8), 1.0), 'mouth', 0.3, HB)     # 嘴
+mO = ccw([hpM(.66, .57), hpM(.93, .53), hpM(.91, .792), hpM(.7, .752)])                        # 張嘴（受擊、KO、攻擊）
+vdecal(grow(mO, 0.4), 'mouthL', 0.28, HB)
+vdecal(mO, 'mouthO', 0.33, HB)
+ty_ = hpM(.66, .57)[1] - 0.6
+vdecal(clip(mO, [(-99, ty_), (99, ty_), (99, 199), (-99, 199)]), 'teeth', 0.38, HB)            # 上排牙齒
+ANCH = {'eye': [round(c, 2) for c in vray(HB, *E)]}   # 超必殺特寫的眼神閃光
+
+# ---- 耳朵（近側；遠側藏在頭後面）：2D 的耳朵位置換回頭側的表面，扁橢球朝外，耳內「)」形線
+EA = hp(-.24, .2)
+Pe = vray(HB, *EA); hit_ = hbvh.find_nearest(B(Pe)); ne = Vector((hit_[1].x, hit_[1].z, -hit_[1].y)).normalized()
+up_ = Vector((math.sin(.15), math.cos(.15), 0)); up_ = (up_ - ne * up_.dot(ne)).normalized(); fw_ = up_.cross(ne).normalized()
+ear = ell_ax(tuple(Pe + ne * 0.5), (fw_, up_, ne), (2.7, 3.4, 1.3), 'earm', 'head', 'head', seg=12, ring=8)
+ebvh = BVHTree.FromObject(ear, bpy.context.evaluated_depsgraph_get())
+ek = 0.954
+vdecal(sline([(EA[0] + .3 * ek + 1.3 * ek * math.cos(a), EA[1] + 1.3 * ek * math.sin(a)) for a in [1.4 - 2.8 * i / 8 for i in range(9)]], 0.6), 'earl', 0.2, [ebvh])
+
+# ================= 頭帶（白）：沿頭型（後面沿髮帽）包一圈，高度、粗細同 2D（中心 126.7、寬 3.8）=================
+# 頭髮的髮帽（解析橢球）：蓋住後腦到後頸（2D 的頭髮到 118），前面藏在頭帶下
+CAPC, CAPR = Vector((-1.2, 125.0, 0)), (12.2, 10.0, 10.2)
+AXX = 0.6; BY0, BY1 = 124.78, 128.54; NBD = 32
+def cap_rad(a, y):
+    k = 1 - ((y - CAPC.y) / CAPR[1]) ** 2
+    if k <= 0: return 0.0
+    dx, dz, ox = math.cos(a), math.sin(a), AXX - CAPC.x
+    A_ = dx * dx / CAPR[0] ** 2 + dz * dz / CAPR[2] ** 2; B_ = 2 * ox * dx / CAPR[0] ** 2; C_ = ox * ox / CAPR[0] ** 2 - k
+    D_ = B_ * B_ - 4 * A_ * C_
+    return (-B_ + math.sqrt(D_)) / (2 * A_) if D_ > 0 else 0.0
+def surf_rad(a, y):
+    d = Vector((math.cos(a), 0, math.sin(a))); o = Vector((AXX, y, 0))
+    loc = hbvh.ray_cast(B(o), B(d))[0]
+    rh = (Vector((loc.x, loc.z, -loc.y)) - o).length if loc is not None else 8.0
+    return max(rh, cap_rad(a, y))
+SECT = [(BY0, -0.5), (BY0, 0.55), (BY0 + 0.45, 0.95), ((BY0 + BY1) / 2, 1.05), (BY1 - 0.45, 0.95), (BY1, 0.55), (BY1, -0.5)]
+bm = bmesh.new(); rings = []; outer = []
+for i in range(NBD):
+    a = i / NBD * math.tau; d = Vector((math.cos(a), 0, math.sin(a)))
+    rb, rm_, rt = surf_rad(a, BY0), surf_rad(a, (BY0 + BY1) / 2), surf_rad(a, BY1)
+    ring = []
+    for y, o in SECT:
+        t = (y - BY0) / (BY1 - BY0); r = (rb * (1 - 2 * t) * (1 - t) + rm_ * 4 * t * (1 - t) + rt * t * (2 * t - 1)) + o
+        ring.append(bm.verts.new(B(Vector((AXX, y, 0)) + d * r)))
+    rings.append(ring); outer.append(Vector((AXX, (BY0 + BY1) / 2, 0)) + d * (rm_ + 1.05))
+for i in range(NBD):
+    for j in range(len(SECT) - 1):
+        bm.faces.new((rings[i][j], rings[(i + 1) % NBD][j], rings[(i + 1) % NBD][j + 1], rings[i][j + 1]))
+    bm.faces.new((rings[i][-1], rings[(i + 1) % NBD][-1], rings[(i + 1) % NBD][0], rings[i][0]))
+band = new_obj('band', bm, 'white', 'acc', 'head')
+bbvh_h = BVHTree.FromObject(band, bpy.context.evaluated_depsgraph_get())
+# 頭帶結：畫面上頭帶最後面的那一點（偏近側），帶尾從這裡接 2D 的布料物理
+kp = min(outer, key=lambda p: p.x * CT - p.z * SN); kd = (kp - Vector((AXX, kp.y, 0))).normalized()
+kc = kp + kd * 1.0
+ell(tuple(kc + Vector((0, 0.6, 0))), (2.3, 2.9, 2.3), 'white', 'acc', 'head', seg=10, ring=8)
+ell(tuple(kc + kd * 0.8 + Vector((0, -1.4, 0.8))), (1.9, 2.3, 1.9), 'white', 'acc', 'head', seg=8, ring=6)
+ANCH['hb'] = [round(c, 3) for c in kc + kd * 1.2]
+
+# ================= 頭髮（剛體：head）：髮帽＋照 2D 剪影往後上方掃的尖刺＋垂過頭帶的瀏海，體素融合成一塊 =================
+# 頭帶高度範圍內不能有頭髮跑到頭帶外面（2D 的頭帶畫在頭髮上面），所以尖刺的根部都在頭帶上方或下方
+hair = [ell(tuple(CAPC), CAPR, 'hair', 'hair', 'head'),
+        ell((9.5, 131.4, 0), (4.5, 2.6, 6.0), 'hair', 'hair', 'head')]   # 額頭上方往前的髮量（瀏海根部長在這裡）
+def spk(root, tu, tv, tz, r):
+    hair.append(cone(root, tip_at(tu, tv, tz), r, 'hair', 'hair', 'head'))
+spk((-5.5, 120.5, 0), -21.5, 123.0, 0, 4.8)     # 後下
+spk((-4.0, 131.5, 0), -23.0, 137.5, 0, 5.2)     # 後上
+spk((-1.5, 133.0, 0), -11.5, 147.5, 0, 5.2)     # 頭頂後
+spk((3.0, 133.5, 0), 5.5, 148.5, 0, 5.0)        # 頭頂
+spk((6.5, 133.0, 0), 17.6, 138.0, 0, 4.6)       # 額前往前上翹的一撮
+spk((-4.0, 130.5, 5.5), -18.5, 132.5, 8.0, 4.0) # 近側（頭髮的厚度）
+spk((1.0, 132.5, 5.5), -4.0, 144.0, 7.5, 4.0)
+spk((-6.5, 119.8, 2.5), -15.5, 116.8, 4.0, 3.2) # 後頸
+# 瀏海：照 2D 的四撮彎髮束（根部在頭髮裡、尖端垂過頭帶到眉上），在畫面上描出外形後沿視線擠出厚度，
+# 掛在頭帶前面 1 個單位（頭帶以下垂直掛著，不貼回額頭）；根部往後埋進頭髮
+hk = HR3 / 14
+SU = lambda x: U0 + x * hk; SV = lambda y: HCY + 1 - y * hk
+def band_depth(u):
+    P = vray([bbvh_h], u, (BY0 + BY1) / 2)
+    if P is None: P = vray(HB, u, (BY0 + BY1) / 2)
+    return P.dot(TW) if P is not None else 0.0
+for x0, x1, tx, ty in [[-2, 4, .5, 1], [3, 8.5, 5.5, -3.5], [7.5, 12.5, 10, -4.2], [11, 14.5, 14, -2.5]]:
+    ry = -12.6
+    path = qbez((x0, ry), ((x0 + tx) / 2 - .9, (ry + ty) / 2 + 1.2), (tx, ty), 7) + qbez((tx, ty), ((x1 + tx) / 2 + .7, (ry + ty) / 2), (x1, ry), 7)[1:]
+    poly = [(SU(x), SV(y)) for x, y in path]
+    vr, vt = SV(ry), SV(ty)
+    def offf(u, v, vr=vr):
+        s = max(0.0, min(1.0, (vr - v) / (vr - BY1)))   # 根部（0）→ 頭帶上緣（1）
+        return -3.6 + 4.6 * s * s * (3 - 2 * s)
+    vslab(poly, 'bang', lambda u, v: band_depth(u), offf, 1.3, 'hair', 'head', maxe=2.2)
 bpy.ops.object.select_all(action='DESELECT')
 for o in hair: o.select_set(True)
 bpy.context.view_layer.objects.active = hair[0]
 bpy.ops.object.join()
 hr = bpy.context.active_object; hr.name = 'hair'
-m = hr.modifiers.new('rm', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = 0.45
+m = hr.modifiers.new('rm', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = 0.4
 bpy.ops.object.modifier_apply(modifier='rm')
-m = hr.modifiers.new('dc', 'DECIMATE'); m.ratio = 0.022
+m = hr.modifiers.new('dc', 'DECIMATE'); m.ratio = 0.03
 bpy.ops.object.modifier_apply(modifier='dc')
+# 埋在頭裡的那部分髮帽切掉：它離額角、鬢角的皮膚太近，背面外擴的外框會從臉上穿出來
+m = hr.modifiers.new('bo', 'BOOLEAN'); m.operation = 'DIFFERENCE'; m.object = ho; m.solver = 'EXACT'
+bpy.ops.object.modifier_apply(modifier='bo')
 hr['mat'] = 'hair'; hr['grp'] = 'hair'; hr['bone'] = 'head'
 
-# ================= 頭帶（白）、腰帶（黃）、胸前標誌與交領 =================
-torus((0.6, 123.2, 0), (13.7, 12.4), 2.2, 'white', 'acc', 'head', tilt=10)
-ell((-10.6, 124.6, 10.0), (2.8, 3.6, 2.8), 'white', 'acc', 'head', seg=10, ring=8)   # 頭帶結（兩個小團）
-ell((-12.0, 123.2, 8.6), (2.2, 2.8, 2.2), 'white', 'acc', 'head', seg=8, ring=6)
+# ================= 腰帶（黃）、胸前標誌 =================
 torus((0.4, 61.6, 0), (11.8, 14.6), 2.8, 'belt', 'acc', 'pelvis', tilt=-4)
 box((9.2, 61.0, 14.6), (3.6, 5.2, 6.2), 'knot', 'acc', 'pelvis', ry=-49, bevel=0.9)   # 腰帶結：在腰帶前側偏鏡頭（3/4 視角下落在腰帶中段，同 2D）
 bbvh = BVHTree.FromObject(bo, bpy.context.evaluated_depsgraph_get())
@@ -400,13 +618,10 @@ for s, z in (('R', 1), ('L', -1)):
     for i in range(3):
         box((ax + 5.6 + i * 2.8, ay + 2.4 - i * 1.0, az + 5.8 * z), (0.7, 0.6, 3.0), 'lace', 'deco', 'foot' + s, rz=-14)
 
-# 頭部整體放大（配合寬肩大拳的身形，和 2D 的 HSZ 一樣）
-HSC = 1.18; piv = B((0, 116.5, 0))
-_hs = lambda p: [round(v, 3) for v in (Vector(p) - Vector((0, 116.5, 0))) * HSC + Vector((0, 116.5, 0))]
-ANCH = {'hb': _hs((-12.6, 123.0, 10.2)), 'bt': [9.6, 58.4, 15.0]}   # 頭帶結後緣、腰帶結下緣
-for o in sc.collection.objects:
-    if o.type == 'MESH' and o.get('bone') == 'head':
-        o.data.transform(Matrix.Translation(piv) @ Matrix.Scale(HSC, 4) @ Matrix.Translation(-piv))
+# 錨點：頭帶結後緣（上面算好）、腰帶結下緣；頭部所有零件的六個極端點（遊戲端算畫面範圍用）
+ANCH['bt'] = [9.6, 58.4, 15.0]
+_hv = [Vector((v.co.x, v.co.z, -v.co.y)) for o in sc.collection.objects if o.type == 'MESH' and o.get('bone') == 'head' for v in o.data.vertices]
+ANCH['hbx'] = [[round(c, 2) for c in max(_hv, key=k)] for k in (lambda p: p.x, lambda p: -p.x, lambda p: p.y, lambda p: -p.y, lambda p: p.z, lambda p: -p.z)]
 
 # ================= 骨架＋綁定 =================
 arm = bpy.data.armatures.new('rig'); ao = bpy.data.objects.new('rig', arm); sc.collection.objects.link(ao)

@@ -7,10 +7,11 @@
 var M3D=0;try{M3D=+(localStorage.getItem('fd_3d')||0)?1:0}catch(e){} // 用 var：載入途中畫頭像時就會讀到（那時還是 undefined）
 const M3S={ok:-1};
 // 模型材質 → 2D 調色盤欄位：換色服裝、受擊閃白、殘影染色都跟著 2D 走
-const M3PAL={skin:'skin',face:'skin',top:'top',pants:'th',wrap:'fa',glove:'hand',white:'hb',shoe:'shoe',belt:'belt',knot:'belt',hair:'hair',lapel:'top2'};
-// 朝鏡頭轉的角度（弧度）：骨盆、胸、頭。胸轉 34° 時遠側肩在前、近側肩在後，和 2D 的前手肩 +7、後手肩 −9 一致，
+const M3PAL={skin:'skin',face:'skin',earm:'skin',bang:'hair',top:'top',pants:'th',wrap:'fa',glove:'hand',white:'hb',shoe:'shoe',belt:'belt',knot:'belt',hair:'hair',lapel:'top2'};
+// 朝鏡頭轉的角度（弧度）：骨盆、胸、頭。胸轉 34° 時遠側肩在前、近側肩在後，和 2D 的前手肩 +7、後手肩 −9 一致；
+// 頭只轉 24°（接近側臉、看著對手，同 2D 只看得到近側的眼睛；五官是照這個角度投影的，要和 build_lie.py 的 TH 一起改），
 // 所以：前手（領先、出拳那隻）＝遠側手臂，後手＝近側；前腳＝近側（2D 也是前腳蓋在身體上）
-const M3Y={p:.2,c:.62,h:.8};
+const M3Y={p:.2,c:.62,h:.42};
 const m3T=(A,p)=>[A[0]*p[0]+A[1]*p[1]+A[2]*p[2]+A[3],A[4]*p[0]+A[5]*p[1]+A[6]*p[2]+A[7],A[8]*p[0]+A[9]*p[1]+A[10]*p[2]+A[11]];
 const m3Sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
 // 3×4 仿射矩陣（列優先）：A∘B＝先 B 再 A
@@ -38,17 +39,18 @@ function m3IK(S,T,l1,l2,hint){const dx=T[0]-S[0],dy=T[1]-S[1],dz=T[2]-S[2],dd=Ma
  return[[S[0]+u[0]*a+p[0]*h,S[1]+u[1]*a+p[1]*h,S[2]+u[2]*a+p[2]*h],1,p]}
 // 頂點：線性混合蒙皮；材質碼 255＝身體（顏色由片段著色器依部位決定）；骨頭 17＝帶尾（已經是模型座標）
 const M3VS='attribute vec3 aP;attribute vec3 aN;attribute float aM;attribute vec4 aJ;attribute vec4 aW;attribute vec4 aD0;attribute vec4 aD1;attribute float aCr;'+
- 'uniform mat4 uB[17];uniform mat4 uP;uniform vec4 uC[32];uniform mediump float uOL;'+
+ 'uniform mat4 uB[17];uniform mat4 uP;uniform vec4 uC[40];uniform mediump float uOL;'+
  'varying vec3 vN;varying vec3 vC;varying float vF;varying float vK;varying vec4 vD0;varying vec4 vD1;varying float vCr;'+
  'void main(){mat4 S;vK=0.;'+
  'if(aJ.x>16.5)S=mat4(1.);'+
  'else{S=uB[int(aJ.x)]*aW.x+uB[int(aJ.y)]*aW.y+uB[int(aJ.z)]*aW.z+uB[int(aJ.w)]*aW.w;'+
  'vK=(aJ.x>13.5?aW.x:0.)+(aJ.y>13.5?aW.y:0.)+(aJ.z>13.5?aW.z:0.)+(aJ.w>13.5?aW.w:0.);}'+ // vK：遠側那條腿（骨頭 14～16）壓暗，同 2D 的後腳
  'vec4 p=S*vec4(aP*.03125,1.);vec3 n=normalize(mat3(S)*aN);'+
- 'vec4 m=aM>254.5?vec4(0.,0.,0.,4.):uC[int(min(aM,31.)+.5)];'+
+ 'vec4 m=aM>254.5?vec4(0.,0.,0.,4.):uC[int(min(aM,39.)+.5)];float ow=1.;if(m.a>9.5){m.a-=10.;ow=.45;}'+ // 旗標 +10：細外框（瀏海、耳朵這種疊在頭上的小零件）
  'if(m.a>8.5){gl_Position=vec4(0.,0.,2.,1.);return;}'+ // 隱藏：目前表情用不到的貼片
- 'if(uOL>0.){if(m.a>.5&&m.a<1.5){gl_Position=vec4(0.,0.,2.,1.);return;}p.xyz+=n*uOL;}'+
- 'gl_Position=uP*p;if(m.a>4.5)gl_Position.z-=.085*gl_Position.w;'+ // 旗標 5：深度往鏡頭偏 10 個單位（腰帶結、腰帶尾）
+ 'if(uOL>0.){if(m.a>.5&&m.a<1.5){gl_Position=vec4(0.,0.,2.,1.);return;}p.xyz+=n*uOL*ow;}'+
+ 'gl_Position=uP*p;if(m.a>4.5&&m.a<5.5)gl_Position.z-=.085*gl_Position.w;'+ // 旗標 5：深度往鏡頭偏 10 個單位（腰帶結、腰帶尾）
+ 'if(uOL>0.)gl_Position.z+=(ow<1.?.3:m.a>1.5&&m.a<2.5?1.8:1.2)/120.*gl_Position.w;'+ // 外框往後推 1.2（臉 1.8、細外框 0.3）：只在後面隔得夠遠（背景、後方肢體）時才露出來，臉頰、頭髮的小凹折不會冒黑線
  'vN=n;vC=m.rgb;vF=m.a;vD0=aD0;vD1=aD1;vCr=aCr;}';
 // 片段：卡通明暗（深暗／暗／底／亮）＋背光輪廓光；臉只有柔和兩階；頭髮、拳套、鞋加一塊光澤。
 // 身體：8 個部位的距離逐像素取最近者決定顏色（皮膚／纏布／上衣／褲子），兩個最近部位距離相等處就是交界：
@@ -69,9 +71,10 @@ const M3FS=der=>(der?'#extension GL_OES_standard_derivatives : enable\n#define D
  'if(vK>.01)c=dk(c,.26*vK);if(uTn.a>.5){gl_FragColor=vec4(lt(c,.7),1.);return;}if(vF>.5&&vF<1.5){gl_FragColor=vec4(c,1.);return;}'+
  'vec3 n=normalize(vN);float s=dot(n,uL);vec3 o;'+
  'if(vF>1.5&&vF<2.5)o=mix(dk(c,.3),c,smoothstep(-.44,-.3,s));'+ // 臉：只有柔和的兩階（2D 臉上也不做硬陰影）
- 'else{o=mix(dk(c,.6),dk(c,.34),smoothstep(-.58,-.53,s));o=mix(o,c,smoothstep(-.15,-.1,s));o=mix(o,lt(c,.3),smoothstep(.7,.75,s));'+ // 交界略帶柔邊
- 'if(vF>2.5&&vF<3.5)o=mix(o,lt(c,.66),smoothstep(.9,.935,dot(n,normalize(uL+vec3(0.,0.,1.)))));}'+ // 光澤
- 'float r=dot(n,uRm);if(r>.6&&n.z<.6)o=min(vec3(1.),c*.55+uTl*.5+.047);'+ // 背後的場景色輪廓光，同 trim()
+ 'else{float hh=vF>5.5&&vF<6.5?1.:0.;'+ // 旗標 6＝頭髮：暗面多一點、亮面與光澤小一點（同 2D 頭髮以飽和的底色為主）
+ 'o=mix(dk(c,.6),dk(c,.34),smoothstep(-.58,-.53,s));o=mix(o,c,smoothstep(-.15+.25*hh,-.1+.25*hh,s));o=mix(o,lt(c,.3),smoothstep(.7+.18*hh,.75+.18*hh,s));'+ // 交界略帶柔邊
+ 'if((vF>2.5&&vF<3.5)||hh>.5)o=mix(o,lt(c,.66),smoothstep(.9+.04*hh,.935+.04*hh,dot(n,normalize(uL+vec3(0.,0.,1.)))));}'+ // 光澤
+ 'float r=dot(n,uRm);if(r>.6+.22*(vF>5.5&&vF<6.5?1.:0.)&&n.z<.6)o=min(vec3(1.),c*.55+uTl*.5+.047);'+ // 背後的場景色輪廓光，同 trim()
  'if(la>.01)o=mix(o,cr>.5?dk(c,.66):c*vec3(.26,.2,.26)+vec3(.031,.02,.047),la*(cr>.5?.8:1.));'+
  'gl_FragColor=vec4(o,1.);}';
 function m3Init(){
@@ -117,7 +120,7 @@ function m3Init(){
     ub:m3Inv(m3Fr(S,m3Sub(E,S),[-1,0,0],1)),fb:m3Inv(m3Fr(E,m3Sub(W,E),[-1,0,0],1)),hb:m3Inv(m3Fr(W,m3Sub(W,E),[-1,0,0],1)),
     tb:m3Inv(m3Fr(H,m3Sub(K,H),[1,0,0],1)),sb:m3Inv(m3Fr(K,m3Sub(A,K),[1,0,0],1)),pb:m3Inv(m3Fr(A,[1,0,0],[0,0,1],1))}}
   const mi={};hd.mats.forEach((m,i)=>mi[m[0]]=i);
-  Object.assign(M3S,{gl,cv,pg,U,hd,bi,bh,bt,lim,nt,mi,bindS,bindR,der,sk:new Float32Array(17*16),cu:new Float32Array(32*4),cc:new WeakMap(),ok:1});
+  Object.assign(M3S,{gl,cv,pg,U,hd,bi,bh,bt,lim,nt,mi,bindS,bindR,der,sk:new Float32Array(17*16),cu:new Float32Array(40*4),cc:new WeakMap(),ok:1});
  }catch(e){M3S.ok=0;if(typeof console!=='undefined')console.warn('3D 角色無法啟用：',e&&e.message)}
 }
 // 由 2D 關節擺出 3D 姿勢：寫入 M3S.sk（每根骨頭的蒙皮矩陣），回傳畫面範圍用的點與眼睛位置
@@ -155,12 +158,17 @@ function m3Pose(hip,sh,ln,ff,bf,fh,bh){
   pts.push(Hp,K,T,[T[0]+F[0]*14,T[1]+F[1]*14-5,T[2]])}
  // 蒙皮矩陣（WebGL 欄優先 mat4）
  const sk=S.sk;for(let i=0;i<17;i++){const A=W[i],o=i*16;sk[o]=A[0];sk[o+1]=A[4];sk[o+2]=A[8];sk[o+3]=0;sk[o+4]=A[1];sk[o+5]=A[5];sk[o+6]=A[9];sk[o+7]=0;sk[o+8]=A[2];sk[o+9]=A[6];sk[o+10]=A[10];sk[o+11]=0;sk[o+12]=A[3];sk[o+13]=A[7];sk[o+14]=A[11];sk[o+15]=1}
- const Hd=W[bi.head];pts.push(m3T(Hd,[0,158,0]),m3T(Hd,[-32,118,0]),m3T(Hd,[17,118,0]));
- return{pts,W,eye:m3T(Hd,[12.4,118.8,5.7])}}
-function m3Cols(L,K){let v=M3S.cc.get(L);if(v)return v;const ms=M3S.hd.mats,c=new Float32Array(32*4),r=new Float32Array(12);
- ms.forEach((mt,i)=>{const n=mt[0],k=M3PAL[n],hex=n==='sole'?K.sole:n==='cuff'?K.wrap:(k&&L[k])||mt[1],q=rgbOf(hex);c[i*4]=q[0]/255;c[i*4+1]=q[1]/255;c[i*4+2]=q[2]/255;c[i*4+3]=mt[3]});
+ const Hd=W[bi.head],an=S.hd.anch||{};for(const p of an.hbx||[[0,158,0],[-32,118,0],[17,118,0]])pts.push(m3T(Hd,p)); // 頭部零件的極端點（頭髮尖、頭帶結…）
+ return{pts,W,eye:m3T(Hd,an.eye||[12.4,118.8,5.7])}}
+// 五官的顏色同 2D 的 face()：眉毛＝髮色加深（白髮改灰）、鼻孔與嘴＝膚色的描線色、鼻樑側線與耳內線＝膚色陰影、虹膜＝眼睛色；
+// tsh 的陰影色跟著場景走，所以快取要記場景
+function m3Cols(L,K){const st=G.stage|0;let v=M3S.cc.get(L);if(v&&v.st===st)return v;const ms=M3S.hd.mats,c=new Float32Array(40*4),r=new Float32Array(12);
+ const hc=L.hair,brC=tsh(hc==='#f4f6ff'||hc==='#eaf6ff'||hc==='#e9edc9'||hc==='#f1faee'||hc==='#e0e1dd'?'#8a8aa0':hc,-.2),eye=L.eye||'#3a2418';
+ ms.forEach((mt,i)=>{const n=mt[0],k=M3PAL[n];let q=rgbOf(n==='sole'?K.sole:n==='cuff'?K.wrap:n==='brow'||n==='browA'?brC:n==='nosel'||n==='mouth'?tln(L.skin):n==='noseb'?tsh(L.skin,-.3):n==='earl'?tsh(L.skin,-.38):n==='iris'||n==='irisl'?eye:(k&&L[k])||mt[1]);
+  if(n==='irisl')q=q.map(x=>x+(255-x)*.28); // 虹膜下半較亮（2D：疊一層 28% 白）
+  c[i*4]=q[0]/255;c[i*4+1]=q[1]/255;c[i*4+2]=q[2]/255;c[i*4+3]=mt[3]});
  const mi=M3S.mi;['skin','wrap','top','pants'].forEach((n,j)=>{const i=mi[n];r[j*3]=c[i*4];r[j*3+1]=c[i*4+1];r[j*3+2]=c[i*4+2]});
- v={c,r};M3S.cc.set(L,v);return v}
+ v={c,r,st};M3S.cc.set(L,v);return v}
 // 帶子：一串點（模型座標）→ 扁橢圓截面的管子（寬 w0→w1、厚 th），沿途繞中心線扭轉一點讓明暗有變化；兩端封口
 function m3Rib(V,I,pts,w0,w1,th,mt,tw,ph){const n=pts.length-1,K=8,b0=V.length/7,ht=th/2,T=[];
  for(let i=0;i<=n;i++){const a=pts[Math.max(0,i-1)],c=pts[Math.min(n,i+1)];let tx=c[0]-a[0],ty=c[1]-a[1];const tl=Math.hypot(tx,ty)||1;tx/=tl;ty/=tl;T.push([tx,ty]);
@@ -177,10 +185,10 @@ function m3Draw(f,hip,sh,ln,ff,bf,fh,bh,d,fl,L,K,RB){
  const S=M3S,gl=S.gl,m=ctx.getTransform(),det=m.a*m.d-m.b*m.c;if(!(Math.abs(det)>1e-6))return true;
  const R=m3Pose(hip,sh,ln,ff,bf,fh,bh),W=R.W,an=S.hd.anch,mi=S.mi;
  // 帶尾：結的位置投影到 drawF 座標交給 2D 的布料物理（同一組 id，切換 2D／3D 不會跳），算出的點再轉回模型座標。
- // 頭帶尾一節比一節往後（在頭與肩膀後面）；腰帶尾往前（蓋在近側大腿上，同 2D）
+ // 頭帶尾從結的後面出來、一節比一節往後（在頭髮與肩膀後面）；腰帶尾往前（蓋在近側大腿上，同 2D）
  const rb=[];
  if(RB&&an){const to2=p=>[p[0]*d,5-p[1]],to3=(q,z)=>[q[0]*d,5-q[1],z];
-  const A=m3T(W[S.bi.head],an.hb);rb.push([RB('hb',to2(A),5,5.94,.13,.2,-.95,.3).map((q,i)=>to3(q,A[2]-1.8*i)),4.8,2.6,1.1,mi.white,.25,0]);
+  const A=m3T(W[S.bi.head],an.hb);rb.push([RB('hb',to2(A),5,5.94,.13,.2,-.95,.3).map((q,i)=>to3(q,A[2]-4-1.8*i)),4.8,2.6,1.1,mi.white,.25,0]); // 帶尾在頭髮後面（同 2D：先畫帶尾再畫頭）
   const P=W[S.bi.pelvis];
   for(const[id,o,n,sl,g,b,fx,fy,w0,w1,tw,ph]of[['bt1',[-.9,0,.8],4,4.8,.4,.08,-.55,.83,5,3.4,.3,1],['bt2',[1.1,0,-.9],4,4.4,.45,.04,-.2,.95,5,3.6,-.25,2.6]]){
    const B2=m3T(P,[an.bt[0]+o[0],an.bt[1]+o[1],an.bt[2]+o[2]]);
@@ -197,9 +205,9 @@ function m3Draw(f,hip,sh,ln,ff,bf,fh,bh,d,fl,L,K,RB){
  // 表情：同 2D 的 face()——受擊、倒地閉眼（「>」），KO 翻白眼；受擊、攻擊中眉頭下壓；受擊、KO、攻擊中張嘴露牙
  const st=f.st,hit=st==='hit',atk=st==='atk'&&f.atk&&f.t>f.atk.su,cc=m3Cols(L,K),cu=S.cu;cu.set(cc.c);
  const hide=n=>{const i=mi[n];if(i!=null)cu[i*4+3]=9};
- if(hit||st==='down'){hide('eyew');hide('iris');hide('shine');hide('lid')}else{hide('lidc');if(st==='ko'){hide('iris');hide('shine')}}
- if(hit||atk)hide('brow');else hide('browA');
- if(hit||atk||st==='ko'||st==='down')hide('mouth');else{hide('mouthO');hide('teeth')}
+ if(hit||st==='down')['eyew','iris','irisl','pupil','shine','lid'].forEach(hide);else{hide('lidc');if(st==='ko')['iris','irisl','pupil','shine'].forEach(hide)}
+ if(hit||atk){hide('brow');hide('browO')}else{hide('browA');hide('browAO')}
+ if(hit||atk||st==='ko'||st==='down')hide('mouth');else['mouthO','mouthL','teeth'].forEach(hide)
  const U=S.U,kz=1/120;
  gl.uniformMatrix4fv(U.uP,false,new Float32Array([2*pa/bw,-2*pb/bh2,0,0,-2*pc/bw,2*pd/bh2,0,0,0,0,-kz,0,2*(pe-x0)/bw-1,1-2*(pf-y0)/bh2,0,1]));
  gl.uniformMatrix4fv(U.uB,false,S.sk);gl.uniform4fv(U.uC,cu);gl.uniform3fv(U.uRC,cc.r);gl.uniform3f(U.uLW,.56*sc,.3*sc,sc); // 內線半寬（像素）：衣服邊緣 1.1、肌肉分界 0.6 個模型單位
