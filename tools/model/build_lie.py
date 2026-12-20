@@ -19,13 +19,20 @@ def B(p):  # 遊戲座標 → Blender 座標
 # ---- 材質表：顏色、是否描外框、是否貼片（臉部五官等，不受光、不描邊）
 MATS = [
     ('skin', '#f0c09a', 1, 0), ('top', '#e8473b', 1, 0), ('pants', '#2b2d42', 1, 0), ('wrap', '#b02a22', 1, 0),
-    ('glove', '#c0302a', 1, 0), ('white', '#f6f6f6', 1, 0), ('shoe', '#f4f4f4', 1, 0), ('sole', '#b9bccb', 1, 0),
-    ('belt', '#ffd23d', 1, 0), ('hair', '#ff6a3d', 1, 0), ('eyew', '#fffaf0', 0, 1), ('iris', '#2a1612', 0, 1),
+    ('glove', '#c0302a', 1, 3), ('white', '#f6f6f6', 1, 0), ('shoe', '#f4f4f4', 1, 3), ('sole', '#b9bccb', 1, 0),
+    ('belt', '#ffd23d', 1, 0), ('hair', '#ff6a3d', 1, 3), ('eyew', '#fffaf0', 0, 1), ('iris', '#2a1612', 0, 1),
     ('brow', '#4a1c12', 0, 1), ('mouth', '#6a2a24', 0, 1), ('emblem', '#ffd23d', 0, 1), ('shine', '#ffffff', 0, 1),
     ('lapel', '#ffffff', 0, 1), ('lace', '#c8ccd8', 0, 1), ('cuff', '#f6f6f6', 1, 0),
     ('face', '#f0c09a', 1, 2), ('lid', '#1a1012', 0, 1),
+    ('mouthO', '#4a1414', 0, 1), ('teeth', '#f4ede2', 0, 1), ('lidc', '#1a1012', 0, 1), ('browA', '#4a1c12', 0, 1),
+    ('knot', '#ffd23d', 1, 5), ('earl', '#5a3a34', 0, 1),
 ]
-# 第 4 欄：0＝卡通明暗、1＝貼片（不受光、不描邊）、2＝臉（只有柔和的兩階，同 2D 臉上不做硬陰影）
+# 第 4 欄：0＝卡通明暗、1＝貼片（不受光、不描邊）、2＝臉（只有柔和的兩階，同 2D 臉上不做硬陰影）、3＝卡通＋光澤（頭髮、拳套、鞋）、
+#        5＝卡通＋深度往鏡頭偏（腰帶結與帶尾：2D 裡畫在腿上面，3D 裡抬起的近側大腿不該把它擋掉）
+# 表情貼片（mouthO 張嘴、teeth 牙齒、lidc 閉眼、browA 怒眉）平常隱藏，遊戲依狀態切換
+# 身體分 8 個部位：每個頂點記下到各部位的距離，著色器逐像素取最近的部位上色，並在部位交界畫線（衣服邊緣、肌肉分界）
+REG = ['neck', 'delt', 'uarm', 'farm', 'torso', 'pec', 'pelv', 'legs']
+REGMAT = ['skin', 'skin', 'skin', 'wrap', 'top', 'top', 'pants', 'pants']
 MI = {m[0]: i for i, m in enumerate(MATS)}
 
 # ---- 骨架（綁定姿勢＝2D 骨架比例往上移 5：骨盆 57、頸根 103、肩 100、頭中心 120；腿長和 2D 一樣 28＋28）
@@ -101,6 +108,25 @@ def cap(p0, p1, r0, r1, mat, grp='body', bone=None, seg=20):
         bmesh.ops.translate(bm, vec=p, verts=g['verts'])
     return new_obj('c', bm, mat, grp, bone)
 
+def stroke(pts, w, t, nrm, mat, grp, bone):
+    """細線貼片（耳內線、閉眼線）：每段一個扁長方塊，兩端多出半個線寬讓轉角接起來；nrm＝表面法線（線的厚度方向）"""
+    bm = bmesh.new(); n = Vector(nrm).normalized()
+    for a, b in zip(pts, pts[1:]):
+        a, b = Vector(a), Vector(b); d = b - a; L = d.length; x = d / L; y = n.cross(x).normalized(); z = x.cross(y)
+        g = bmesh.ops.create_cube(bm, size=1)['verts']
+        M = Matrix(((x.x * (L + w), y.x * w, z.x * t, 0), (x.y * (L + w), y.y * w, z.y * t, 0), (x.z * (L + w), y.z * w, z.z * t, 0), (0, 0, 0, 1)))
+        c = (a + b) / 2
+        bmesh.ops.transform(bm, matrix=Matrix.Translation(B(c)) @ Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1))) @ M, verts=g)
+    return new_obj('s', bm, mat, grp, bone)
+
+def cyl(p0, p1, r0, r1, mat, grp, bone, seg=14):
+    """有底的圓柱（護腕：兩端都藏在拳套、前臂裡，不需要球形端蓋）"""
+    a, b = B(p0), B(p1); d = b - a
+    bm = bmesh.new()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=seg, radius1=r0, radius2=r1, depth=d.length)
+    bmesh.ops.transform(bm, matrix=Matrix.Translation((a + b) / 2) @ align_mat(d), verts=bm.verts)
+    return new_obj('y', bm, mat, grp, bone)
+
 def cone(base, tip, r, mat, grp, bone, seg=12):
     a, b = B(base), B(tip); d = b - a; L = d.length
     bm = bmesh.new()
@@ -138,6 +164,49 @@ def box(c, size, mat, grp, bone, rz=0, ry=0, bevel=0.0, rx=0):
         bmesh.ops.bevel(bm, geom=bm.edges[:], offset=bevel, segments=2, affect='EDGES')
     return new_obj('b', bm, mat, grp, bone)
 
+def ell_ax(c, axes, radii, mat, grp, bone, seg=12, ring=8):
+    """三軸任意方向的橢球：axes＝三個遊戲座標的單位方向，radii＝對應半徑"""
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=ring, radius=1)
+    a, b, cc = [B(v) * r for v, r in zip(axes, radii)]
+    M = Matrix(((a.x, b.x, cc.x, 0), (a.y, b.y, cc.y, 0), (a.z, b.z, cc.z, 0), (0, 0, 0, 1)))
+    bmesh.ops.transform(bm, matrix=Matrix.Translation(B(c)) @ M, verts=bm.verts)
+    return new_obj('ea', bm, mat, grp, bone)
+
+def surf_x(bvh, y, z, dflt=10.0):
+    """從前方（+X）往後打到網格表面的 x（遊戲座標），用來把貼片貼在臉、胸口上"""
+    loc = bvh.ray_cast(B((60, y, z)), Vector((-1, 0, 0)))[0]
+    return loc.x if loc is not None else dflt
+
+def surf_view(bvh, u, v, th):
+    """3/4 視角（往鏡頭轉 th 弧度）下，畫面座標 (u 橫, v 高) 那條視線打到網格表面的點（遊戲座標）與朝鏡頭方向"""
+    c, s_ = math.cos(th), math.sin(th)
+    toward = Vector((s_, 0, c)); o = Vector((c * u, v, -s_ * u)) + toward * 60
+    loc = bvh.ray_cast(B(o), B(-toward))[0]
+    if loc is None: return None, toward
+    return Vector((loc.x, loc.z, -loc.y)), toward
+
+def tri_decal(A, Bq, Cq, mat, grp, bone, bvh, th, n=4, off=0.5, depth=1.0):
+    """貼在曲面上的三角形貼片：三個角是 3/4 視角下的畫面座標 (u, v)，細分後沿視線投射到表面，
+    所以在遊戲的鏡頭角度看起來是端正的三角形"""
+    bm = bmesh.new(); fr = {}; bk = {}
+    for i in range(n + 1):
+        for j in range(n + 1 - i):
+            a, b2, c2 = (n - i - j) / n, i / n, j / n
+            u = A[0] * a + Bq[0] * b2 + Cq[0] * c2; v = A[1] * a + Bq[1] * b2 + Cq[1] * c2
+            P, t = surf_view(bvh, u, v, th)
+            fr[(i, j)] = bm.verts.new(B(P + t * off)); bk[(i, j)] = bm.verts.new(B(P - t * depth))
+    for i in range(n):
+        for j in range(n - i):
+            bm.faces.new((fr[(i, j)], fr[(i + 1, j)], fr[(i, j + 1)])); bm.faces.new((bk[(i, j)], bk[(i, j + 1)], bk[(i + 1, j)]))
+            if j < n - i - 1:
+                bm.faces.new((fr[(i + 1, j)], fr[(i + 1, j + 1)], fr[(i, j + 1)])); bm.faces.new((bk[(i + 1, j)], bk[(i, j + 1)], bk[(i + 1, j + 1)]))
+    loop = [(i, 0) for i in range(n + 1)] + [(n - k, k) for k in range(1, n + 1)] + [(0, n - k) for k in range(1, n)]
+    for k in range(len(loop)):
+        p, q = loop[k], loop[(k + 1) % len(loop)]
+        bm.faces.new((fr[p], fr[q], bk[q], bk[p]))
+    return new_obj('td', bm, mat, grp, bone)
+
 def rot_to(d, roll=0):  # 讓橢球的「上下」軸（區域 Z＝遊戲 Y）對齊遊戲方向 d
     return align_mat(B(d) - B((0, 0, 0)))
 
@@ -156,33 +225,34 @@ sc = bpy.context.scene
 
 # ================= 身體（融合成一張網格）=================
 body = []
-E = lambda *a, **k: body.append(ell(*a, **k))
-C = lambda *a, **k: body.append(cap(*a, **k))
-E((0, 58.5, 0), (10.6, 10.4, 14.6), 'pants')          # 骨盆（寬鬆褲頭）
-E((0.6, 70.0, 0), (8.8, 10.6, 12.2), 'top')           # 腹部
-E((1.4, 87.5, 0), (11.0, 12.6, 15.0), 'top')          # 胸廓（寬厚）
+def _tag(o, reg): o['reg'] = reg; return o
+E = lambda *a, reg=4, **k: body.append(_tag(ell(*a, **k), reg))
+C = lambda *a, reg=4, **k: body.append(_tag(cap(*a, **k), reg))
+E((0, 58.5, 0), (10.6, 10.4, 14.6), 'pants', reg=6)   # 骨盆（寬鬆褲頭）
+E((0.6, 70.0, 0), (8.8, 10.6, 12.2), 'top', reg=4)    # 腹部
+E((1.4, 87.5, 0), (11.0, 12.6, 15.0), 'top', reg=4)   # 胸廓（寬厚）
 for z in (1, -1):
-    E((6.9, 91.6, 7.4 * z), (5.2, 6.0, 7.2), 'top')    # 胸肌
-    E((-0.4, 99.4, 16.2 * z), (7.2, 7.4, 7.2), 'skin') # 三角肌
-E((-3.4, 86, 0), (7.6, 13.5, 14.4), 'top')            # 背闊肌
-E((-1.2, 101.0, 0), (6.0, 4.8, 11.0), 'skin')         # 斜方肌
-C((-0.4, 100, 0), (0.9, 112.5, 0), 6.6, 6.0, 'skin')  # 脖子（粗）
+    E((6.9, 91.6, 7.4 * z), (5.2, 6.0, 7.2), 'top', reg=5)     # 胸肌
+    E((-0.4, 99.4, 16.2 * z), (7.2, 7.4, 7.2), 'skin', reg=1)  # 三角肌
+E((-3.4, 86, 0), (7.6, 13.5, 14.4), 'top', reg=4)     # 背闊肌
+E((-1.2, 101.0, 0), (6.0, 4.8, 11.0), 'skin', reg=0)  # 斜方肌
+C((-0.4, 100, 0), (0.9, 112.5, 0), 6.6, 6.0, 'skin', reg=0)  # 脖子（粗）
 for s in ('R', 'L'):
     S, El, Wr, _, u = J['arm' + s]
-    C(tuple(S), tuple(El), 6.1, 4.9, 'skin')                                            # 上臂
-    E(tuple(S + (El - S) * 0.45 + Vector((1.9, 0, 0))), (4.5, 7.4, 4.5), 'skin', rot=rot_to(tuple(El - S)))   # 二頭肌
-    E(tuple(S + (El - S) * 0.42 + Vector((-2.9, 0, 0))), (3.9, 7.6, 4.1), 'skin', rot=rot_to(tuple(El - S)))  # 三頭肌
-    C(tuple(El), tuple(Wr), 5.3, 4.3, 'wrap')                                           # 前臂（紅色纏布）
-    E(tuple(El + (Wr - El) * 0.3 + Vector((0.6, 0, 0))), (5.0, 7.2, 5.1), 'wrap', rot=rot_to(tuple(Wr - El)))  # 前臂肌
+    C(tuple(S), tuple(El), 6.1, 4.9, 'skin', reg=2)                                            # 上臂
+    E(tuple(S + (El - S) * 0.45 + Vector((1.9, 0, 0))), (4.7, 7.6, 4.7), 'skin', reg=2, rot=rot_to(tuple(El - S)))   # 二頭肌
+    E(tuple(S + (El - S) * 0.42 + Vector((-2.9, 0, 0))), (4.0, 7.8, 4.2), 'skin', reg=2, rot=rot_to(tuple(El - S)))  # 三頭肌
+    C(tuple(El), tuple(Wr), 5.3, 4.3, 'wrap', reg=3)                                           # 前臂（紅色纏布）
+    E(tuple(El + (Wr - El) * 0.3 + Vector((0.6, 0, 0))), (5.0, 7.2, 5.1), 'wrap', reg=3, rot=rot_to(tuple(Wr - El)))  # 前臂肌
     H, K, A, lu = J['leg' + s]
-    C(tuple(H), tuple(K), 11.0, 8.6, 'pants')                                           # 大腿（寬鬆褲管）
-    C(tuple(K), tuple(A + Vector((0, 4.5, 0))), 8.6, 7.6, 'pants')                   # 褲管收在腳踝上方，鞋子才露得出來                                            # 小腿（褲管往下微開）
-    E(tuple(H + (K - H) * 0.45 + Vector((1.4, 0, 0))), (10.2, 12.6, 10.2), 'pants', rot=rot_to(tuple(K - H)))  # 大腿肌肉
+    C(tuple(H), tuple(K), 11.0, 8.6, 'pants', reg=7)                                           # 大腿（寬鬆褲管）
+    C(tuple(K), tuple(A + Vector((0, 4.5, 0))), 8.6, 7.6, 'pants', reg=7)                       # 小腿（褲管收在腳踝上方，鞋子才露得出來）
+    E(tuple(H + (K - H) * 0.45 + Vector((1.4, 0, 0))), (10.2, 12.6, 10.2), 'pants', reg=7, rot=rot_to(tuple(K - H)))  # 大腿肌肉
 # 合併 → Voxel Remesh（體素融合）→ 平滑 → 減面
 bpy.ops.object.select_all(action='DESELECT')
 for o in body: o.select_set(True)
 bpy.context.view_layer.objects.active = body[0]
-prims = [(o['mat'], o.matrix_world.copy(), o.data.copy()) for o in body]
+prims = [(o['reg'], o.matrix_world.copy(), o.data.copy()) for o in body]
 bpy.ops.object.join()
 bo = bpy.context.active_object; bo.name = 'body'
 m = bo.modifiers.new('rm', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = 0.7
@@ -193,20 +263,36 @@ m = bo.modifiers.new('dc', 'DECIMATE'); m.ratio = 0.045
 bpy.ops.object.modifier_apply(modifier='dc')
 bo['grp'] = 'body'
 smooth_normals(bo, 10, 0.9)
-# 材質：每個面找最近的原始零件
-trees = []
-for mat, mw, me in prims:
+# 每個頂點到 8 個部位表面的距離（0.04 單位一階、最多 10.2）：著色器用它決定逐像素的部位與交界線
+trees = [[] for _ in REG]
+for reg, mw, me in prims:
     bm = bmesh.new(); bm.from_mesh(me); bm.transform(mw)
-    trees.append((mat, BVHTree.FromBMesh(bm))); bm.free()
-fm = []
-for p in bo.data.polygons:
-    c = p.center; best = None
-    for mat, t in trees:
-        hit = t.find_nearest(c)
-        if hit[0] is not None and (best is None or hit[3] < best[0] - 0.35 or (hit[3] < best[0] + 0.35 and mat == 'top' and best[1] == 'skin' and c.z < 99)):
-            best = (hit[3], mat)
-    fm.append(MI[best[1]] if best else 0)
-bo['fmat'] = fm
+    trees[reg].append(BVHTree.FromBMesh(bm)); bm.free()
+# 同材質的交界（肌肉分界）只在這幾組、而且兩個零件表面夾角夠大（真的有凹折）時才畫線：胸肌下緣、三角肌、髖部
+QD = 25.0
+CREASE = {(4, 5), (1, 2), (6, 7)}
+rd = []; cw = []
+for v in bo.data.vertices:
+    co = v.co; ds = []; ns = []
+    for r, ts in enumerate(trees):
+        best = min((t.find_nearest(co) for t in ts), key=lambda q: q[3])
+        d = best[3]
+        if REGMAT[r] == 'top':  # 腋下一帶讓上衣稍微佔多一點（袖口不要切進胸側）
+            d = max(0.0, d - 0.35 * max(0.0, min(1.0, (101 - co.z) / 4)))
+        ds.append(d); ns.append(best[1])
+        rd.append(min(255, int(round(d * QD))))
+    # 手肘切面：手肘往手腕 1.2 的平面，往手腕那側上臂距離加大、往肩膀那側纏布距離加大
+    S_, El_, Wr_, _, ax_ = J['armR' if -co.y > 0 else 'armL']
+    sd = (Vector((co.x, co.z, -co.y)) - (El_ + ax_ * 1.2)).dot(ax_)   # co 是 Blender 座標：遊戲 (x, y, z)＝(co.x, co.z, -co.y)
+    ds[2] += max(0.0, sd); ds[3] += max(0.0, -sd)
+    rd[-6] = min(255, int(round(ds[2] * QD))); rd[-5] = min(255, int(round(ds[3] * QD)))
+    r1, r2 = sorted(range(8), key=lambda r: ds[r])[:2]
+    if REGMAT[r1] != REGMAT[r2]: w = 1.0
+    elif (min(r1, r2), max(r1, r2)) in CREASE:
+        t = max(0.0, min(1.0, ((1 - ns[r1].dot(ns[r2])) - 0.05) / 0.2)); w = t * t * (3 - 2 * t)
+    else: w = 0.0
+    cw.append(int(round(w * 255)))
+bo['rd'] = rd; bo['cw'] = cw
 
 # ================= 頭（剛體：head）=================
 head = []
@@ -233,7 +319,9 @@ bpy.ops.object.modifier_apply(modifier='dc')
 ho['mat'] = 'face'; ho['grp'] = 'head'; ho['bone'] = 'head'
 smooth_normals(ho, 12, 1.0)
 for z in (1, -1):
-    ell((-1.4, 117.0, 11.2 * z), (3.2, 4.6, 1.6), 'face', 'head', 'head', seg=12, ring=8)  # 耳朵
+    ell((-1.4, 117.0, 11.4 * z), (3.3, 4.7, 2.0), 'skin', 'head', 'head', seg=12, ring=8)  # 耳朵
+    pts = [(-1.4 + 2.0 * math.cos(a), 117.0 + 2.9 * math.sin(a), (13.15) * z) for a in [math.radians(t) for t in (70, 130, 180, 230, 290)]]
+    stroke(pts, 0.8, 0.5, (0, 0, z), 'earl', 'face', 'head')                               # 耳內 C 形線
 # 五官（貼片）：眼白、虹膜、反光、眉毛、嘴
 for z in (1, -1):
     ell((10.75, 118.6, 4.9 * z), (1.0, 3.0, 2.6), 'eyew', 'face', 'head', seg=12, ring=8)       # 眼白（大）
@@ -244,6 +332,16 @@ for z in (1, -1):
 box((12.05, 110.5, 0), (0.9, 0.55, 4.0), 'mouth', 'face', 'head')
 for z in (1, -1):
     box((12.55, 114.4, 1.3 * z), (0.6, 0.45, 1.3), 'mouth', 'face', 'head', ry=-20 * z)  # 鼻孔的短線
+# 表情（平常隱藏）：受擊閉眼「>」（尖端朝鼻樑）、怒眉、張嘴＋上排牙齒
+hbvh = BVHTree.FromObject(ho, bpy.context.evaluated_depsgraph_get())
+for z in (1, -1):
+    P = lambda y, zz, o=0.35: (surf_x(hbvh, y, zz * z) + o, y, zz * z)
+    for a, b in (((119.9, 7.0), (118.3, 3.3)), ((118.3, 3.3), (117.2, 6.7))):
+        stroke([P(*a), P(*b)], 1.0, 0.6, (0.87, 0, 0.5 * z), 'lidc', 'face', 'head')
+    box((surf_x(hbvh, 122.7, 5.0 * z) + 0.1, 122.7, 5.0 * z), (1.4, 1.5, 5.6), 'browA', 'face', 'head', ry=-8 * z, rx=-24 * z)
+xm = surf_x(hbvh, 110.4, 0)
+ell((xm - 0.3, 110.2, 0), (0.95, 1.8, 2.5), 'mouthO', 'face', 'head', seg=10, ring=6)
+box((xm + 0.45, 111.4, 0), (0.6, 0.6, 3.3), 'teeth', 'face', 'head')
 
 # ================= 頭髮（剛體：head）：髮帽＋放射狀的尖刺，融合後保留尖端 =================
 hair = [ell((-0.8, 125.6, 0), (14.0, 11.8, 12.6), 'hair', 'hair', 'head')]
@@ -274,25 +372,26 @@ hr['mat'] = 'hair'; hr['grp'] = 'hair'; hr['bone'] = 'head'
 
 # ================= 頭帶（白）、腰帶（黃）、胸前標誌與交領 =================
 torus((0.6, 123.2, 0), (13.7, 12.4), 2.2, 'white', 'acc', 'head', tilt=10)
-box((-14.2, 124.8, 0), (3.0, 4.4, 4.6), 'white', 'acc', 'head', bevel=0.6)           # 頭帶結
-box((-22.0, 121.2, 1.6), (15, 3.6, 0.9), 'white', 'acc', 'head', rz=24, ry=-6)       # 帶尾
-box((-20.6, 117.2, -1.4), (12.5, 3.2, 0.9), 'white', 'acc', 'head', rz=40, ry=8)
+ell((-10.6, 124.6, 10.0), (2.8, 3.6, 2.8), 'white', 'acc', 'head', seg=10, ring=8)   # 頭帶結（兩個小團）
+ell((-12.0, 123.2, 8.6), (2.2, 2.8, 2.2), 'white', 'acc', 'head', seg=8, ring=6)
 torus((0.4, 61.6, 0), (11.8, 14.6), 2.8, 'belt', 'acc', 'pelvis', tilt=-4)
-box((13.0, 61.0, 4.4), (3.4, 5.0, 6.0), 'belt', 'acc', 'pelvis', bevel=0.8)           # 腰帶結
-box((15.0, 52.4, 6.4), (1.3, 13.0, 3.6), 'belt', 'acc', 'pelvis', rz=-10, ry=-14)       # 帶尾
-box((14.6, 53.2, 2.4), (1.3, 11.0, 3.6), 'belt', 'acc', 'pelvis', rz=-6, ry=6)
-ell((12.9, 90.6, 3.6), (1.0, 3.6, 3.0), 'emblem', 'deco', 'chest', seg=8, ring=6)    # 胸前黃色標誌
-for z0, z1 in ((7.5, -1.5), (-6.5, 1.0)):
-    a, b = Vector((9.8, 100.4, z0 * 1.1)), Vector((11.2, 81.0, z1))
-    cap(tuple(a), tuple(b), 0.85, 0.85, 'lapel', 'deco', 'chest', seg=6)              # 白色交領
+box((9.2, 61.0, 14.6), (3.6, 5.2, 6.2), 'knot', 'acc', 'pelvis', ry=-49, bevel=0.9)   # 腰帶結：在腰帶前側偏鏡頭（3/4 視角下落在腰帶中段，同 2D）
+bbvh = BVHTree.FromObject(bo, bpy.context.evaluated_depsgraph_get())
+# 貼在身體上的貼片：權重照抄最近的身體頂點（剛體綁在一根骨頭上，身體彎的時候會陷進皮膚裡）
+ETH = 0.5   # 標誌用的視角：腹部（.41）與胸口（.62）之間
+tri_decal((2.2, 83.8), (-2.8, 75.6), (7.2, 75.6), 'emblem', 'deco', 'spine', bbvh, ETH, n=5, off=0.55)['wbody'] = 1   # 胸前黃色三角標誌
+_p, _t = surf_view(bbvh, 2.2, 75.2, ETH)
+ell(tuple(_p + _t * 0.3), (1.25, 1.25, 1.25), 'lapel', 'deco', 'spine', seg=8, ring=6)['wbody'] = 1  # 標誌下的白點
 
 # ================= 拳套、護腕、鞋子（剛體）=================
 for s, z in (('R', 1), ('L', -1)):
     _, _, W0, _, hd = J['arm' + s]
-    g = W0 + hd * 7.2
-    ell(tuple(g), (7.6, 8.8, 6.6), 'glove', 'acc', 'hand' + s, rot=rot_to(tuple(hd)), seg=14, ring=10)  # 拳套本體
-    ell(tuple(g + Vector((5.2, 0, 0)) - hd * 1.0), (2.8, 4.8, 2.8), 'glove', 'acc', 'hand' + s, rot=rot_to(tuple(hd)), seg=10, ring=6)  # 拇指
-    cap(tuple(W0 - hd * 1.8), tuple(W0 + hd * 2.4), 5.0, 5.3, 'cuff', 'acc', 'hand' + s, seg=12)  # 白色護腕
+    u = hd; f = Vector((1, 0, 0)); m = f.cross(u) * z; m.normalize()   # u＝往拳峰、f＝拇指那側（前）、m＝掌心那側
+    ell_ax(tuple(W0 + u * 6.4), (f, u, m), (6.8, 6.3, 5.9), 'glove', 'acc', 'hand' + s, seg=14, ring=10)  # 拳頭本體（手背＋掌）
+    for fo in (3.2, 1.07, -1.07, -3.2):                                  # 四根彎起的手指：拳峰一排鼓起
+        cap(tuple(W0 + u * 12.2 + f * fo - m * 2.5), tuple(W0 + u * 11.6 + f * fo + m * 2.7), 2.15, 1.95, 'glove', 'acc', 'hand' + s, seg=6)
+    cap(tuple(W0 + u * 5.6 + f * 5.4 + m * 1.6), tuple(W0 + u * 11.0 + f * 1.3 + m * 4.7), 2.25, 1.95, 'glove', 'acc', 'hand' + s, seg=7)  # 拇指橫壓在手指前
+    cyl(tuple(W0 - hd * 1.8), tuple(W0 + hd * 2.4), 5.0, 5.3, 'cuff', 'acc', 'hand' + s, seg=14)  # 白色護腕
     _, _, A, _ = J['leg' + s]
     ax, ay, az = A
     ell((ax + 4.6, ay - 2.2, az), (12.0, 6.6, 6.6), 'shoe', 'acc', 'foot' + s, seg=14, ring=8)              # 鞋身（厚實的運動鞋）
@@ -303,6 +402,8 @@ for s, z in (('R', 1), ('L', -1)):
 
 # 頭部整體放大（配合寬肩大拳的身形，和 2D 的 HSZ 一樣）
 HSC = 1.18; piv = B((0, 116.5, 0))
+_hs = lambda p: [round(v, 3) for v in (Vector(p) - Vector((0, 116.5, 0))) * HSC + Vector((0, 116.5, 0))]
+ANCH = {'hb': _hs((-12.6, 123.0, 10.2)), 'bt': [9.6, 58.4, 15.0]}   # 頭帶結後緣、腰帶結下緣
 for o in sc.collection.objects:
     if o.type == 'MESH' and o.get('bone') == 'head':
         o.data.transform(Matrix.Translation(piv) @ Matrix.Scale(HSC, 4) @ Matrix.Translation(-piv))
@@ -323,16 +424,17 @@ print('body vgroups', len(bo.vertex_groups), 'verts', len(bo.data.vertices))
 
 # ================= 匯出 =================
 def hexrgb(h): h = h.lstrip('#'); return [int(h[i:i + 2], 16) for i in (0, 2, 4)]
-VP, VN, VM, VJ, VW, IDX = [], [], [], [], [], []
+VP, VN, VM, VJ, VW, VD, IDX = [], [], [], [], [], [], []
 stats = {}
 dg = bpy.context.evaluated_depsgraph_get()
-for o in list(sc.collection.objects):
+BKD = None
+for o in sorted(sc.collection.objects, key=lambda o: o.name != 'body'):   # 身體先處理（貼片要抄它的權重）
     if o.type != 'MESH' or o.get('grp') is None: continue
     me = o.data
     bm = bmesh.new(); bm.from_mesh(me); bm.transform(o.matrix_world)
     bmesh.ops.triangulate(bm, faces=bm.faces[:])
     bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table()
-    fmat = o.get('fmat'); rigid = o.get('bone'); base = len(VP); sn = o.get('sn')
+    rigid = o.get('bone'); base = len(VP); sn = o.get('sn'); rdv = o.get('rd'); cwv = o.get('cw')
     bm.normal_update()
     # 身體：每個頂點的骨頭權重（取前 4 大、正規化）
     vw = None
@@ -342,21 +444,28 @@ for o in list(sc.collection.objects):
             ws = sorted(((g.weight, BI[names[g.group]]) for g in v.groups if g.weight > 0.01), reverse=True)[:4]
             tot = sum(w for w, _ in ws) or 1
             vw.append([(BI['pelvis'], 1.0)] if not ws else [(b, w / tot) for w, b in ws])
-    # 材質：剛體整個物件一種；身體依面（三角化後面的順序和原面不同，改用頂點→最近面的材質）
-    vmat = [MI[o['mat']]] * len(bm.verts) if o.get('mat') else [0] * len(bm.verts)
-    if fmat is not None:
-        vmat = [0] * len(bm.verts)
-        for v in me.vertices: pass
-        cnt = [dict() for _ in range(len(bm.verts))]
-        for i, p in enumerate(me.polygons):
-            for vi in p.vertices: cnt[vi][fmat[i]] = cnt[vi].get(fmat[i], 0) + 1
-        vmat = [max(c, key=c.get) if c else 0 for c in cnt]
+        BBV = BVHTree.FromBMesh(bm); BF = [[v.index for v in f.verts] for f in bm.faces]; BP = [v.co.copy() for v in bm.verts]; BW = vw
+    elif o.get('wbody'):
+        # 貼片頂點：找身體表面最近的點，用那個三角形三個頂點的權重依重心座標內插（跟著表面一起動）
+        vw = []
+        for v in bm.verts:
+            loc, _, fi, _ = BBV.find_nearest(v.co)
+            ia, ib, ic = BF[fi]; A0 = BP[ia]; v0 = BP[ib] - A0; v1 = BP[ic] - A0; v2 = loc - A0
+            d00, d01, d11, d20, d21 = v0.dot(v0), v0.dot(v1), v1.dot(v1), v2.dot(v0), v2.dot(v1)
+            den = (d00 * d11 - d01 * d01) or 1e-9
+            bb = (d11 * d20 - d01 * d21) / den; cc = (d00 * d21 - d01 * d20) / den; acc = {}
+            for wt, idx in ((1 - bb - cc, ia), (bb, ib), (cc, ic)):
+                for bone, w in BW[idx]: acc[bone] = acc.get(bone, 0.0) + w * wt
+            ws = sorted(((w, bn) for bn, w in acc.items() if w > 0.01), reverse=True)[:4]; tot = sum(w for w, _ in ws) or 1
+            vw.append([(bn, w / tot) for w, bn in ws])
+    vmat = [255] * len(bm.verts) if rdv is not None else [MI[o['mat']]] * len(bm.verts)
     for v in bm.verts:
         p, n = v.co, v.normal
         if sn is not None: n = Vector(sn[v.index * 3:v.index * 3 + 3])
         VP.append((p.x, p.z, -p.y)); VN.append((n.x, n.z, -n.y)); VM.append(vmat[v.index])
+        VD.append(list(rdv[v.index * 8:v.index * 8 + 8]) + [cwv[v.index]] if rdv is not None else [255] * 8 + [0])
         if vw is not None:
-            ws = vw[v.index] + [(0, 0.0)] * (4 - len(vw[v.index]))
+            ws = list(vw[v.index]) + [(0, 0.0)] * (4 - len(vw[v.index]))
             VJ.append([b for b, _ in ws]); VW.append([w for _, w in ws])
         else:
             VJ.append([BI[rigid], 0, 0, 0]); VW.append([1.0, 0, 0, 0])
@@ -367,7 +476,7 @@ for o in list(sc.collection.objects):
 print('verts', len(VP), 'tris', len(IDX))
 # 身體的面材質用頂點多數決：三角形內三個頂點材質不同時，以出現最多者為準（著色器以頂點材質插值不行，改成每個三角形複製頂點）
 # 為了邊界乾淨：把三角形依材質展開成獨立頂點（材質不同的邊界不共用頂點）
-P2, N2, M2, J2, W2, I2 = [], [], [], [], [], []
+P2, N2, M2, J2, W2, D2, I2 = [], [], [], [], [], [], []
 key = {}
 for tri in IDX:
     ms = [VM[i] for i in tri]; mt = max(set(ms), key=ms.count)
@@ -375,13 +484,15 @@ for tri in IDX:
     for i in tri:
         k = (i, mt)
         if k not in key:
-            key[k] = len(P2); P2.append(VP[i]); N2.append(VN[i]); M2.append(mt); J2.append(VJ[i]); W2.append(VW[i])
+            key[k] = len(P2); P2.append(VP[i]); N2.append(VN[i]); M2.append(mt); J2.append(VJ[i]); W2.append(VW[i]); D2.append(VD[i])
         out.append(key[k])
     I2.append(out)
 nv = len(P2); nt = len(I2)
+# 身體頂點（材質碼 255）都排在最前面：部位距離＋折痕權重只存這 nb 個
+nb = sum(1 for m in M2 if m == 255); assert all(m == 255 for m in M2[:nb]), 'body verts must come first'
 # 量化：位置 ×32 存 int16；法線 int8；權重 uint8
 buf = bytearray()
-hdr = {'v': 1, 'nv': nv, 'nt': nt, 'mats': [[m[0], m[1], m[2], m[3]] for m in MATS],
+hdr = {'v': 2, 'nv': nv, 'nt': nt, 'nb': nb, 'mats': [[m[0], m[1], m[2], m[3]] for m in MATS], 'regs': [[REG[i], REGMAT[i]] for i in range(8)], 'anch': ANCH,
        'bones': [[b[0], list(b[1]), list(b[2]), (BI[b[3]] if b[3] else -1)] for b in BONES]}
 hj = json.dumps(hdr, separators=(',', ':')).encode()
 buf += struct.pack('<I', len(hj)) + hj
@@ -395,6 +506,7 @@ for j in J2: buf += bytes(j)
 for w in W2:
     q = [round(x * 255) for x in w]; q[0] += 255 - sum(q)
     buf += bytes(q)
+for dv in D2[:nb]: buf += bytes(dv)
 while len(buf) % 2: buf += b'\0'
 for t in I2: buf += struct.pack('<3H', *t)
 import os

@@ -571,7 +571,7 @@ function drawF(f){
  // 第 0 輪：整個身體的剪影外框（殘影等染色時不畫）；第 1 輪：身後的裝飾 → 身體上色
  ctx.lineCap='round';ctx.lineJoin='round';
  // 3D 角色（試做：烈，設定裡開啟）：同一組 2D 關節驅動 3D 骨架，畫好就跳過 2D 身體；頭像（沒有 hp）維持 2D
- if(!(li===0&&f.hp!==undefined&&M3D&&m3Draw(f,hip,sh,ln,ff,bf,fh,bh,d,fl,L,K))){
+ if(!(li===0&&f.hp!==undefined&&M3D&&m3Draw(f,hip,sh,ln,ff,bf,fh,bh,d,fl,L,K,RB))){
  if(!f.tint&&!f.lo){PS=0;body()}
  PS=1;
  {
