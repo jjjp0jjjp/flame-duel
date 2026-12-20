@@ -26,6 +26,8 @@ jobs:
       - run: node tests/perf.test.cjs
       # 房間限流
       - run: node tests/gate.test.cjs
+      # 3D 角色（試做）：WebGL 繪製、只影響畫面、退回 2D
+      - run: node tests/m3d.test.cjs
       # Pages worker 能正常打包
       - run: npm run pages
       # 連線對戰：本機模擬配對伺服器 + 雙視窗

@@ -570,6 +570,8 @@ function drawF(f){
  }
  // 第 0 輪：整個身體的剪影外框（殘影等染色時不畫）；第 1 輪：身後的裝飾 → 身體上色
  ctx.lineCap='round';ctx.lineJoin='round';
+ // 3D 角色（試做：烈，設定裡開啟）：同一組 2D 關節驅動 3D 骨架，畫好就跳過 2D 身體；頭像（沒有 hp）維持 2D
+ if(!(li===0&&f.hp!==undefined&&M3D&&m3Draw(f,hip,sh,ln,ff,bf,fh,bh,d,fl,L,K))){
  if(!f.tint&&!f.lo){PS=0;body()}
  PS=1;
  {
@@ -582,6 +584,7 @@ function drawF(f){
  if(li===15){const q=[SHl[0]-d*12,sh+4];ctx.save();ctx.translate(q[0],q[1]);ctx.rotate(-.45*d);ctx.fillStyle=C('#6b4226');ctx.strokeStyle=OUT;ctx.lineWidth=1.8*OLW;ctx.fillRect(-6,-6,12,40);ctx.strokeRect(-6,-6,12,40);ctx.strokeStyle=C('#e9ecef');ctx.lineWidth=1.5;for(const o of[-3,0,3]){ctx.beginPath();ctx.moveTo(o,-6);ctx.lineTo(o,-16);ctx.stroke()}ctx.fillStyle=C(L.hb);for(const o of[-3,0,3]){ctx.beginPath();ctx.moveTo(o-2,-16);ctx.lineTo(o,-22);ctx.lineTo(o+2,-16);ctx.fill()}ctx.restore()}
  }
  body();
+ }
  ctx.restore();
  // 中毒：冒綠色泡泡；強化：火焰光環
  if(f.pz>0&&!f.tint){ctx.save();for(let k=0;k<3;k++){const yy=f.y-70-((G.frame*1.4+k*24)%70),xx=f.x+Math.sin(G.frame*.1+k*2)*14;ctx.globalAlpha=.75;ctx.fillStyle=f.pzc?'#ff8a3a':'#a3e635';ctx.strokeStyle='#2f3b1f';ctx.lineWidth=1;ctx.beginPath();ctx.arc(xx,yy,3+k,0,6.3);ctx.fill();ctx.stroke()}ctx.restore()}
