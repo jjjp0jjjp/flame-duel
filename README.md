@@ -127,6 +127,7 @@
 | `pages/_worker.template.js` | Pages 進階模式 worker：送出頁面、把 `/api/ws` 轉給 `ROOMS` |
 | `pages/build.mjs` | 把 `index.html` 壓縮嵌入，產生 `dist/_worker.js` |
 | `tests/` | 遊戲本體測試、本機模擬伺服器 + Playwright 雙視窗連線測試 |
+| `docs/flame-duel-plan.md` | 下一步的企劃書，以及交給 Claude Code 的分階段製作提示詞（示意圖在 `docs/img/`） |
 | `scratch/flame-duel.sb3` | Scratch 3 完整移植版（產生的檔案，由 `tools/sb3/build.cjs` 產生） |
 | `tools/sb3/` | Scratch 版：JS→積木編譯器、逐行移植的戰鬥程式、美術渲染、逐格比對工具 |
 | `tools/model/` | 3D 角色的 Blender 建模腳本（`build_lie.py`：建模、綁骨、匯出 `src/js/48b-m3d0.js`） |
