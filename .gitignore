@@ -4,3 +4,7 @@ node_modules/
 *.png
 *.log
 .dev.vars
+tests/visual-out/
+tools/model/out/
+*.blend
+*.blend1
