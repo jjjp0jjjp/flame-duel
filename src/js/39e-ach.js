@@ -29,12 +29,13 @@ function achGet(id){if(ACS.u[id])return;ACS.u[id]=Date.now();achSave();const a=A
 const achMe=f=>!RP&&!NET.watch&&G.mode!==3&&!TUT&&(G.mode===4?f===(NET.slot?p2:p1):f===p1);
 // 事件：match（整場結束）、round（回合結束）、combo、parry、rc、arc、surv、tower、daily
 function achEv(t,x){
+ if(SIM)return;
  if(t==='parry'||t==='rc'){if(!achMe(x))return;ACS.n[t]=(ACS.n[t]||0)+1;achSave();if(t==='parry'&&ACS.n.parry>=10)achGet('parry10');if(t==='rc'&&ACS.n.rc>=20)achGet('rc20');return}
- if(t==='fin'||t==='fin2'||t==='fin3'||t==='tagfin'||t==='finko'){if(!achMe(x))return;achGet(t);if(t==='fin'){const L=ACS.f||(ACS.f=[]),c=CH.indexOf(x.ch);if(c>=0&&!L.includes(c)){L.push(c);achSave()}if(L.length>=CH.length)achGet('finall')}return}
+ if(t==='fin'||t==='fin2'||t==='fin3'||t==='tagfin'||t==='finko'){if(!achMe(x))return;achGet(t);if(t==='fin'){const L=ACS.f||(ACS.f=[]),c=chi(x.ch);if(c>=0&&!L.includes(c)){L.push(c);achSave()}if(L.length>=CH.length)achGet('finall')}return}
  if(t==='combo'){if(achMe(x.src)&&x.n>=10)achGet('combo10');return}
  if(t==='round'){const w=x;if(!w||!achMe(w))return;if(w.hp>=w.ch.hp*(w.hm||1))achGet('perfect');if(w.atk&&w.atk.ex&&(p1.st==='ko'||p2.st==='ko'))achGet('exko');return}
  if(t==='match'){const w=x;if(!w||!achMe(w))return;achGet('win');if(G.mode===4)achGet('online');if(w.sty)achGet('style');if(G.mu)achGet('mut');
-  const c=CH.indexOf(w.ch);if(!ACS.w.includes(c)){ACS.w.push(c);achSave()}if(ACS.w.length>=CH.length)achGet('allchar');return}
+  const c=chi(w.ch);if(!ACS.w.includes(c)){ACS.w.push(c);achSave()}if(ACS.w.length>=CH.length)achGet('allchar');return}
  if(t==='arc'){achGet('arc');if(x===0)achGet('arc0');return}
  if(t==='surv'&&x>=10)achGet('surv10');
  if(t==='tower'&&x>=10)achGet('tower10');

@@ -86,9 +86,11 @@ async function hostLoop(w,code,rid){
    try{await PC.setRemoteDescription({type:'answer',sdp:String(m.s)})}catch(e){setNs('連線失敗：'+(e&&e.message||e));return}
    connWatch(rid);
   }else if(m.t==='left'){
-   if(PC&&PC.connectionState==='connected')continue; // 房客接上後才關掉配對連線，不是真的離開
-   try{PC&&PC.close()}catch(e){}PC=null;
-   setNs('對手離開了。房間 '+code+' 仍然開著，等待新的對手加入…');
+   if(NET.room||PC&&PC.connectionState==='connected')continue; // 房客接上後才關掉配對連線，不是真的離開
+   const pc=PC,gone=()=>{try{pc&&pc.close()}catch(e){}PC=null;setNs('對手離開了。房間 '+code+' 仍然開著，等待新的對手加入…')};
+   // 已經交換完連線資料：房客那邊一接通就會關掉配對連線，這個通知常比房主自己的「已連上」早到，馬上切斷會毀掉剛接好的連線。等一下再判斷
+   if(pc&&pc.remoteDescription){setTimeout(()=>{if(rid===NET.rid&&PC===pc&&!NET.room&&pc.connectionState!=='connected')gone()},6000);continue}
+   gone();
   }else if(m.t==='closed'){
    if(rid===NET.rid&&!NET.room)setNs('與配對伺服器的連線中斷，請重新建立房間。');return;
   }
@@ -154,7 +156,7 @@ function specPump(){
  const C=Math.min(NET.remHigh,NET.tick-1);
  for(const sp of NET.specs){if(!sp.ok||sp.ch.readyState!=='open')continue;
   try{
-   if(sp.m!==NET.m){if(C>=0&&NET.snaps[C]){sp.ch.send(JSON.stringify({t:'wst',m:NET.m,c:NET.c,g:NET.g,s:NET.sm,hz:NET.hz,mu:NET.mu,st:NET.st,tm:NET.tm,f:C,snap:NET.snaps[C]}));sp.m=NET.m;sp.sent=C-1}continue}
+   if(sp.m!==NET.m){if(C>=0&&NET.snaps[C]){sp.ch.send(JSON.stringify({t:'wst',m:NET.m,c:NET.c,g:NET.g,s:NET.sm,hz:NET.hz,mu:NET.mu,st:NET.st,tm:NET.tm,ld:NET.ld,f:C,snap:NET.snaps[C]}));sp.m=NET.m;sp.sent=C-1}continue}
    if(C>sp.sent){const a=[],b=[];for(let k=sp.sent+1;k<=C;k++){a.push(NET.loc[k]|0);b.push(NET.rem[k]|0)}sp.ch.send(JSON.stringify({t:'win',m:NET.m,f:sp.sent+1,a,b}));sp.sent=C}
   }catch(e){}}
 }
@@ -196,7 +198,7 @@ function watchChannel(ch){
 function watchStart(d){
  let snap;try{snap=JSON.parse(d.snap);if(!snap||!Array.isArray(snap.g))return}catch(e){return}
  const cl=v=>Math.max(0,Math.min(CH.length-1,v|0)),sv=[sel[0],sel[1],G.stage];
- sel[0]=cl(d.c[0]);sel[1]=cl(d.c[1]);G.stage=Math.max(0,Math.min(STG.length-1,d.g|0));G.smo=Array.isArray(d.s)?d.s:[0,0];G.hzo=d.hz?1:0;G.muo=(d.mu|0)&255;G.sto=Array.isArray(d.st)?d.st:[0,0];
+ sel[0]=cl(d.c[0]);sel[1]=cl(d.c[1]);G.stage=Math.max(0,Math.min(STG.length-1,d.g|0));G.smo=Array.isArray(d.s)?d.s:[0,0];G.hzo=d.hz?1:0;G.muo=(d.mu|0)&255;G.sto=Array.isArray(d.st)?d.st:[0,0];G.ldo=valTm(d.tm)||!Array.isArray(d.ld)?null:d.ld;
  $('net').style.display='none';startGame(4);REC=null;{const tm=valTm(d.tm);if(tm)tagSetup(tm[0],tm[1])}sel[0]=sv[0];sel[1]=sv[1];G.stage=sv[2];
  loadAll(d.snap);NET.slot=-1;NET.watch={m:d.m,next:d.f,a:{},b:{},h:{}};
 }

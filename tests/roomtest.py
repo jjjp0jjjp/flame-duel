@@ -25,6 +25,8 @@ with sync_playwright() as p:
     A = page(); B = page(); st0 = stats(A)
     # 1. 房主建立房間
     A.evaluate("sel[0]=3;G.stage=3;MU={m:8,r:0};lab()"); B.evaluate("sel[0]=4;MU={m:0,r:0};lab()")
+    # 雙方各帶一組編招（對戰用的那一組）；再戰會換角，換到的角色也各有一組
+    A.evaluate("SV.on=1;SV.pv={3:[14,5,1,3,17,12],2:[19,2,2,2,8,2]}"); B.evaluate("SV.on=1;SV.pv={4:[8,14,4,4,18,4],6:[10,6,6,6,6,10]}")
     A.click('#b4'); A.click('#rh')
     A.wait_for_function("document.getElementById('rcode').textContent.length===4", timeout=8000)
     code = A.inner_text('#rcode')
@@ -38,6 +40,9 @@ with sync_playwright() as p:
     B.fill('#rc2', code); B.press('#rc2', 'Enter')
     A.wait_for_function("G.mode===4&&G.phase!=='menu'", timeout=15000); B.wait_for_function("G.mode===4&&G.phase!=='menu'", timeout=15000)
     ok('房客輸入代碼後雙方自動連上並開戰', True, A.evaluate("[p1.ch.n,p2.ch.n,STG[G.stage].n]"))
+    LDS = "[p1.ch.ld?p1.ch.ld.join():'',p2.ch.ld?p2.ch.ld.join():'']"
+    lds = [A.evaluate(LDS), B.evaluate(LDS)]
+    ok('雙方各帶不同編招，兩邊看到的一致', lds[0] == lds[1] == ['14,5,1,3,17,12', '8,14,4,4,18,4'], lds)
     ok('突變規則以房主為準，雙方一致', A.evaluate("G.mu") == 8 and B.evaluate("G.mu") == 8, [A.evaluate("G.mu"), B.evaluate("G.mu")])
     A.wait_for_timeout(500)
     st = stats(A); d = {'opened': st['opened'] - st0['opened'], 'msgs': st['msgs'] - st0['msgs'], 'rooms': st['rooms']}; st = d
@@ -75,10 +80,16 @@ with sync_playwright() as p:
     A.wait_for_function("NET.m===2&&G.phase!=='over'", timeout=10000); B.wait_for_function("NET.m===2&&G.phase!=='over'", timeout=10000)
     ok('整局打完後可直接再戰', True, A.evaluate("[NET.m,G.phase]"))
     n = A.evaluate("CH.length"); want = [(c0 - 1) % n, (c1 + 2) % n]
-    got = [A.evaluate("[CH.indexOf(p1.ch),CH.indexOf(p2.ch)]"), B.evaluate("[CH.indexOf(p1.ch),CH.indexOf(p2.ch)]")]
+    got = [A.evaluate("[chi(p1.ch),chi(p2.ch)]"), B.evaluate("[chi(p1.ch),chi(p2.ch)]")]
     ok('再戰前可以換角色，雙方看到的一致', got[0] == want and got[1] == want, f'{[c0, c1]} -> {got[0]}')
+    lds = [A.evaluate(LDS), B.evaluate(LDS)]
+    ok('再戰後編招仍在，換了角色就用那個角色的編招', lds[0] == lds[1] == ['19,2,2,2,8,2', '10,6,6,6,6,10'], lds)
+    play([A, B], 40); A.wait_for_timeout(1500); ha = A.evaluate("NET.hash"); hb = B.evaluate("NET.hash"); com = [k for k in ha if k in hb]; mm = [k for k in com if ha[k] != hb[k]]
+    ok('再戰的對局兩邊狀態同步', len(com) >= 2 and not mm, f'檢查點 {len(com)} 不一致 {len(mm)}')
+    A.evaluate("SV.on=0;svPut()"); B.evaluate("SV.on=0;svPut()")
     A.keyboard.press('Escape'); B.wait_for_timeout(3500)
     ok('一方離開後雙方回到選單', A.evaluate("G.phase") == 'menu' and B.evaluate("G.phase") == 'menu')
+    B.close() # 用完就關：每個分頁都一直在畫選單，留著會拖慢後面的測試
     # 5. 邀請連結
     A.click('#b4'); A.click('#rh'); A.wait_for_function("document.getElementById('rcode').textContent.length===4", timeout=8000)
     code2 = A.inner_text('#rcode'); A.click('#rl'); A.wait_for_timeout(150); link = A.evaluate("window.__clip")
@@ -86,13 +97,21 @@ with sync_playwright() as p:
     C = ctx.new_page(); C.on('pageerror', lambda e: errs.append(str(e)[:150])); C.goto(link)
     A.wait_for_function("G.mode===4&&G.phase!=='menu'", timeout=15000); C.wait_for_function("G.mode===4&&G.phase!=='menu'", timeout=15000)
     ok('對手打開邀請連結就自動加入並連上', True, C.evaluate("location.hash===''"))
-    A.keyboard.press('Escape'); C.wait_for_timeout(3500)
+    A.keyboard.press('Escape'); C.wait_for_timeout(3500); C.close()
     # 5b. 遊戲已開著時在同一分頁貼上邀請連結
     A.click('#b4'); A.click('#rh'); A.wait_for_function("document.getElementById('rcode').textContent.length===4", timeout=8000); cx = A.inner_text('#rcode')
     X = page(); X.goto(BASE + '#r=' + cx)
     A.wait_for_function("G.mode===4&&G.phase!=='menu'", timeout=15000); X.wait_for_function("G.mode===4&&G.phase!=='menu'", timeout=15000)
     ok('遊戲已開著時貼上邀請連結也會自動加入', True)
-    A.keyboard.press('Escape'); X.wait_for_timeout(3500)
+    A.keyboard.press('Escape'); X.wait_for_timeout(3500); X.close()
+    # 5c. 「對手關掉配對連線」的通知比房主自己的「已連上」先到，不能當成對手離開（把房主的連線狀態延後 1.5 秒，固定重現這個時間差）
+    Y1 = page(); Y2 = page()
+    Y1.evaluate("""()=>{const P=RTCPeerConnection.prototype,d=Object.getOwnPropertyDescriptor(P,'connectionState');
+      Object.defineProperty(P,'connectionState',{configurable:true,get(){const s=d.get.call(this);if(s!=='connected')return s;this._t=this._t||performance.now();return performance.now()-this._t<1500?'connecting':s}})}""")
+    Y1.click('#b4'); Y1.check('#wopen'); Y1.click('#rh'); Y1.wait_for_function("document.getElementById('rcode').textContent.length===4", timeout=8000); cy = Y1.inner_text('#rcode')
+    Y2.click('#b4'); Y2.fill('#rc2', cy); Y2.click('#rj'); Y2.wait_for_timeout(9000)
+    ok('通知順序顛倒時不會誤判成對手離開', all(q.evaluate("NET.on&&!!NET.room&&G.mode===4&&G.phase!=='menu'") for q in (Y1, Y2)), [Y1.inner_text('#ns'), Y2.inner_text('#ns')])
+    Y1.close(); Y2.close()
     # 6. 房間已滿 / 房主離開 / 對手離開後房間保留
     A.click('#b4'); A.click('#rh'); A.wait_for_function("document.getElementById('rcode').textContent.length===4", timeout=8000); code3 = A.inner_text('#rcode')
     # 先擋住 A 處理對手加入，模擬握手進行中有第三人加入
@@ -100,16 +119,17 @@ with sync_playwright() as p:
     E = page(); E.click('#b4'); E.fill('#rc2', code3); E.click('#rj')
     E.wait_for_function("document.getElementById('ns').textContent.includes('已經有對手')", timeout=8000)
     ok('房間已有人時第三人會被擋下', True, E.inner_text('#ns'))
-    D.evaluate("window._w.close()"); A.wait_for_timeout(800)
+    D.evaluate("window._w.close()"); A.wait_for_timeout(800); D.close()
     ok('對手離開後房主的房間保留並繼續等待', '仍然開著' in A.inner_text('#ns'), A.inner_text('#ns'))
     E.fill('#rc2', code3); E.click('#rj')
     A.wait_for_function("G.mode===4&&G.phase!=='menu'", timeout=15000); E.wait_for_function("G.mode===4&&G.phase!=='menu'", timeout=15000)
     ok('同一個房間之後仍可讓新對手加入', True)
-    A.keyboard.press('Escape'); E.wait_for_timeout(3500)
+    A.keyboard.press('Escape'); E.wait_for_timeout(3500); E.close()
     A.click('#b4'); A.click('#rh'); A.wait_for_function("document.getElementById('rcode').textContent.length===4", timeout=8000); code4 = A.inner_text('#rcode')
     F = page(); F.click('#b4'); F.evaluate(f"()=>{{window._fm=[];(async()=>{{const w=await wsOpen('{code4}','guest');for(;;){{const m=await wsNext(w);window._fm.push(m.t);if(m.t==='closed')break}}}})()}}"); F.wait_for_timeout(500)
     A.click('#nx'); F.wait_for_timeout(800)
     ok('房主取消時對手收到離開通知', 'left' in F.evaluate("window._fm"), F.evaluate("window._fm"))
+    A.close(); F.close()
     # 7. 代碼衝突：同代碼第二個房主會被拒，房主自動換代碼
     G2 = page(); G2.click('#b4'); G2.click('#rh'); G2.wait_for_function("document.getElementById('rcode').textContent.length===4", timeout=8000); c5 = G2.inner_text('#rcode')
     H = page(); H.click('#b4')
@@ -119,6 +139,7 @@ with sync_playwright() as p:
     # 8. 輸入框只收數字
     H.fill('#rc2', ''); H.type('#rc2', 'a1b2c3d4e5'); ok('代碼欄只能輸入 4 位數字', H.input_value('#rc2') == '1234', H.input_value('#rc2'))
     H.fill('#rc2', '12'); H.click('#rj'); ok('代碼不足 4 位會提示', '4 位數' in H.inner_text('#ns'), H.inner_text('#ns'))
+    G2.close(); H.close()
     # 9. 手動流程仍可用
     M1 = page(); M2 = page(); M1.click('#b4'); M1.click('#manual summary'); M1.click('#nh')
     M1.wait_for_function("document.getElementById('mine').value.length>100", timeout=10000); M1.click('#ncl'); M1.wait_for_timeout(150); ml = M1.evaluate("window.__clip")
@@ -126,9 +147,10 @@ with sync_playwright() as p:
     M1.fill('#theirs', M2.input_value('#mine'))
     M1.wait_for_function("G.mode===4&&G.phase!=='menu'", timeout=15000); M2.wait_for_function("G.mode===4&&G.phase!=='menu'", timeout=15000)
     ok('手動交換代碼的備援方式仍然可用', True)
+    M1.close(); M2.close()
     # 10. 觀戰：房主開放觀戰，第三人用代碼觀戰，畫面狀態和對戰雙方一致；對戰中新的對手會被擋下
     W1 = page(); W2 = page(); W3 = page(); W4 = page()
-    W1.evaluate("sel[0]=7;G.stage=4;lab()"); W2.evaluate("sel[0]=11;lab()")
+    W1.evaluate("sel[0]=7;G.stage=4;SV.on=1;SV.pv={7:[9,7,16,7,7,11]};lab()"); W2.evaluate("sel[0]=11;SV.on=0;lab()")
     W1.click('#b4'); W1.check('#wopen'); W1.click('#rh'); W1.wait_for_function("document.getElementById('rcode').textContent.length===4", timeout=8000); wc = W1.inner_text('#rcode')
     ok('開放觀戰的房間會顯示「複製觀戰連結」', W1.is_visible('#rwl'))
     W2.click('#b4'); W2.fill('#rc2', wc); W2.click('#rj')
@@ -138,12 +160,15 @@ with sync_playwright() as p:
     W1.click('#rwl') if W1.is_visible('#rwl') else None
     W3.goto(BASE + '#w=' + wc); W3.wait_for_function("NET.watch&&G.mode===4&&G.phase!=='menu'", timeout=20000)
     ok('觀戰者用連結就能進入觀戰畫面', True, W3.evaluate("[p1.ch.n,p2.ch.n]"))
+    lds = [W1.evaluate(LDS), W2.evaluate(LDS), W3.evaluate(LDS)]
+    ok('觀戰者看到的編招和雙方一致（只有一方有編招也可以）', lds[0] == lds[1] == lds[2] == ['9,7,16,7,7,11', ''], lds)
     play([W1, W2], 80); W1.wait_for_timeout(2500)
     ha = W1.evaluate("NET.hash"); hw = W3.evaluate("NET.watch?NET.watch.h:{}"); com = [k for k in hw if k in ha]; mm = [k for k in com if ha[k] != hw[k]]
     ok('觀戰畫面和對戰雙方完全一致', len(com) >= 3 and not mm, f'檢查點 {len(com)} 不一致 {len(mm)}')
     W3.keyboard.press('Escape'); W3.wait_for_timeout(500)
     ok('觀戰者按 Esc 離開，不影響對戰', W3.evaluate("G.phase==='menu'&&!NET.watch") and W1.evaluate("NET.on&&G.mode===4"))
-    W1.keyboard.press('Escape'); W2.wait_for_timeout(3500)
+    W1.evaluate("SV.on=0;svPut()"); W1.keyboard.press('Escape'); W2.wait_for_timeout(3500)
+    for q in (W1, W2, W3, W4): q.close()
     # 11. 2 對 2 連線：房主勾選，雙方各自選隊友；對戰中換人、觀戰都和雙方一致
     T1 = page(); T2 = page(); T3 = page()
     T1.evaluate("sel[0]=0;G.stage=2;lab()"); T2.evaluate("sel[0]=5;lab()")

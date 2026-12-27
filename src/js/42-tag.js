@@ -21,11 +21,11 @@ function tagSwap(k,forced){const T=G.tag,o=k?p2:p1,n=T.r[k];
  if(k)p2=n;else p1=n;T.r[k]=o;T.cd[k]=forced?60:180;
  if(!NOFX){gho(o,colOf(o),1);ring(n.x,n.y-70,colOf(n));emb(n.x,n.y-70,colOf(n),14,5,18,4,1);pp({x:n.x,y:n.y-160,vx:0,vy:-.6,l:45,m:45,txt:forced?'上場！':'換人！',c:colOf(n),text:1,big:1})}snd(520,.12,'triangle',.05,880)}
 function tagAssist(k){const T=G.tag,f=k?p2:p1,d=f.dir;T.ac[k]=420;
- projs.push({k:'ast',x:f.x-d*70,y:GY-70,vx:d*10,vy:0,own:f,side:k,ci:CH.indexOf(T.r[k].ch),life:60,big:1,a:{d:9,kb:10,st:22,key:'ast',knock:1}});
+ projs.push({k:'ast',x:f.x-d*70,y:GY-70,vx:d*10,vy:0,own:f,side:k,ci:chi(T.r[k].ch),life:60,big:1,a:{d:9,kb:10,st:22,key:'ast',knock:1}});
  if(!NOFX){const r=T.r[k];pp({x:f.x,y:f.y-170,vx:0,vy:-.6,l:40,m:40,txt:r.ch.n+' 援護！',c:colOf(r),text:1})}snd(660,.1,'triangle',.05,990)}
 // 合體奧義：打出連段奧義時，若場外隊友援護已就緒，隊友從對手背後夾擊（消耗援護冷卻），附帶隊友奧義的屬性效果
 function tagFin(f){const T=G.tag,k=sideOf(f),r=T.r[k];if(!(r.hp>0&&r.st!=='ko')||T.ac[k]>0)return;
- const o=k?p1:p2,d=o.x>=f.x?1:-1,ci=CH.indexOf(r.ch),fe=FIN[ci]?FIN[ci][1]:{},a={d:12,kb:4,st:34,key:'ast',tj:1};
+ const o=k?p1:p2,d=o.x>=f.x?1:-1,ci=chi(r.ch),fe=FIN[ci]?FIN[ci][1]:{},a={d:12,kb:4,st:34,key:'ast',tj:1};
  for(const q of['burn','psn','sl','wk','drain','gb'])if(fe[q])a[q]=fe[q];
  T.ac[k]=420;projs.push({k:'ast',x:Math.max(16,Math.min(W-16,o.x+d*170)),y:GY-70,vx:-d*11,vy:0,own:f,side:k,ci,life:30,big:1,a});
  if(!NOFX){G.finSub='合體奧義';G.finName=f.ch.nm.fin+' × '+r.ch.n;achEv('tagfin',f)}snd(760,.12,'triangle',.06,1140)}
@@ -44,12 +44,12 @@ function tagStep(i1,i2){const T=G.tag,out=[i1,i2];
   else if(want==='ast'&&ok&&T.ac[k]<=0&&(free||f.st==='atk'))tagAssist(k)}
  return out}
 // 援護的畫面：複製一份場外隊友，畫成衝刺姿勢
-function drawAssist(p){const T=G.tag;if(!T)return;const src=[T.r[p.side],p.side?p2:p1].find(f=>f&&CH.indexOf(f.ch)===p.ci);if(!src)return;
+function drawAssist(p){const T=G.tag;if(!T)return;const src=[T.r[p.side],p.side?p2:p1].find(f=>f&&chi(f.ch)===p.ci);if(!src)return;
  const c=Object.assign({},src,{x:p.x,y:GY,st:'dash',dir:p.vx>0?1:-1,dd:p.vx>0?1:-1,atk:null,tr:[],lt:-9,tint:null,flash:0,sc:0});
  ctx.save();ctx.globalAlpha=Math.min(1,p.life/10);drawF(c);ctx.restore()}
 // 場外隊友的小血條、換人與援護的冷卻
 function tagHud(){const T=G.tag;tagPad(!!T&&G.phase!=='menu');if(!T||G.phase==='menu'||!p1)return;ctx.save();
- [0,1].forEach(k=>{const r=T.r[k],x=k?W-180:20,y=ART?96:88,ci=CH.indexOf(r.ch),dead=r.st==='ko'||r.hp<=0;
+ [0,1].forEach(k=>{const r=T.r[k],x=k?W-180:20,y=ART?96:88,ci=chi(r.ch),dead=r.st==='ko'||r.hp<=0;
   ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x,y,160,34);if(HEAD[ci]){ctx.globalAlpha=dead?.35:1;ctx.drawImage(HEAD[ci],k?x+126:x+2,y+2,30,30);ctx.globalAlpha=1}
   const bx=k?x+6:x+36,bw=116,rr=Math.max(0,r.hp/mhp(r));ctx.fillStyle='#2a0a10';ctx.fillRect(bx,y+6,bw,7);ctx.fillStyle=dead?'#555':'#7ec8ff';ctx.fillRect(k?bx+bw*(1-rr):bx,y+6,bw*rr,7);
   ctx.font='bold 11px '+FONT;ctx.textAlign=k?'right':'left';ctx.fillStyle='#fff';ctx.fillText(dead?r.ch.n+'（倒下）':r.ch.n,k?bx+bw:bx,y+28);

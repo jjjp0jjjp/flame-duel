@@ -5,9 +5,12 @@
 // 3. 回滾一致性：從中途快照 loadAll() 後重跑，結果必須和沒回滾時相同（連線對戰靠這個）
 // 4. 每個角色的連段挑戰都打得出來（對五個角色、多種距離）
 // 5. 新手教學可以從頭走到完成
+// 6. 薪火計畫：快轉模擬不留痕跡、存檔、編招（快照、重播、招名）、學招規則、稱號、手機上的完整操作流程
+//   PART=1 只跑 1～5、PART=2 只跑 6（兩份可以同時跑，比較快）；不設就全部跑
 const { chromium } = require('playwright');
 const path = require('path');
 const url = (f) => 'file://' + path.resolve(__dirname, '..', f);
+const PART = process.env.PART || '';
 let fails = 0;
 const ok = (name, cond, detail) => {
   console.log((cond ? 'PASS ' : 'FAIL ') + name + (detail ? '  ' + detail : ''));
@@ -16,6 +19,8 @@ const ok = (name, cond, detail) => {
 
 (async () => {
   const b = await chromium.launch();
+  if (PART !== '1') await xinhuo(b);
+  if (PART === '2') { await b.close(); console.log(fails ? fails + ' 項失敗' : '全部通過'); process.exit(fails ? 1 : 0) }
   for (const f of ['index.html', 'claude-artifact/fighter_v2.html']) {
     const pg = await b.newPage();
     const errs = [];
@@ -643,3 +648,147 @@ const ok = (name, cond, detail) => {
   console.log(fails ? fails + ' 項失敗' : '全部通過');
   process.exit(fails ? 1 : 0);
 })();
+
+// ===== 薪火計畫（企劃書階段 0、1）=====
+async function xinhuo(b) {
+  const { devices } = require('playwright');
+  const errs = [], open = async (o, hash) => { const c = await b.newContext(o || {}), p = await c.newPage(); p.on('pageerror', (e) => errs.push(e.message)); await p.goto(url('index.html') + (hash || '')); await p.waitForTimeout(250); await p.evaluate(() => { mute = true }); return p };
+
+  // ---- 階段 0：快轉模擬不留痕跡、可重現、可重播、左右公平；特殊模式入口
+  const pg = await open();
+  const sim = await pg.evaluate(() => {
+    const o = {}, rng = seedRng('xinhuo-0'), rr = (n) => Math.floor(rng() * n);
+    const mk = () => { const c = rr(20); return { c, ld: SLOT.map(() => (rng() < .5 ? c : rr(20))), sty: rr(2), lv: rng() * 2, hm: .8 + rng() * .6, dm: .8 + rng() * .4 } };
+    const F = (f) => { const s = Object.assign({}, f); delete s.tr; s.ch = chi(f.ch); s.ai = JSON.stringify(f.ai, (k, v) => (v && v.own ? 'proj' : v)); s.atk = f.atk && f.atk.key; return JSON.stringify(s) };
+    const snap = () => JSON.stringify([Object.keys(G).sort().map((k) => [k, JSON.stringify(G[k])]), sel, SST, NOFX, mute, AIP, projs.length, parts.length, $('menu').style.display, JSON.stringify(localStorage), JSON.stringify(TR), p1 ? F(p1) + F(p2) : '']);
+    const a0 = snap(), q0 = p1; for (let i = 0; i < 3; i++) simMatch(mk(), mk()); o.menu = a0 === snap() && q0 === p1;
+    sel[0] = 2; sel[1] = 9; startGame(1); G.vs = 0; for (let i = 0; i < 420; i++) step();
+    const P = p1, r0 = REC, m0 = snap(); for (let i = 0; i < 5; i++) simMatch(mk(), mk()); o.mid = m0 === snap() && P === p1 && r0 === REC && SIM === 0;
+    for (let i = 0; i < 200; i++) step(); toMenu();
+    const L = [...Array(24)].map(() => [mk(), mk()]), R = L.map(([A, B], i) => simMatch(A, B, { seed: 's' + i, g: i % 7 }));
+    o.seed = L.filter(([A, B], i) => JSON.stringify(simMatch(A, B, { seed: 's' + i, g: i % 7 })) === JSON.stringify(R[i])).length;
+    o.rep = R.filter((x) => { if (!startReplay(JSON.parse(JSON.stringify(x.rp)))) return false; G.vs = 0; let n = 0; while (G.phase !== 'over' && n++ < 40000) step(); const k = JSON.stringify([p1.hp, p2.hp, p1.wins]) === JSON.stringify([...x.hp, x.wins[0]]); toMenu(); return k }).length;
+    let w = 0, n = 0; for (let i = 1; i <= 600; i++) { const q = simMatch({ c: i % 20 }, { c: i % 20 }, { seed: i, g: i % 7 }); if (q.w >= 0) { n++; if (q.w === 0) w++ } } o.mir = w / n;
+    let st = 0, dr = 0; startGame(2); XM = { step() { st++ }, draw() { dr++ } }; const si = G.si; step(); step(); draw(); o.xm = st === 2 && dr === 1 && G.si === si; toMenu(); o.xm = o.xm && XM === null;
+    return o;
+  });
+  ok('快轉模擬：在選單與對戰中途呼叫，前後狀態、選角、存檔完全相同', sim.menu && sim.mid, JSON.stringify(sim));
+  ok('快轉模擬：同種子結果相同、重播和快轉一致', sim.seed === 24 && sim.rep === 24, sim.seed + '／24、' + sim.rep + '／24');
+  ok('快轉模擬：鏡像對戰 600 場左邊勝率 45%～55%', sim.mir > .45 && sim.mir < .55, (sim.mir * 100).toFixed(1) + '%');
+  ok('特殊模式入口：接管 step 與 draw，回選單後清掉', sim.xm);
+
+  // ---- 存檔：壞檔不當掉、逐欄檢查、存檔碼來回、匯錯可以換回來
+  const sv = await pg.evaluate(async () => {
+    const o = {}, z = (t) => { localStorage.setItem(SAVE_KEY, t); svLoad(); return SV };
+    localStorage.removeItem(SAVE_KEY); svLoad(); o.def = JSON.stringify(SV) === JSON.stringify(SAVE0()) && mvTotal() === 3 && SV.on === 0;
+    o.bad = ['{壞掉', '[]', '{"v":9}', 'null', '{"v":1}'].every((t) => { localStorage.removeItem(SAVE_KEY + '_bad'); return JSON.stringify(z(t)) === JSON.stringify(SAVE0()) && localStorage.getItem(SAVE_KEY + '_bad') === t });
+    const f = z(JSON.stringify({ v: 1, mv: { 3: 5, 99: 1, 4: 'x', 6: 64 }, bond: { 1: 4, 2: -3 }, ld: { 0: [1, 0, 0, 0, 0, 0], 1: [1, 2], 2: [0, 0, 0, 0, 0, 20] }, pv: 7, pd: [{ c: 3, k: [0, 1] }, { c: 30, k: [0] }, 5], on: 'y', later: { a: 1 } }));
+    o.fix = JSON.stringify([f.mv, f.bond, f.ld, f.pv, f.pd, f.on, f.later]) === JSON.stringify([{ 3: 5 }, { 1: 4 }, { 0: [1, 0, 0, 0, 0, 0] }, {}, [{ c: 3, k: [0, 1] }], 1, { a: 1 }]);
+    const mine = JSON.stringify(SV), code = await svExport(); SV = SAVE0(); SV.bond[7] = 12; svPut(); const cur = JSON.stringify(SV);
+    o.imp = await svImport('  ' + code + '\n') && JSON.stringify(SV.mv) === JSON.stringify(JSON.parse(mine).mv) && JSON.parse(localStorage.getItem(SAVE_KEY)).bond[1] === 4;
+    o.undo = svUndo() && JSON.stringify(SV) === cur;
+    const rej = []; for (const t of ['', 'abc', 'x???', code.slice(0, 20), await codeEnc({ v: 1, m: 1, c: [0, 1], a: [], b: [] })]) rej.push(await svImport(t)); o.rej = rej.every((x) => x === false) && JSON.stringify(SV) === cur;
+    localStorage.removeItem(SAVE_KEY); svLoad(); return o;
+  });
+  ok('存檔：壞檔換成預設並留備份、逐欄檢查', sv.def && sv.bad && sv.fix, JSON.stringify(sv));
+  ok('存檔碼：匯出再匯入相同、可以換回匯入前、不是存檔的一律拒絕', sv.imp && sv.undo && sv.rej);
+
+  // ---- 階段 1：編招（快照、重播、驗證、招名、開關）
+  const ld = await pg.evaluate(async () => {
+    const o = { snap: 0, rep: 0, act: [0, 0] }, rng = seedRng('xinhuo-1'), rr = (n) => Math.floor(rng() * n), hash = () => rbFnv(canon(JSON.parse(snapAll())));
+    const mk = (c) => { const L = SLOT.map(() => (rng() < .35 ? c : rr(20))); if (L.every((v) => v === c)) L[0] = (c + 1) % 20; return L };
+    const rnd = () => { const i = Object.assign({}, NI); for (const x of ['l', 'r', 'u', 'd', 'lp', 'hp', 'lk', 'hk', 'sp', 'th']) i[x] = rng() < .15 ? 1 : 0; return i }, ip = inputs;
+    for (let t = 0; t < 40; t++) {
+      const a = rr(20), c = rr(20), A = mk(a), B = mk(c); sel[0] = a; sel[1] = c; G.stage = t % 7; G.ldo = [A, B]; startGame(2); G.vs = 0; REC = null; p1.mt = p2.mt = 100;
+      const I = [...Array(800)].map(() => [rnd(), rnd()]); let q = 0; inputs = () => I[Math.min(799, q)];
+      const run = (f, to) => { for (q = f; q < to; q++) step(); return hash() }; run(0, 350); const s = snapAll(), h1 = run(350, 800); loadAll(s); const keep = p1.ch === buildCh(a, A) && p2.ch === buildCh(c, B) && p1.ch.ld.join() === A.join(); if (run(350, 800) === h1 && keep) o.snap++; inputs = ip;
+    }
+    toMenu();
+    for (let t = 0; t < 20; t++) {
+      const a = rr(20), c = rr(20); G.stage = t % 7; sel[0] = a; sel[1] = c; G.ldo = [mk(a), t % 3 ? mk(c) : null]; startGame(t % 2 + 1); G.vs = 0; const n0 = p1.ch.ld.join();
+      const K = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyU', 'KeyI', 'KeyJ', 'KeyK', 'KeyO', 'KeyL', 'ArrowLeft', 'ArrowRight', 'KeyZ', 'KeyC'];
+      for (let i = 0; i < 3000 && G.phase !== 'over'; i++) { for (const k of K) if (rng() < .06) { keys[k] = keys[k] ? 0 : 1; if (keys[k]) pend[k] = 1 } step() }
+      for (const k in keys) keys[k] = 0; const st = () => JSON.stringify([p1.hp, p2.hp, p1.x, p2.x, p1.mt, p2.mt, p1.st, p2.st, G.time, G.round, p1.wins, p2.wins, projs.length]), si = G.si, h = st(), k = await codeDec(await codeEnc(rpPack()));
+      if (startReplay(k)) { G.vs = 0; while (G.si < si) step(); if (st() === h && p1.ch.ld.join() === n0) o.rep++ } toMenu();
+    }
+    sel[0] = 0; sel[1] = 1; startGame(1); G.vs = 0; for (let i = 0; i < 10; i++) step(); const base = JSON.parse(JSON.stringify(rpPack())); toMenu();
+    o.bad = [[[1, 2, 3], null], [[0, 0, 0, 0, 0, 20], null], [[0, 0, 0, 0, 0, -1], null], [[0, 0, 0, 0, 0, 1.5], null], ['x', null], [null], 5].every((l) => rpValid(Object.assign({}, base, { ld: l })) === false) && rpValid(base);
+    o.junk = [[1, 2], 'x', [0, 0, 0, 0, 0, 99], null].every((l) => { G.ldo = [l, l]; startGame(2); const k = p1.ch === CH[0] && p2.ch === CH[1] && !p1.ld; toMenu(); return k });
+    o.name = CH.every((_, s) => { const c = (s + 7) % 20; G.ldo = [SLOT.map(() => s), null]; sel[0] = c; startGame(3); const k = SLOT.every((m, j) => mvName(p1, m) === slotName(s, j)) && spListOf(p1.ch).every((x) => x[1].includes('〔' + CH[s].n + '〕')) && p1.ch.hp === CH[c].hp && p1.ch.n === CH[c].n; draw(); toMenu(); return k });
+    // 每一招借到別人身上都放得出來、氣有扣
+    o.cast = CH.flatMap((_, s) => SLOT.map((m, j) => { const c = (s + 3) % 20; sel[0] = c; sel[1] = 4; G.ldo = [SLOT.map((x, k) => (k === j ? s : c)), null]; startGame(2); G.vs = 0; while (G.phase !== 'fight') step(); p1.mt = 100; if (m === 'asp') { p1.y = GY - 90; p1.vy = 0 } const g = p1.start(m) && p1.atk.key === m; for (let i = 0; i < 90; i++) step(); toMenu(); return g ? '' : CH[c].n + '←' + slotName(s, j) })).filter(Boolean);
+    // 開關：關著＝原本的角色物件；打開＝編招；街機等模式一律原招
+    sel[0] = 0; sel[1] = 1; SV = SAVE0(); SV.ld[0] = [14, 0, 0, 0, 0, 0]; SV.pv[0] = [0, 5, 0, 0, 0, 0]; SV.pv[1] = [19, 1, 1, 1, 1, 1]; const go = (id) => { $(id).click(); const r = [p1.ch.ld ? p1.ch.ld.join() : p1.ch === CH[sel[0]], p2.ch.ld ? p2.ch.ld.join() : p2.ch === CH[sel[1]]]; return r };
+    const off = [go('b1'), (toMenu(), go('b2'))]; toMenu(); SV.on = 1; const on1 = go('b1'); G.phase = 'over'; rematch(); const re = p1.ch.ld && p1.ch.ld.join(); toMenu(); const on2 = go('b2'); toMenu(); go('b7'); const arc = p1.ch === CH[0] && !p2.ch.ld; toMenu(); go('b3'); const tr = p1.ch === CH[0]; toMenu();
+    o.sw = [off, on1, re, on2, arc, tr]; o.swOK = off.flat().every((x) => x === true) && on1[0] === '14,0,0,0,0,0' && on1[1] === true && re === on1[0] && on2.join('|') === '0,5,0,0,0,0|19,1,1,1,1,1' && arc && tr;
+    SV = SAVE0(); return o;
+  });
+  ok('編招：40 組隨機編招從快照還原後重算相同，角色仍是編招', ld.snap === 40, ld.snap + '／40');
+  ok('編招：20 場重播結果一致；壞掉的編招資料被拒絕、不會當掉', ld.rep === 20 && ld.bad && ld.junk, ld.rep + '／20 ' + ld.bad + ld.junk);
+  ok('編招：六格招名都是來源角色的，本尊的外觀與體力不變', ld.name);
+  ok('編招：120 招借到別人身上都放得出來', ld.cast.length === 0, ld.cast.join('、'));
+  ok('自訂編招開關：關著時用原本的角色物件；打開後單人、雙人、再戰套用，街機與訓練維持原招', ld.swOK, JSON.stringify(ld.sw));
+
+  // ---- 學招規則、稱號
+  const lr = await pg.evaluate(() => {
+    const o = {}, d0 = G.diff; const fight = (me, op, diff, how, setup) => { sel[0] = me; sel[1] = op; G.diff = diff; (setup || (() => startGame(1)))(); G.vs = 0; let r = 0; while (G.phase !== 'over') { if (G.phase === 'fight') { if (how === 'lose') p1.st = 'ko'; else { if (how === 'win') p1.hp = 50; p2.st = 'ko'; if (G.tag) { p2.hp = 0; G.tag.r[1].hp = 0; G.tag.r[1].st = 'ko' } } } step() } const x = LASTW; if (!TOWER && !SURV && !TEAM && !ARC) toMenu(); return x };
+    SV = SAVE0(); fight(0, 3, 0, 'win'); o.easy = !SV.bond[3] && !SV.pd.length; fight(0, 3, 2, 'lose'); o.lose = !SV.bond[3];
+    fight(0, 3, 1, 'win'); const b1 = SV.bond[3]; o.first = b1 === 1 && SV.pd.length === 1 && SV.pd[0].k.join() === '0,1,2';
+    fight(0, 3, 2, 'win'); const b2 = SV.bond[3]; fight(0, 3, 2, 'perfect'); const b3 = SV.bond[3]; o.pts = [b1, b2, b3].join() === '1,3,6';
+    o.lv = [0, 1, 2, 3, 5, 6, 9, 10, 14, 15, 99].map((p) => { SV.bond[8] = p; return bondLv(8) }).join() === '0,1,1,2,2,3,3,4,4,5,5';
+    o.teach = [1, 3, 6, 10].map((p) => { SV.bond[9] = p; return mvTeach(9).join('') }).join() === '012,0123,01235,012345';
+    SV = SAVE0(); for (let i = 0; i < 4; i++) fight(0, 3, 1, 'win'); o.pend = SV.bond[3] === 4 && SV.pd.length === 4; // 4 點＝2 級，最多 4 招可教
+    SV = SAVE0(); SV.mv[3] = 63; const x = fight(0, 3, 2, 'win'); o.none = SV.pd.length === 0 && SV.bond[3] === 2 && x && !x.p;
+    SV = SAVE0(); fight(0, 0, 2, 'win', () => { SURV = { me: 0, n: 0, hp: null, d0: 2, last: -1, res: null }; survFight() }); o.surv = !Object.keys(SV.bond).length; toMenu();
+    fight(0, 0, 2, 'win', towerStart); o.tower = !Object.keys(SV.bond).length; toMenu();
+    fight(0, 0, 2, 'win', () => tagStart([0, 1], [3, 4], 1)); o.tag = !Object.keys(SV.bond).length; if (G.phase !== 'menu') toMenu();
+    G.diff = 1; fight(0, 0, 1, 'win', arcStart); o.arc = Object.keys(SV.bond).length === 1 && SV.pd.length === 1; toMenu();
+    o.cap = [[3, 2], [10, 3], [25, 4], [45, 5], [70, 6], [120, 6]].every(([n, k]) => { SV = SAVE0(); SV.mv = {}; for (let i = 0, m = n; m > 0; i++, m -= 6) SV.mv[i] = m >= 6 ? 63 : (1 << m) - 1; return mvTotal() === n && ldCap() === k });
+    SV = SAVE0(); o.put = ldPut(0, 0, 14, 0) && SV.on === 1 && !ldPut(0, 2, 14, 0) && ldPut(0, 1, 5, 0) && ldPut(0, 0, 19, 0) && ldGet(0, 0).join() === '19,5,0,0,0,0' && ldPut(0, 0, 0, 0) && ldPut(0, 1, 0, 0) && !SV.ld[0] && ldPut(0, 4, 18, 1);
+    const id = (n) => CH.findIndex((c) => c.n === n), T = (c, p) => ldTitle(id(c), [...p].map((x) => (x === '.' ? id(c) : id(x))));
+    o.ttl = TTL.every(([n, p]) => T('月', p) === n) && T('月', '拳拳拳拳拳拳') === '冒名頂替' && T('月', '烈鋼影雷岩霜') === '七拼八湊' && T('烈', '烈鋼影雷岩霜') === '' && T('燼', '..燼..燼') === '' && T('獸', '獸.鋼...') === '抱緊處理' && T('烈', '......') === '' && TTL.length === 11;
+    SV = SAVE0(); svPut(); G.diff = d0; sel[0] = 0; sel[1] = 1; lab(); return o;
+  });
+  ok('學招：普通 +1、困難 +2、沒掉血再 +1；簡單、輸掉、生存、爬塔、2 對 2 不算，街機算', lr.tag && lr.easy && lr.lose && lr.first && lr.pts && lr.surv && lr.tower && lr.arc, JSON.stringify(lr));
+  ok('學招：羈絆等級決定肯教的招、待領取會累積、沒得教就只加羈絆', lr.lv && lr.teach && lr.pend && lr.none);
+  ok('學招：學得越多單人能借越多格，沒學會或超過格數裝不上；對戰全招開放', lr.cap && lr.put);
+  ok('奇招稱號：13 個條件都對，本尊自己的招不算借來的', lr.ttl);
+  await pg.context().close();
+
+  // ---- 手機直向實際點一遍：打贏 → 選卡 → 裝上 → 再戰 → 編招 → 試招 → 回編招；三種畫面檢查按鈕大小與左右超出
+  const flow = async (name, o) => {
+    const p = await open(o), touch = !!o.hasTouch, hit = (s) => (touch ? p.tap(s) : p.click(s));
+    await p.evaluate(() => { localStorage.clear(); svLoad(); sel[0] = 0; sel[1] = 14; G.diff = 1; lab() });
+    const fits = () => p.evaluate((touch) => { const bad = [], vis = (e) => e.getClientRects().length > 0; document.querySelectorAll('#hub button,.lrn button,#ob-ln' + (touch ? ',#tb-try' : '')).forEach((e) => { if (!vis(e)) return; const r = e.getBoundingClientRect(); if (r.height < 43.5 || r.width < 43.5) bad.push(e.textContent.trim().slice(0, 10) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)) }); const s = document.querySelector('.hbs'); if (s && s.scrollWidth > s.clientWidth + 1) bad.push('左右超出 ' + s.scrollWidth + '>' + s.clientWidth); const l = document.querySelector('.lrnb'); if (l) { const r = l.getBoundingClientRect(); if (r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight) bad.push('卡片超出畫面') } const k = $('ob-ln'); if (vis(k)) { const r = k.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth) bad.push('學一招超出畫面') } return bad }, touch);
+    const bad = [], chk = async () => bad.push(...await fits()), st = [];
+    await p.locator('#b1').scrollIntoViewIfNeeded(); await hit('#b1');
+    await p.evaluate(() => { G.vs = 0; let i = 0; while (G.phase !== 'over' && i++ < 20000) { if (G.phase === 'fight') { p1.hp = 50; p2.st = 'ko' } step() } });
+    await p.waitForSelector('#ob-ln', { state: 'visible', timeout: 6000 }); await chk(); await hit('#ob-ln'); await chk();
+    st.push(await p.evaluate(() => [...document.querySelectorAll('.lrn .cards button b')].map((e) => e.textContent).join('・')));
+    await hit('.lrn .cards button:first-child'); await chk(); await hit('.lrn [data-a=put]'); await p.waitForTimeout(80);
+    st.push(await p.evaluate(() => [G.phase, SV.on, myLd(0).join(''), $('ob-ln').offsetParent === null].join()));
+    if (touch) await p.evaluate(() => rematch()); else await p.keyboard.press('Enter');
+    st.push(await p.evaluate(() => [G.phase, mvName(p1, SLOT[p1.ch.ld.findIndex((v) => v === 14)])].join())); await p.evaluate(() => toMenu());
+    await p.locator('#b14').scrollIntoViewIfNeeded(); await hit('#b14'); await chk(); await hit('#hub [data-a=dex]'); await chk(); await hit('#hub .hd[data-i="19"]'); await hit('#hub .mvr.on'); await chk();
+    await hit('#hub .oi[data-i="19"]'); st.push(await p.evaluate(() => [HB.v, HB.k, ldGet(0, 0).filter((v) => v === 19).length].join()));
+    await hit('#hub [data-a=try]'); await p.waitForTimeout(120); await chk(); st.push(await p.evaluate(() => [G.mode, G.phase !== 'menu', p1.ch.ld.join(''), $('tb-tr').style.display].join()));
+    if (touch) await hit('#tb-try'); else { await p.keyboard.press('Escape'); await p.keyboard.press('KeyQ') }
+    st.push(await p.evaluate(() => [G.phase, HB.o, HB.v, HB.b, sel.join('')].join()));
+    // 面板開著時方向鍵不會動到選角；Esc 一層一層關
+    const s0 = await p.evaluate(() => sel.join()); await p.keyboard.press('ArrowRight'); await p.keyboard.press('Escape'); const v1 = await p.evaluate(() => HB.v); await p.keyboard.press('Escape'); st.push(await p.evaluate(([s, v]) => [sel.join() === s, v, HB.o, $('hub').style.display].join(), [s0, v1]));
+    await p.context().close();
+    const want = ['撕咬・咆哮', 'over,1,', 'intro,', 'edit,0,1', '3,true,', 'menu,1,edit,0,014', 'true,home,0,none'], good = st.every((x, i) => x.startsWith(want[i])) && st[1].endsWith('true') && st[4].endsWith('none');
+    ok('薪火之路完整流程：' + name, good, st.join(' ｜ ')); ok('薪火之路版面：' + name + ' 按鈕至少 44px、不超出畫面', bad.length === 0, [...new Set(bad)].slice(0, 6).join('；'));
+  };
+  await Promise.all([flow('手機直放', { ...devices['iPhone 13'], viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 }), flow('手機橫放', { ...devices['iPhone 13 landscape'], viewport: { width: 844, height: 390 }, deviceScaleFactor: 1 }), flow('桌機', { viewport: { width: 1280, height: 720 } })]);
+
+  // ---- 分享連結：打開後可以存下來；沒學會的招只能存到對戰；壞連結不當掉
+  const enc = await open(), code = (o) => enc.evaluate((x) => codeEnc(x), o), sh = [];
+  for (const [o, one] of [[{ v: 1, c: 7, l: [14, 5, 7, 7, 7, 7] }, true], [{ v: 1, c: 7, l: [3, 7, 7, 7, 18, 7] }, false]]) {
+    const p = await open({}, '#ld=' + await code(o)); await p.waitForSelector('.lrn [data-a=pv]', { timeout: 4000 }); const has = await p.$('.lrn [data-a=ld]'); await p.click(one ? '.lrn [data-a=ld]' : '.lrn [data-a=pv]');
+    sh.push(!!has === one && await p.evaluate(([o, one]) => (one ? SV.ld : SV.pv)[7].join() === o.l.join() && SV.on === 1 && HB.v === 'edit' && HB.b === 7 && location.hash === '', [o, one])); await p.context().close();
+  }
+  for (const o of [{ v: 1, c: 7, l: [1, 2] }, { v: 1, c: 70, l: [0, 0, 0, 0, 0, 0] }, 5]) { const p = await open({}, '#ld=' + await code(o)); await p.waitForTimeout(150); sh.push(await p.evaluate(() => !LRN && !HB.o && $('hbm').classList.contains('on'))); await p.context().close() }
+  ok('分享編招連結：能存下來、沒學會的只能存到對戰、壞連結會提示', sh.every(Boolean), sh.join());
+  ok('薪火計畫測試過程沒有錯誤', errs.length === 0, errs.slice(0, 3).join(' | '));
+}

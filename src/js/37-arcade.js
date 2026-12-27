@@ -19,7 +19,8 @@ function artHud(){
   // 防禦耐久
   {const gw=BW*.5,gr=Math.max(0,f.gd??100)/100;para(XR-gw,XR,Y+BH+6,6,-4);ctx.fillStyle='#000a';ctx.fill();para(XR-gw*gr,XR,Y+BH+6,6,-4);ctx.fillStyle=gr<.35?(fl?'#ff6b6b':'#ff9f9f'):'#7ec8ff';ctx.fill()}
   // 頭像
-  {const bx=XL-76,by=Y-14,bw=66,bh=56;para(bx,bx+bw,by,bh,8);ctx.fillStyle=vgrad(by,bh,[f.ch.col+'cc','#0b0b1e']);ctx.fill();ctx.save();ctx.clip();if(HEAD[li])ctx.drawImage(HEAD[li],bx-10,by-8,bw+24,bw+24);ctx.restore();para(bx,bx+bw,by,bh,8);ctx.strokeStyle=GOLD;ctx.lineWidth=2.5;ctx.stroke()}
+  {const bx=XL-76,by=Y-14,bw=66,bh=56;para(bx,bx+bw,by,bh,8);ctx.fillStyle=vgrad(by,bh,[f.ch.col+'cc','#0b0b1e']);ctx.fill();ctx.save();ctx.clip();if(HEAD[li])ctx.drawImage(HEAD[li],bx-10,by-8,bw+24,bw+24);ctx.restore();para(bx,bx+bw,by,bh,8);ctx.strokeStyle=GOLD;ctx.lineWidth=2.5;ctx.stroke();
+   if(bondRing(f,k)){para(bx-5,bx+bw+5,by-5,bh+10,9);ctx.strokeStyle=f.ch.col2;ctx.lineWidth=2.5;ctx.stroke()}}
   // 勝場徽章
   for(let j=0;j<(G.ft||2);j++){const cx=XR-12-j*22,cy=Y+BH+24;ctx.beginPath();ctx.moveTo(cx,cy-8);ctx.lineTo(cx+8,cy);ctx.lineTo(cx,cy+8);ctx.lineTo(cx-8,cy);ctx.closePath();ctx.fillStyle=j<f.wins?'#ffe14d':'#1a1a2a';ctx.fill();ctx.strokeStyle=j<f.wins?'#fff':'#555';ctx.lineWidth=1.5;ctx.stroke()}
   // 底部超必殺槽（每 50 一格）
@@ -31,7 +32,8 @@ function artHud(){
   // 文字（不鏡像）
   const tx=k?W-(XL+14):XL+14;ctx.save();ctx.textAlign=k?'right':'left';ctx.font='italic 900 19px '+FONT;ctx.lineWidth=5;ctx.strokeStyle='#000';ctx.lineJoin='round';
   // 名字一行，流派／簡易／電腦性格／（你）放第二行小字，避免長名字壓到血條下的圖示
-  const nm=(k?(G.mode===1?'CPU ':G.mode===3?'木樁 ':'P2 '):'P1 ')+f.ch.n,tg=[G.mode===4&&k===NET.slot?'你':'',f.sty?STY[chi(f.ch)].n:'',f.sm?'簡易':'',k&&G.mode===1&&!RP&&PTN[f.ai.pt]?PTN[f.ai.pt]:''].filter(Boolean).join('・');ctx.strokeText(nm,tx,Y+BH+26);ctx.fillStyle='#fff';ctx.fillText(nm,tx,Y+BH+26);
+  const nm=(k?(G.mode===1?'CPU ':G.mode===3?'木樁 ':'P2 '):'P1 ')+f.ch.n,tg=[G.mode===4&&k===NET.slot?'你':'',f.sty?STY[chi(f.ch)].n:'',f.sm?'簡易':'',f.ch.ld?'編招':'',k&&G.mode===1&&!RP&&PTN[f.ai.pt]?PTN[f.ai.pt]:''].filter(Boolean).join('・');ctx.strokeText(nm,tx,Y+BH+26);ctx.fillStyle='#fff';ctx.fillText(nm,tx,Y+BH+26);
+  {const tt=ttlOf(f);if(tt){const nx=tx+(k?-1:1)*(ctx.measureText(nm).width+7);ctx.font='italic 900 13px '+FONT;ctx.lineWidth=4;ctx.strokeText(tt,nx,Y+BH+28);ctx.fillStyle='#ffd21a';ctx.fillText(tt,nx,Y+BH+28)}} // 奇招稱號
   if(tg&&!PADQ.matches){ctx.font='bold 12px '+FONT;ctx.lineWidth=3;ctx.strokeText(tg,tx,Y+BH+42);ctx.fillStyle='#ffd27a';ctx.fillText(tg,tx,Y+BH+42)}
   {const bx2=k?W-(XR-BW*.5-18):XR-BW*.5-18,by2=Y+BH+9;ctx.beginPath();ctx.arc(bx2,by2,8,0,6.3);ctx.fillStyle=f.bu?'#ff4d6d':'#333a';ctx.fill();ctx.strokeStyle=f.bu?'#ffe14d':'#555';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=f.bu?'#fff':'#777';ctx.font='bold 10px '+FONT;ctx.textAlign='center';ctx.fillText('爆',bx2,by2+4);dashIcon(k?bx2+22:bx2-22,by2,f);finIcon(k?bx2-22:bx2+22,by2,f)}
   // 連段數

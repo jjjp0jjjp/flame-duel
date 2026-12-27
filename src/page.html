@@ -114,12 +114,51 @@ body.art .seg{border-radius:3px;border-color:#d9a64088}body.art .seg button.on,b
 body.art .help{border-radius:4px;border-color:#d9a64055;border-top:3px solid #d9a640;background:linear-gradient(160deg,#151832f0,#0b0b1ef0)}
 body.art .sub::before,body.art .sub::after{content:"";display:inline-block;width:64px;height:2px;vertical-align:middle;margin:0 14px 0 0;background:linear-gradient(90deg,transparent,#ffd27a)}body.art .sub::after{margin:0 0 0 0;background:linear-gradient(90deg,#ffd27a,transparent)}
 body.art #rec{font-style:italic;letter-spacing:.04em}
+
+/* ---- 薪火之路：主選單入口、結算畫面的「學一招」、全螢幕面板（圖鑑、編招）。按鈕至少 44px 高，不需要滑鼠懸停 ---- */
+#b14{grid-column:1/-1;background:linear-gradient(100deg,#7a2c08,#3a1430 60%,#161a33);border-color:#ff9d2e}
+#b14.new::after{content:"可領取";position:absolute;top:4px;right:16px;background:#ffd21a;color:#2a1400;font-size:12px;font-weight:900;padding:1px 8px;border-radius:3px}
+#lnw{flex-direction:column;align-items:center;gap:4px;padding:4px;z-index:4}#lnw.fl{position:fixed;left:50%;transform:translate(-50%,-50%);pointer-events:none}
+#ln-t{font-size:14px;font-weight:700;padding:2px 12px;background:#07070fd9;border-radius:3px;white-space:nowrap}#ln-t b{color:#ffd27a}#ln-t span{color:#ff6a8a}
+#ob-ln{pointer-events:auto;min-height:44px;font-size:17px;font-weight:900;padding:6px 22px;white-space:nowrap;background:linear-gradient(#ffb020,#d2420c);border-color:#fff3d0;color:#fff;text-shadow:0 1px 2px #6a1a00}
+@media (max-height:520px){#lnw{flex-direction:row;gap:8px;padding:0}#ln-t{font-size:13px;padding:8px 12px}#ob-ln{font-size:15px;padding:6px 16px}}
+#hub{position:fixed;inset:0;z-index:10;flex-direction:column;background:linear-gradient(160deg,#2a1230,#0b0b1e 45%,#07070f)}
+#hub button{min-height:44px}#hub small{color:#aeb4d6;font-size:13px;line-height:1.5}#hub h2,#hub h3{margin:0;font-style:italic}#hub .main,body.art .lrnb .row .main,body.art #tbar #tb-try{background:linear-gradient(#ff7a4d,#c0283c);border-color:#ffd27a;color:#fff;font-weight:900}
+.hbt{flex:none;display:flex;align-items:center;gap:12px;padding:max(8px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));border-bottom:2px solid #d9a640;background:#0b0b1ecc}.hbt h2{flex:1;font-size:20px;color:#ffd27a;letter-spacing:.06em}.hbt span{font-weight:700;color:#ffe9b8;white-space:nowrap}
+.hbs{flex:1;min-height:0;overflow:auto;overflow-x:hidden;padding:12px max(12px,env(safe-area-inset-right,0px)) 24px max(12px,env(safe-area-inset-left,0px));-webkit-overflow-scrolling:touch}
+.hbw{max-width:980px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.hbb{flex:none;display:flex;gap:10px;justify-content:center;padding:8px 12px max(8px,env(safe-area-inset-bottom,0px));border-top:1px solid #d9a64066;background:#0b0b1ef2}.hbb button{flex:1;max-width:220px;font-weight:700}
+.hbig{display:block;width:100%;text-align:left;padding:12px 16px;background:linear-gradient(135deg,#2a1a44,#161a33);border-color:#d9a64099}.hbig b{display:block;font-size:20px;font-style:italic;color:#ffd27a}.hbig.hot{background:linear-gradient(120deg,#c8500c,#5a1a30);border-color:#ffd21a}.hbig.hot b{color:#fff}#hub .hbig.hot small{color:#ffe6cc}
+.hb2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hbox{background:#0d0f24cc;border:1px solid #343a70;border-left:3px solid #d9a640;padding:12px 14px;font-size:14px;line-height:1.7}.hbox>b,.hsw b{color:#ffd27a;font-size:16px}.hbox>small,.hsw small{display:block}.hbox ol{margin:4px 0;padding-left:20px}.hbox p{margin:8px 0 0}
+.hsw{display:flex;align-items:center;gap:12px}.hsw>:first-child{flex:1}.sw{min-width:72px;font-weight:900}.sw.on{background:linear-gradient(#ffb020,#d2420c);border-color:#fff3d0;color:#fff}
+.hrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.htb{display:flex;gap:4px;border-bottom:2px solid #343a70}.htb button{flex:1;border:0;background:none;font-size:17px;font-weight:900;font-style:italic;color:#aeb4d6;border-bottom:4px solid transparent}.htb button.on{color:#ffd27a;border-bottom-color:#ff7a4d;background:#ffffff0a}.htb.sm button{font-size:14px;font-style:normal}
+.hi{width:44px;height:44px;display:block;background:radial-gradient(circle at 50% 40%,var(--c),#0b0b1e 78%);border:2px solid #d9a64088}.hi.hib{width:84px;height:84px;flex:none}
+.hds{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;-webkit-overflow-scrolling:touch}.hd{flex:0 0 58px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;background:#12142e;border-color:#2a2f5a}.hd .hi{border:0}.hd span{font-size:13px;font-weight:700;line-height:1.3}.hd em{display:block;font-style:normal;font-weight:400;font-size:11px;color:#aeb4d6}.hd.on{border-color:#ffd21a;background:#3a2410}.hd.dim .hi{filter:grayscale(.8) brightness(.55)}
+.hcol,.hcr{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-content:start}
+.dxh{display:flex;gap:14px;align-items:center}.dxh h3,.edh h3{font-size:26px}.dxh small{display:block}.hrt{color:#ff6a8a;font-size:20px;letter-spacing:.12em;line-height:1.3}
+.mvs{display:grid;gap:6px}.mvr{display:grid;grid-template-columns:78px minmax(0,1fr) auto;column-gap:10px;align-items:center;text-align:left;padding:7px 10px;background:#0d0f24;border:1px solid #2a2f5a;border-left:3px solid #3a4080;color:inherit}.mvr b{font-size:16px;color:#7d84ad}.mvr small{grid-column:2;grid-row:2}.mvr i{grid-column:3;grid-row:1/3;font-style:normal;font-size:12px;color:#8a90b8;text-align:right}.in{grid-row:1/3;font-size:12px;color:#cfd2ff}
+.mvr.on{background:linear-gradient(100deg,#4a2008,#1c1734);border-color:#d9a640;width:100%}.mvr.on b{color:#fff}.mvr.on i{color:#ffd27a}.mvr.ok{border-left-color:#ff9d2e}.mvr.ok b{color:#d8dcf6}.mvr.ok i{color:#ffb35a}
+.edh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.edh small{margin-left:auto}.ttl{font-weight:900;font-style:italic;color:#2a1400;background:linear-gradient(#fff6a8,#ffb020);padding:1px 12px;font-size:15px}
+.sls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.sl{position:relative;text-align:left;padding:6px 48px 6px 10px;min-height:56px!important;background:#0d0f24;border-color:#343a70}.sl small{display:block}.sl b{font-size:15px;display:block;line-height:1.3}.sl .hi{position:absolute;right:6px;top:50%;margin-top:-19px;width:38px;height:38px;opacity:.55}.sl.br{background:linear-gradient(100deg,#4a2008,#1c1734)}.sl.br .hi{opacity:1}.sl.on{border-color:#ffd21a;box-shadow:0 0 0 1px #ffd21a}
+.nb{white-space:nowrap}.lsh{font-weight:700;color:#ffd27a;margin-top:4px}.lst{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}.oi{display:flex;align-items:center;gap:10px;text-align:left;padding:5px 10px 5px 6px;background:#12142e;border-color:#2a2f5a}.oi div{flex:1;min-width:0}.oi b{display:block;line-height:1.3}.oi small{display:block}.oi em{font-style:normal;font-size:13px;color:#ffd27a}.oi.on{border-color:#ffd21a;background:#3a2410}
+@media (min-width:720px){.hcol{grid-template-columns:270px minmax(0,1fr);gap:18px}.hds{display:grid;grid-template-columns:repeat(4,1fr);position:sticky;top:0;overflow:auto;max-height:calc(100vh - 130px);max-height:calc(100dvh - 130px);align-content:start;grid-auto-rows:max-content}.hd{flex:none}.sls{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.lrnb{max-width:640px!important;max-height:94vh;overflow:auto;border:0!important;border-top:3px solid #d9a640!important;border-radius:4px!important}.lrnb p{margin:10px 0;text-align:center;line-height:1.7}.lrnb button{min-height:44px}.lrnh{display:flex;gap:12px;align-items:center}.lrnh b{font-size:19px;color:#ffd27a}.lrnh small{display:block;color:#ff9db8}
+.lrn .cards{display:grid;gap:8px}.lrn .cards button{width:auto;gap:3px;padding:10px 4px}.lrn .cards .in{color:#ffb35a;font-size:12px}.lrn .cards .nu{color:#8a90b8;font-size:11px}
+.gls{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px}.gls>div{background:#0d0f24;border-left:3px solid #3a4080;padding:4px 10px;display:grid;grid-template-columns:1fr auto;font-size:14px}.gls small{grid-column:1/-1;color:#aeb4d6;font-size:12px}.gls em{font-style:normal;color:#8a90b8}.gls .br{border-left-color:#ff9d2e;background:#3a2410}.gls .br em{color:#ffd27a}
+#hbm{position:fixed;left:50%;width:max-content;bottom:76px;transform:translate(-50%,12px);z-index:30;max-width:92vw;background:#07070fee;border:1px solid #d9a640;color:#ffe9b8;font-weight:700;padding:10px 18px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}#hbm.on{opacity:1;transform:translate(-50%,0)}
+@media (pointer:coarse) and (orientation:landscape){#tb-try{position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:4;min-height:44px}}@media (pointer:coarse){#tb-try{min-height:44px}}
+/* 矮螢幕（手機橫放）：兩排分頁並成一排 */
+@media (max-height:520px) and (min-width:720px){.hbw{grid-template-columns:1fr 1.3fr}.hbw>:not(.htb){grid-column:1/-1}.hbt{padding-top:4px;padding-bottom:4px}.hbs{padding-top:4px}}
+@media (prefers-reduced-motion:reduce){#hbm{transition:none}}
 </style></head><body>
 <noscript><p style="color:#fff;padding:20px;text-align:center">此遊戲需要啟用 JavaScript 才能執行。</p></noscript>
 <canvas id="c" width="960" height="540"></canvas>
 <div id="rot">↻ 把手機橫放，畫面會更大</div>
+<div id="lnw" style="display:none"><small id="ln-t"></small><button id="ob-ln"></button></div>
 <div id="obar" style="display:none;gap:8px;justify-content:center;padding:6px"><button id="ob-re">再戰</button><button id="ob-rp">複製重播連結</button><button id="ob-mn">回選單</button></div>
-<div id="tbar"><button id="tb-hb"></button><button id="tb-dm"></button><button id="tb-rec"></button><button id="tb-tr"></button><button id="tb-rs">重置位置</button><button id="tb-demo">奧義示範</button></div>
+<div id="tbar"><button id="tb-hb"></button><button id="tb-dm"></button><button id="tb-rec"></button><button id="tb-tr"></button><button id="tb-rs">重置位置</button><button id="tb-demo">奧義示範</button><button id="tb-try" style="display:none">回編招</button></div>
 <div id="pad"><div id="stick"><div id="knob"></div><div id="sarw"></div></div>
 <div class="a"><button data-k="T0a">輕拳</button><button data-k="T0b">重拳</button><button data-k="T0s">必殺</button><button data-k="T0e,T0a" class="q">升龍</button><button data-k="T0x">輕腳</button><button data-k="T0y">重腳</button><button data-k="T0t">投</button><button data-k="T0e,T0s" class="q">超必</button><button data-k="T0t,T0s" class="q">爆氣</button><button data-k="T0a,T0b,T0x" class="q">迅移</button><button id="ptag" data-k="T0t,T0x" class="q" style="display:none">換人</button><button id="pass" data-k="T0t,T0y" class="q" style="display:none">援護</button></div></div>
 <div id="menu"><div id="mfx"></div>
@@ -139,6 +178,7 @@ body.art #rec{font-style:italic;letter-spacing:.04em}
   <div class="opt"><span>規則</span><div id="mutr" class="chips"></div></div>
   <div class="opt"><span>電腦</span><div id="aipr" class="chips"></div></div>
   <div id="mgrid">
+   <button class="mode" id="b14"><i>🔥</i><b>薪火之路</b><small></small></button>
    <button class="mode main" id="b1"><i>🥊</i><b>單人 vs 電腦</b><small>三戰兩勝，挑戰電腦</small></button>
    <button class="mode" id="b7"><i>🏆</i><b>街機模式</b><small>連戰 5 場，最後挑戰強化版的自己</small></button>
    <button class="mode" id="b8"><i>⚔️</i><b>3 對 3 隊伍戰</b><small>各選 3 人輪番上陣，體力延續</small></button>
@@ -165,6 +205,7 @@ body.art #rec{font-style:italic;letter-spacing:.04em}
 <div style="font-size:12px;color:#aab">點按鈕後按下想用的鍵（Esc 取消）。同一個鍵只能對應一個動作，重複時會自動從舊的位置移除。設定只存在這個瀏覽器。</div></div>
 <div class="help" id="help"><div class="tabs" id="htabs"></div><div id="hbody"></div></div>
 </div>
+<div id="hub" style="display:none"></div>
 <script>
 /*@JS*/
 </script></body></html>

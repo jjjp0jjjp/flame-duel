@@ -37,7 +37,7 @@ function survNext(){const S=SURV;if(!S||!S.res)return;if(S.done){toMenu();return
  if(S.res==='a'){S.n++;achEv('surv',S.n);S.hp=regen(p1,.25);survFight();return}
  S.done=1;try{const r=JSON.parse(localStorage.getItem('fd_surv')||'{}');if((r[S.me]||0)<S.n){r[S.me]=S.n;localStorage.setItem('fd_surv',JSON.stringify(r))}}catch(e){}
  G.msg='生存 '+S.n+' 勝';G.mt=G.mm=1e9}
-function chainResult(w){if(RP)return;const r=w===p1?'a':w===p2?'b':'b';if(TEAM)TEAM.res=r;if(SURV)SURV.res=r;if(DAILY)DAILY.res=r;if(TOWER)TOWER.res=r;if(BOSSF)BOSSF.res=r}
+function chainResult(w){if(RP||SIM)return;const r=w===p1?'a':w===p2?'b':'b';if(TEAM)TEAM.res=r;if(SURV)SURV.res=r;if(DAILY)DAILY.res=r;if(TOWER)TOWER.res=r;if(BOSSF)BOSSF.res=r}
 function chainNext(){if(ARC)arcNext();else if(TEAM)teamNext();else if(SURV)survNext();else if(TOWER)towerNext();else toMenu()}
 function chainTip(){
  if(ARC)return arcTip();

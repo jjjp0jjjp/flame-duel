@@ -2,6 +2,7 @@
 let RP=null,REC=null;
 function inputs(hs){
  if(RP)return rpNext();
+ if(SIM){const a=hs?NI:aiInput(p1,p2),b=hs?NI:aiInput(p2,p1);if(REC)recPush(a,b);return[a,b]} // 快轉：雙方都由電腦操作
  let a=G.mode===4?d1:human(K1,pv1),b;
  if(G.mode===1)b=hs?null:aiInput(p2,p1);
  else if(G.mode===2)b=human(K2,pv2);
@@ -35,7 +36,7 @@ function selUI(){
  [...g.children].forEach((b,i)=>{const a=sel[0]===i,c=sel[1]===i;b.classList.toggle('p1',a);b.classList.toggle('p2',c);b.classList.toggle('cur',sel[PT]===i);b.querySelector('.b1').style.display=a?'':'none';b.querySelector('.b2').style.display=c?'':'none'});
  [...$('ptabs').querySelectorAll('[data-p]')].forEach(b=>b.classList.toggle('on',+b.dataset.p===PT));
  const i=selUI.hv>=0?selUI.hv:sel[PT],ch=CH[i];
- $('pvinfo').innerHTML='<h3 style="color:'+ch.col+'">'+ch.n+'</h3><div>'+ch.ds+'</div>'+STAT.map(s=>'<div class="st"><span>'+s[0]+'</span><i><u style="width:'+Math.max(4,Math.min(100,Math.round(100*(ch[s[1]]-s[2])/(s[3]-s[2]))))+'%;background:'+ch.col+'"></u></i><span>'+ch[s[1]]+'</span></div>').join('')+'<div class="ps">被動：'+CHM[i].p+'</div><div class="mv" style="color:#ffd27a">連段奧義：'+routeText(i)+'</div><div class="mv" style="color:#ffe14d">極・奧義：'+ch.nm.fin2+'（奧義中按必殺、滿氣）</div><div class="mv" style="color:#fff6a8">超奧義：'+SROUTE[i].map(k=>k==='sp'?'必殺':routeName(k)).join(' → ')+'（空放也可）⇒ '+ch.nm.fin3+'</div><button class="pvdemo" onclick="demoMenu('+i+')">▶ 奧義示範</button><div class="mv">基本技：'+BKEYS.slice(0,4).map(k=>ch.nm[k]).join('・')+'</div><div class="mv">'+CHM[i].m.slice(0,3).map(x=>x[0]+' '+x[1].replace(/（.*）/,'')).join('　')+'</div>';
+ $('pvinfo').innerHTML='<h3 style="color:'+ch.col+'">'+ch.n+'</h3><div>'+ch.ds+'</div>'+STAT.map(s=>'<div class="st"><span>'+s[0]+'</span><i><u style="width:'+Math.max(4,Math.min(100,Math.round(100*(ch[s[1]]-s[2])/(s[3]-s[2]))))+'%;background:'+ch.col+'"></u></i><span>'+ch[s[1]]+'</span></div>').join('')+'<div class="ps">被動：'+CHM[i].p+'</div><div class="mv" style="color:#ffd27a">連段奧義：'+routeText(i)+'</div><div class="mv" style="color:#ffe14d">極・奧義：'+ch.nm.fin2+'（奧義中按必殺、滿氣）</div><div class="mv" style="color:#fff6a8">超奧義：'+SROUTE[i].map(k=>k==='sp'?'必殺':routeName(k)).join(' → ')+'（空放也可）⇒ '+ch.nm.fin3+'</div><button class="pvdemo" onclick="demoMenu('+i+')">▶ 奧義示範</button><div class="mv">基本技：'+BKEYS.slice(0,4).map(k=>ch.nm[k]).join('・')+'</div><div class="mv">'+CHM[i].m.slice(0,3).map(x=>x[0]+' '+x[1].replace(/（.*）/,'')).join('　')+'</div>'+(ldLine?ldLine(i):'');
  styUI();
  $('vsline').innerHTML='<span style="color:'+CH[sel[0]].col+'">P1 '+CH[sel[0]].n+'</span>　VS　<span style="color:'+CH[sel[1]].col+'">'+CH[sel[1]].n+' P2</span>';
  [...$('dfseg').children].forEach(b=>b.classList.toggle('on',+b.dataset.v===G.diff));
@@ -45,7 +46,7 @@ function selUI(){
 function makeStageThumbs(){const rs=RS;RS=1;STG.forEach((S,k)=>{STH[k]=makeBg(S,1)});RS=rs}
 // 預覽：選單開著時，在（被選單蓋住的）主畫布上畫角色，再複製到預覽框；輪流顯示出場與勝利姿勢
 function menuTick(){
- if(G.phase!=='menu'||$('menu').style.display==='none')return;
+ if(G.phase!=='menu'||$('menu').style.display==='none'||HB.o)return;
  PVF++;const f0=G.frame;G.frame=PVF;vsDraw();G.frame=f0; // VS 對峙展示（44-ui.js）
 }
 $('ptabs').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{PT=+b.dataset.p;selUI.p2=1;lab()});
@@ -82,7 +83,7 @@ function trRec(){if(TR.rec){TR.rec=0;if(TR.buf.length){TR.dm=5;TR.pi=0}}else{TR.
 function trReset(){p1.reset();p2.reset();projs=[];FD=null;G.cam={z:1,cx:W/2}}
 const MVN={lp:'輕拳',hp:'重拳',lk:'輕腳',hk:'重腳',jab:'前手刺拳',lunge:'突進肘擊',push:'推踢',spin:'迴旋踢',flip:'後空翻踢',upper:'升龍拳',sweep:'掃堂腿',th:'投技',th2:'背摔',ap:'空拳',ak:'飛踢',dive:'俯衝踢',ctr:'反擊'};
 const SPI={sp:0,sp2:1,sp3:2,asp:3,ex:4,sp4:5};
-const mvName=(f,k)=>(f.ch.nm&&f.ch.nm[k])||(k==='sp4'&&f.ch.sp4n?f.ch.sp4n.replace(/（.*）/,''):0)||MVN[k]||(SPI[k]!==undefined?CHM[chi(f.ch)].m[SPI[k]][1].replace(/（.*）/,''):k);
+const mvName=(f,k)=>(f.ch.nm&&f.ch.nm[k])||(k==='sp4'&&f.ch.sp4n?f.ch.sp4n.replace(/（.*）/,''):0)||MVN[k]||(SPI[k]!==undefined?CHM[f.ch.ld?f.ch.ld[SPI[k]]:chi(f.ch)].m[SPI[k]][1].replace(/（.*）/,''):k);
 const actable=f=>f.y>=GY&&(f.st==='idle'||f.st==='walk'||(f.st==='block'&&f.stun===0));
 function trainTick(){
  fmRec();if(p2.combo===0&&p1.st!=='atk'){p1.fu=0;p1.fn=0;if(p2.st!=='down')p1.s3=0} // 訓練模式：每次連段結束就能再練一次奧義
@@ -125,7 +126,7 @@ const TRIALS=[
 TRIALS.forEach((L,c)=>{if(ROUTE[c])L.push([...ROUTE[c],'fin'],[...ROUTE[c],'fin','fin2'])});
 const routeText=c=>ROUTE[c]?ROUTE[c].map(routeName).join(' → ')+'　⇒ '+CH[c].nm.fin:'';
 const route2Text=c=>ROUTE[c]?'奧義途中按必殺（滿氣）⇒ '+CH[c].nm.fin2:'';
-const trialList=()=>TRIALS[CH.indexOf(p1.ch)]||TRIALS[0];
+const trialList=()=>TRIALS[chi(p1.ch)]||TRIALS[0];
 function trHit(a,combo){
  const k=a.mk||a.key;
  if(a===TR.la&&combo>1)return;TR.la=a; // 多段攻擊只算一次
@@ -139,7 +140,8 @@ function trHit(a,combo){
 }
 function trialNext(){TR.tr++;if(TR.tr>=trialList().length)TR.tr=-1;TR.seq=[];TR.ok=0;if(TR.tr>=0)trReset();tbar()}
 function tbar(){const on=G.mode===3&&G.phase!=='menu'&&!TUT;$('tbar').style.display=on?'flex':'none';if(!on)return;
- $('tb-hb').textContent='判定框：'+(G.hb?'開':'關');$('tb-dm').textContent='木樁：'+DUM[TR.dm];$('tb-rec').textContent=TR.rec?'■ 停止錄製':'● 錄製木樁';$('tb-tr').textContent='連段挑戰：'+(TR.tr<0?'關':(TR.tr+1)+'／'+trialList().length);$('tb-demo').textContent=TR.demo?'示範中…':'奧義示範'}
+ $('tb-hb').textContent='判定框：'+(G.hb?'開':'關');$('tb-dm').textContent='木樁：'+DUM[TR.dm];$('tb-rec').textContent=TR.rec?'■ 停止錄製':'● 錄製木樁';$('tb-tr').textContent='連段挑戰：'+(TR.tr<0?'關':(TR.tr+1)+'／'+trialList().length);$('tb-demo').textContent=TR.demo?'示範中…':'奧義示範';
+ $('tb-try').style.display=TRYB?'':'none';$('tb-tr').style.display=p1&&p1.ch.ld?'none':''} // 試招：多一顆「回編招」；借了招就不出連段挑戰（題目是原招的）
 function trainHud(){
  ctx.save();ctx.textAlign='left';ctx.font='14px '+FONT;
  const L=[];
@@ -279,13 +281,14 @@ function helpRender(){
 <b>突變規則：</b>選單「規則」可複選：低重力、狂熱（氣快速回復、衝刺無冷卻）、劇毒擂台、玻璃大砲（傷害 ×1.7）、吸血擂台、持久戰（傷害 ×0.6、99 秒）、逆轉（輸掉回合的一方下回合開場 50 氣、傷害 +10%）、天氣多變（每回合輪流雨天地滑、強風、濃霧）；選「🎲 隨機」每場抽 1～2 條。連線時以房主的設定為準。<br>
 <b>角色流派：</b>選角時在角色資訊下方切換「標準」或該角色的流派（每位角色一種，P1／P2 各自選）。流派會改動部分招式、體力、速度、傷害或集氣速度，說明會顯示在按鈕下方。街機與生存的對手流派隨機。<br>
 <b>電腦性格：</b>選單「電腦」可選：角色預設、猛攻型（一直逼近）、防守反擊型（等你出招再反擊）、遠攻型（保持距離、放飛行道具）、投技型（貼身就抓）或隨機。對戰時電腦名字旁會標出性格。<br>
+<b>薪火之路：</b>在「單人 vs 電腦」或「街機模式」打贏普通以上的電腦，對手會教你一招。到選單最上面的「薪火之路」→「編招」，把學會的招裝到自己角色的同一格；雙人與連線對戰不用先學，全部的招都能裝。「自訂編招」關著時，對戰一律用原本的招。<br>
 <b>成就：</b>選單下方的「🏆 成就」可查看 15 個成就與進度，只計算自己的對戰（重播、觀戰、訓練不算），保存在這台裝置。<br>
 <b>2 對 2 換人戰：</b>每方選 2 位角色，第一位先上場。對戰中按<b>投技＋輕腳</b>換人（冷卻 3 秒，只能在地上、沒出招時換），按<b>投技＋重腳</b>讓場外隊友衝出來援護一擊（冷卻 7 秒）。場外隊友會慢慢回血；場上的人倒下時隊友自動上場，兩人都倒下才輸掉回合；時間到比兩人剩餘體力總和。手機版會多出「換人」「援護」兩顆按鈕。目前只支援單人與雙人，不支援連線。<br>
 <b>頭目戰：</b>挑戰體型 1.5 倍的原創頭目「焰帝」（體力 320、重攻擊霸體、幾乎不會被擊退、會防禦）。招式有劈砸、掃踢、踏地（下段）、炎浪（下段）、追蹤焰柱與霸體衝撞；體力剩一半時覺醒，速度與傷害提高、所有攻擊起手都有霸體，並會放三道焰雨。一回合決勝、99 秒，保存最快討伐時間。<br>
 <b>爬塔挑戰：</b>一路對戰電腦，每層一回合決勝，體力延續（每層回復 25%）。每贏一層從 3 張強化卡選 1 張（力量、強韌、鬥志、迅捷、嗜血、蓄勢、不屈、荊棘、靈動、休整），可以疊加；越高層對手越強，每 5 層是精英層並帶隨機規則。輸了結束，依角色保存最高層數。<br>
 <b>每日挑戰：</b>每天一題固定的對戰（指定角色、場景、規則與強化版對手），一回合決勝，依剩餘體力與時間計分，保存當天最佳成績。<br>
 <b>訓練模式：</b>畫面下方的幀數條（綠＝起手、紅＝攻擊判定、藍＝收招、黃＝硬直，白框＝無敵）與左右的輸入紀錄。`,
-  '角色':CH.map((c,i)=>`<b style="color:${c.col}">${c.n}・${c.ds}</b>（體力 ${c.hp}）　被動：${CHM[i].p}<br>　<b style="color:#ffd27a">連段奧義：</b>${routeText(i)}　<b style="color:#ffe14d">極：</b>${route2Text(i)}<br>　基本技：`+basicList(c).map(x=>x[0]+' '+x[1]).join('　')+'<br>　指令技：'+cmdList(c).map(x=>x[0]+' '+x[1]).join('　')+'<br>　必殺技：'+spList(i).map(x=>x[0]+' '+x[1]).join('　')).join('<br>'),
+  '角色':CH.map((c,i)=>`<b style="color:${c.col}">${c.n}・${c.ds}</b>（體力 ${c.hp}）　被動：${CHM[i].p}<br>　<b style="color:#ffd27a">連段奧義：</b>${routeText(i)}　<b style="color:#ffe14d">極：</b>${route2Text(i)}<br>　基本技：`+basicList(c).map(x=>x[0]+' '+x[1]).join('　')+'<br>　指令技：'+cmdList(c).map(x=>x[0]+' '+x[1]).join('　')+'<br>　必殺技：'+spList(i).map(x=>x[0]+' '+x[1]).join('　')+(ldLine?ldLine(i):'')).join('<br>'),
   '系統':`<b>暫停：</b>P 或 Esc（暫停時按 Q 回選單）　<b>靜音：</b>M　<b>判定框：</b>F2（藍＝受擊框、紅＝攻擊判定、紫＝投技、黃＝反擊架勢、白＝無敵）<br>
 <b>手把：</b>X 輕拳、Y 重拳、A 輕腳、B 重腳、RB／RT 必殺、LB／LT 投技，方向鍵或左搖桿移動。<br>
 <b>手機：</b>螢幕下方有按鈕（操作 P1）。<br>
@@ -308,7 +311,7 @@ function pauseScreen(){
   ['↓+重腳 掃堂腿（下段）　←+投技 背摔　↓+必殺 超必殺（100 氣）　↓+投技 第六必殺　中段要站著擋、下段要蹲著擋','#fff'],
   ['連段：輕→重→必殺→超必殺；同一連段每招只能用一次；命中後可衝刺或跳躍取消；輕拳＋重拳＋輕腳 迅移取消（50 氣）','#cfd2ff'],['','#fff']];
  const who=[p1].concat(G.mode===2&&p2.ch!==p1.ch?[p2]:[]);
- who.filter(f=>!f.ch.boss).forEach(f=>{const i=chi(f.ch);const cl=cmdList(f.ch).map(x=>x[0]+' '+x[1].replace(/（.*）/,''));L.push([f.ch.n+' 基本技：'+basicList(f.ch).map(x=>x[0]+' '+x[1].replace(/（.*）/,'')).join('　'),f.ch.col]);L.push([cl.slice(0,6).join('　'),f.ch.col]);L.push([cl.slice(6).join('　'),f.ch.col]);L.push([spList(i).map(x=>x[0]+' '+x[1].replace(/（.*）/,'')).join('　'),f.ch.col]);L.push(['連段奧義：'+routeText(i)+'　'+route2Text(i),'#ffd27a']);L.push(['被動：'+CHM[i].p,f.ch.col2])});
+ who.filter(f=>!f.ch.boss).forEach(f=>{const i=chi(f.ch);const cl=cmdList(f.ch).map(x=>x[0]+' '+x[1].replace(/（.*）/,''));L.push([f.ch.n+' 基本技：'+basicList(f.ch).map(x=>x[0]+' '+x[1].replace(/（.*）/,'')).join('　'),f.ch.col]);L.push([cl.slice(0,6).join('　'),f.ch.col]);L.push([cl.slice(6).join('　'),f.ch.col]);L.push([spListOf(f.ch).map(x=>x[0]+' '+x[1].replace(/（.*）/,'')).join('　'),f.ch.col]);L.push(['連段奧義：'+routeText(i)+'　'+route2Text(i),'#ffd27a']);L.push(['被動：'+CHM[i].p,f.ch.col2])});
  const KP=[['P／Esc','繼續']].concat(plainMode()?[['R','重新開始']]:[],[['Q','回到選單'],['F2','判定框'+(G.hb?'（開）':'')]]);
  if(!ART)L.push(['','#fff'],[KP.map(k=>'按 '+k[0]+' '+k[1]).join('　'),'#ffe14d']);
  const lh=Math.min(30,(ART?H-180:H-128)/L.length);const fz=lh<25?13:15;L.forEach((l,i)=>{ctx.font=fz+'px '+FONT;const tw=ctx.measureText(l[0]).width,mw=W-150;if(tw>mw)ctx.font=Math.floor(fz*mw/tw)+'px '+FONT;ctx.fillStyle=l[1];ctx.fillText(l[0],W/2,(ART?124:116)+i*lh)});
@@ -336,14 +339,14 @@ function recPush(a,b){const k=G.si-1;REC.a[k]=encI(a);REC.b[k]=encI(b)}
 function rpNext(){const k=G.si-1,a=RP.a[k],b=RP.b[k];return[decI(a===undefined?0:a)||NI,decI(b===undefined?0:b)]}
 function rle(arr){const o=[];let v=null,c=0;for(let i=0;i<arr.length;i++){const x=arr[i]===undefined?0:arr[i];if(x===v)c++;else{if(c)o.push(v,c);v=x;c=1}}if(c)o.push(v,c);return o}
 function unrle(o){const a=[];for(let i=0;i+1<o.length;i+=2){const v=o[i]|0,c=Math.min(o[i+1]|0,40000);for(let k=0;k<c&&a.length<40000;k++)a.push(v)}return a}
-const rpPack=()=>({v:1,m:REC.m,c:REC.c,g:REC.g,h:REC.h||[1,1],ini:REC.ini,s:REC.s,hz:REC.hz,mu:REC.mu,st:REC.st,pk:REC.pk,tm:REC.tm,a:rle(REC.a),b:rle(REC.b)});
-function rpValid(o){return o&&o.v===1&&[1,2,4].includes(o.m)&&Array.isArray(o.c)&&o.c.length===2&&o.c.every(x=>Number.isInteger(x)&&x>=0&&x<CH.length)&&Number.isInteger(o.g)&&o.g>=0&&o.g<STG.length&&Array.isArray(o.a)&&Array.isArray(o.b)&&o.a.concat(o.b).every(Number.isInteger)&&(o.h===undefined||Array.isArray(o.h)&&o.h.length===2&&o.h.every(x=>typeof x==='number'&&x>=.5&&x<=3))&&(o.tm===undefined||Array.isArray(o.tm)&&o.tm.length===2&&o.tm.every(t=>Array.isArray(t)&&t.length===2&&t.every(x=>Number.isInteger(x)&&x>=0&&x<CH.length)))} // 體力倍率：流派可低於 1，魔王／爬塔高層可高於 1
-function rpSaveLast(){if(!REC||RP||G.si<300)return;try{localStorage.setItem('fd_last',JSON.stringify(rpPack()))}catch(e){}}
+const rpPack=()=>({v:1,m:REC.m,c:REC.c,g:REC.g,h:REC.h||[1,1],ini:REC.ini,s:REC.s,hz:REC.hz,mu:REC.mu,st:REC.st,pk:REC.pk,tm:REC.tm,ld:REC.ld,dm:REC.dm,a:rle(REC.a),b:rle(REC.b)});
+function rpValid(o){return o&&o.v===1&&(o.ld===undefined||Array.isArray(o.ld)&&o.ld.length===2&&o.ld.every(l=>l===null||ldOk(l)))&&[1,2,4].includes(o.m)&&Array.isArray(o.c)&&o.c.length===2&&o.c.every(x=>Number.isInteger(x)&&x>=0&&x<CH.length)&&Number.isInteger(o.g)&&o.g>=0&&o.g<STG.length&&Array.isArray(o.a)&&Array.isArray(o.b)&&o.a.concat(o.b).every(Number.isInteger)&&(o.h===undefined||Array.isArray(o.h)&&o.h.length===2&&o.h.every(x=>typeof x==='number'&&x>=.5&&x<=3))&&(o.tm===undefined||Array.isArray(o.tm)&&o.tm.length===2&&o.tm.every(t=>Array.isArray(t)&&t.length===2&&t.every(x=>Number.isInteger(x)&&x>=0&&x<CH.length)))} // 體力倍率：流派可低於 1，魔王／爬塔高層可高於 1
+function rpSaveLast(){if(SIM||!REC||RP||G.si<300)return;try{localStorage.setItem('fd_last',JSON.stringify(rpPack()))}catch(e){}}
 function startReplay(o){
  if(!rpValid(o))return false;
  const sv=[sel[0],sel[1],G.stage];REC=null;
  RP={a:unrle(o.a),b:unrle(o.b),end:0,m:o.m};RP.n=Math.max(RP.a.length,RP.b.length);
- sel[0]=o.c[0];sel[1]=o.c[1];G.stage=o.g;G.smo=Array.isArray(o.s)?o.s:[0,0];G.hzo=o.hz?1:0;G.muo=(o.mu|0)&255;G.sto=Array.isArray(o.st)?o.st:[0,0];G.pko=Array.isArray(o.pk)?o.pk.map(l=>Array.isArray(l)?l.filter(id=>PERKS[id]):[]):[[],[]];startGame(o.m===4?2:o.m);if(o.tm)tagSetup(o.tm[0],o.tm[1]);if(o.h)[p1,p2].forEach((f,k)=>{if(o.h[k]!==1){f.hm=o.h[k];f.reset()}});if(o.ini&&typeof o.ini.ft==='number'&&Array.isArray(o.ini.hp)){G.ft=o.ini.ft;p1.hp=p1.lag=+o.ini.hp[0]||p1.hp;p2.hp=p2.lag=+o.ini.hp[1]||p2.hp}sel[0]=sv[0];sel[1]=sv[1];G.stage=sv[2];
+ sel[0]=o.c[0];sel[1]=o.c[1];G.stage=o.g;G.smo=Array.isArray(o.s)?o.s:[0,0];G.hzo=o.hz?1:0;G.muo=(o.mu|0)&255;G.sto=Array.isArray(o.st)?o.st:[0,0];G.ldo=o.ld||null;G.pko=Array.isArray(o.pk)?o.pk.map(l=>Array.isArray(l)?l.filter(id=>PERKS[id]):[]):[[],[]];startGame(o.m===4?2:o.m);if(o.tm)tagSetup(o.tm[0],o.tm[1]);if(o.h)[p1,p2].forEach((f,k)=>{if(o.h[k]!==1){f.hm=o.h[k];f.reset()}});if(Array.isArray(o.dm)&&o.dm.length===2&&o.dm.every(x=>typeof x==='number'&&x>=.5&&x<=2))[p1,p2].forEach((f,k)=>{f.sdm=o.dm[k]});if(o.ini&&typeof o.ini.ft==='number'&&Array.isArray(o.ini.hp)){G.ft=o.ini.ft;p1.hp=p1.lag=+o.ini.hp[0]||p1.hp;p2.hp=p2.lag=+o.ini.hp[1]||p2.hp}sel[0]=sv[0];sel[1]=sv[1];G.stage=sv[2];
  return true;
 }
 const pageURL=()=>location.href.split('#')[0];
@@ -362,6 +365,7 @@ let OBAR=false;
 function uiTick(){
  if(RP&&!RP.end&&G.si>RP.n+2&&G.phase!=='over')RP.end=1;
  const on=G.phase==='over'&&!!REC&&!(G.mode===4&&NET.on);if(on!==OBAR){OBAR=on;$('obar').style.display=on?'flex':'none';$('ob-re').style.display=on&&plainOver()?'':'none'}
+ lrnTick();
 }
 function overlayDraw(){
  arcHud();chainHud();arcStory();muHud();towerHud();tagHud();if(RP&&G.phase!=='menu'){inDraw(0,12);inDraw(1,W-12)}const now=performance.now();ctx.save();ctx.textAlign='center';

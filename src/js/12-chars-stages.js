@@ -360,7 +360,7 @@ function vsScreen(){
   ctx.restore();
   ctx.textAlign=i?'right':'left';const nx=i?W-40:40;
   ctx.font='900 72px '+FONT;ctx.lineWidth=8;ctx.strokeStyle='#000';ctx.lineJoin='round';ctx.strokeText(f.ch.n,nx,116);ctx.fillStyle='#fff';ctx.fillText(f.ch.n,nx,116);
-  ctx.font='bold 20px '+FONT;ctx.fillStyle=f.ch.col2;ctx.fillText(f.ch.ds,nx,148);
+  ctx.font='bold 20px '+FONT;ctx.fillStyle=f.ch.col2;ctx.fillText(vsSub(f),nx,148);
   ctx.font='bold 16px '+FONT;ctx.fillStyle='#ffffffaa';ctx.fillText(i?(G.mode===1?'電腦':G.mode===4?'對手':'P2'):'P1',nx,56);
  });
  const pop=1+Math.max(0,1-t/10)*1.4;ctx.save();ctx.translate(W/2,H/2);ctx.scale(pop,pop);ctx.rotate(-.12);ctx.font='italic 900 120px '+FONT;ctx.textAlign='center';ctx.lineWidth=14;ctx.strokeStyle='#000';ctx.strokeText('VS',0,40);const vg=ctx.createLinearGradient(0,-50,0,40);vg.addColorStop(0,'#fff27a');vg.addColorStop(1,'#ff4d4d');ctx.fillStyle=vg;ctx.fillText('VS',0,40);ctx.restore();

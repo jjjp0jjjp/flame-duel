@@ -17,7 +17,7 @@ function ctrMove(me){const ch=me.ch,L=[['flip',ch.mv&&ch.mv.flip,w=>({[w]:1,hk:1
  for(const[k,a,f]of L)if(a&&a.counter&&me.mt>=(a.cost||0)&&me.y>=GY)return{k,a:Object.assign({},MV[k]||{},a),in:f};return null}
 function aiInput(me,op){
  if(me.boss)return bossInput(me,op);
- const a=me.ai,lv=G.diff,i=Object.assign({},NI),dx=op.x-me.x,ad=Math.abs(dx),to=dx>0?'r':'l',aw=dx>0?'l':'r',sg=dx>0?1:-1;
+ const a=me.ai,lv=me.ai.lv==null?G.diff:(me.ai.lv|0)+(Math.random()<me.ai.lv%1?1:0),i=Object.assign({},NI),dx=op.x-me.x,ad=Math.abs(dx),to=dx>0?'r':'l',aw=dx>0?'l':'r',sg=dx>0?1:-1;
  if(G.tag&&G.phase==='fight'){const k=sideOf(me),T=G.tag,r=T.r[k],ok=r.hp>0&&r.st!=='ko',free=me.y>=GY&&(me.st==='idle'||me.st==='walk');
   if(free&&ok&&T.cd[k]<=0&&me.hp<mhp(me)*.35&&r.hp>me.hp*1.4&&Math.random()<.06)return Object.assign({},NI,{th:1,lk:1});
   if(ok&&T.ac[k]<=0&&ad>120&&ad<420&&Math.random()<[.004,.01,.02][lv])return Object.assign({},NI,{th:1,hk:1})}
@@ -47,10 +47,12 @@ function aiInput(me,op){
   const oa=op.atk;if(op.st==='atk'&&oa&&oa!==a.pa&&!oa.throw&&oa.type!=='proj'&&oa.type!=='strike'&&!op.hit){const left=oa.su-op.t;if(left>=1&&left<=4&&ad<(oa.r||80)+50){a.pa=oa;if(Math.random()<[0,.15,.28][lv]){a.pfw=2;i[to]=1;return i}}}
   for(const p of projs)if(p.own===op&&p!==a.pp&&Math.sign(me.x-p.x)===Math.sign(p.vx)&&Math.abs(p.x-me.x)<40+Math.abs(p.vx)*3&&Math.abs(p.x-me.x)>10){a.pp=p;if(Math.random()<[0,.12,.3][lv]){a.pfw=2;i[to]=1;return i}}}
  if(a.pfw>0){a.pfw--;return i}
+ // 猛攻型：看到飛行道具就跳過去
+ if(a.pt==='rush'&&me.y>=GY&&(me.st==='idle'||me.st==='walk'||me.st==='block')&&projs.some(p=>p.own===op&&!p.strike&&Math.sign(me.x-p.x)===Math.sign(p.vx||1)&&Math.abs(p.x-me.x)<130)&&Math.random()<.65){i.u=1;i[to]=1;a.uh=12;return i}
  // 即時反應（普通以上）：拆投、確反揮空、對空
  const free=me.y>=GY&&(me.st==='idle'||me.st==='walk'||me.st==='block');
- if(lv&&free&&op.atk&&!a.done){const oa=op.atk,R=Math.random()/(a.pt==='counter'?1.25:1);
-  if(oa.throw&&(oa.key==='th'||oa.key==='th2')&&op.t<=oa.su&&ad<100){a.done=1;if(R<[0,.35,.7][lv]){i.th=1;return i}}
+ if(lv&&free&&op.atk&&!a.done){const oa=op.atk,R=Math.random()/(a.pt==='counter'?1.6:1);
+  if(oa.throw&&(oa.key==='th'||oa.key==='th2')&&op.t<=oa.su&&ad<100){a.done=1;if(R<[0,.35,.7][lv]*(a.pt==='counter'?.35:a.pt==='zone'?1.2:1)){i.th=1;return i}}
   // 反擊技：對手還在起手、時間對得上就擺反擊架勢（鏡、岩、刃等有反擊技的角色）
   else if(!oa.throw&&op.st==='atk'&&op.t<oa.su&&ad<140&&(()=>{const cm=ctrMove(me),left=oa.su-op.t;if(!cm||left<cm.a.su||left>cm.a.su+cm.a.ac-2)return false;a.done=1;if(R<[0,.3,.55][lv]){Object.assign(i,cm.in(aw));return true}return false})())return i;
   else if(op.st==='atk'&&!op.hit&&!oa.air&&op.t>oa.su+oa.ac&&oa.su+oa.ac+oa.rc-op.t>=10&&ad<115){a.done=1;if(R<[0,.4,.75][lv]){Object.assign(i,lv>1&&me.mt>=100?{d:1,sp:1}:{hp:1});return i}}
@@ -60,16 +62,16 @@ function aiInput(me,op){
   a.t=[24,14,7][lv]+rnd(0,10);a.mv=0;a.blk=0;a.act=null;
   const r=Math.random(),pj=me.ch.sp.type==='proj';
   const P=a.pt||'bal';if(P==='rush')a.t=Math.round(a.t*.7); // bal＝無性格（平衡模擬用）
-  if(op.st==='atk'&&ad<150&&r<Math.min(.95,[.25,.5,.78][lv]*(P==='counter'?1.25:P==='rush'?.65:1))){a.blk=16;a.bw=Math.random()<[.35,.12,0][lv]}
+  if(op.st==='atk'&&ad<150&&r<Math.min(.95,[.25,.5,.78][lv]*(P==='counter'?1.25:P==='rush'?.9:1))){a.blk=16;a.bw=Math.random()<[.35,.12,0][lv]}
   // 性格：猛攻型一直逼近；防守反擊型等對手出招；遠攻型保持距離放飛行道具；投技型貼身就抓
-  else if(P==='rush'&&ad>=115&&r<.55){a.mv=1;if(r<.3)a.act={dash:sg}}
+  else if(P==='rush'&&ad>=115&&r<.8){a.mv=1;if(r<.45)a.act={dash:sg}}
   else if(P==='counter'&&ad<220&&op.st!=='atk'&&r<.4){a.blk=12;a.bw=Math.random()<[.35,.12,0][lv]}
-  else if(P==='zone'&&ad<125&&r<.55)a.act=[{[to]:1,lp:1},{[to]:1,hk:1},{d:1,lk:1},{[aw]:1,hk:1}][rnd(0,4)];
+  else if(P==='zone'&&ad<125&&r<.25)a.act=[{[to]:1,lp:1},{[to]:1,hk:1},{d:1,lk:1},{[aw]:1,hk:1}][rnd(0,4)];
   else if(P==='zone'&&ad<240&&r<.8){a.mv=-1;if(r<.18&&me.x>110&&me.x<W-110)a.act={dash:-sg}}
   else if(P==='zone'&&me.mt>=50&&r<.75)a.act=pj?{sp:1}:me.ch.sp2&&me.ch.sp2.type?{[to]:1,sp:1}:{[to]:1,hk:1};
   else if(P==='zone'&&r<.6)a.mv=0;
-  else if(P==='grab'&&ad<95&&r<.5)a.act=me.ch.sp&&me.ch.sp.throw&&me.mt>=50?{sp:1}:me.ch.sp3&&me.ch.sp3.throw&&me.mt>=50?{[aw]:1,sp:1}:{th:1};
-  else if(P==='grab'&&ad>=95&&r<.55){a.mv=1;if(r<.18)a.act={dash:sg}}
+  else if(P==='grab'&&ad<95&&r<(op.st==='block'?.95:.65))a.act=me.ch.sp&&me.ch.sp.throw&&me.mt>=50?{sp:1}:me.ch.sp3&&me.ch.sp3.throw&&me.mt>=50?{[aw]:1,sp:1}:{th:1};
+  else if(P==='grab'&&ad>=95&&r<.4){a.mv=1;if(r<.18)a.act={dash:sg}}
   else if(lv&&op.st==='block'&&op.gd<40&&ad<120&&r<[0,.45,.7][lv])a.act=[{hp:1},{hk:1},{[to]:1,hp:1},{[to]:1,hk:1}][rnd(0,4)];
   else if(me.ch.sp2.type==='strike'&&me.mt>=50&&ad>170&&ad<300&&(op.y<GY-30||r<.12))a.act={[to]:1,sp:1};
   else if(me.ch.ex.throw&&me.mt>=100&&ad<110&&r<.35)a.act={d:1,sp:1};

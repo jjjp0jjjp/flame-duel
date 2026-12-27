@@ -1,7 +1,7 @@
 // ===== 結算畫面、快速再戰、先制、危險演出（只影響畫面與聲音；數據本身記在角色狀態 ms 裡，回滾一致） =====
 // 一般對電腦／本機雙人（不在街機、隊伍、生存、爬塔、每日挑戰、頭目戰裡）：比賽結束可以直接再戰
 const plainMode=()=>(G.mode===1||G.mode===2)&&!RP&&!ARC&&!TEAM&&!SURV&&!TOWER&&!DAILY&&!BOSSF,plainOver=()=>G.phase==='over'&&plainMode();
-function rematch(){snd(500,.1);const T=G.tag&&G.tag.tm;if(T)tagStart(T[0].slice(),T[1].slice(),G.mode);else startGame(G.mode)}
+function rematch(){snd(500,.1);const T=G.tag&&G.tag.tm;if(T)tagStart(T[0].slice(),T[1].slice(),G.mode);else{ldSet(G.mode);startGame(G.mode)}}
 // 先制：這回合第一次打中
 function firstFx(src,v){pp({x:v.x,y:v.y-188,vx:0,vy:-.5,l:50,m:50,txt:'先制！',c:'#7fffd0',text:1});sxPlay('first',{x:v.x})}
 // ---- 結算面板：比賽結束 1.3 秒後從下方滑入，左右是雙方數據、中間比較條

@@ -1,10 +1,10 @@
 function netHello(){
  const R=NET.room;if(!R||NET.started&&NET.slot===1)return;
- R.emit('hello',{s:NET.slot,c:sel[0],c2:netMate(),g:G.stage,sm:SIMPLE[0],st:SST[0]}).catch(emitErr);
+ R.emit('hello',{s:NET.slot,c:sel[0],c2:netMate(),g:G.stage,sm:SIMPLE[0],st:SST[0],ld:myLd(sel[0],1)}).catch(emitErr);
  if(NET.slot===0&&NET.remote&&!NET.started){
   if(NET.pings.length<5){R.emit('png',{t:performance.now()}).catch(emitErr);return}
   if(!NET.sid){const a=[...NET.pings].sort((x,y)=>x-y),med=a[a.length>>1];NET.Dsel=med<=60?1:med<=120?2:med<=200?3:4;NET.sid=Math.random().toString(36).slice(2,8)}
-  R.emit('start',{sid:NET.sid,c0:sel[0],c1:NET.remote.c,g:G.stage,D:NET.Dsel,m:1,s:[SIMPLE[0],NET.remote.sm],hz:HZ,mu:NET.mup!=null?NET.mup:(NET.mup=muPick()),st:[SST[0],NET.remote.st],tm:netTm()}).catch(emitErr);
+  R.emit('start',{sid:NET.sid,c0:sel[0],c1:NET.remote.c,g:G.stage,D:NET.Dsel,m:1,s:[SIMPLE[0],NET.remote.sm],hz:HZ,mu:NET.mup!=null?NET.mup:(NET.mup=muPick()),st:[SST[0],NET.remote.st],tm:netTm(),ld:[myLd(sel[0],1),NET.remote.ld]}).catch(emitErr);
  }
 }
 // 2 對 2：房主勾選才啟用；每方第一位是自己選的角色、第二位是「隊友」選單
@@ -16,30 +16,30 @@ function onPog(d){if(NET.slot===0&&!NET.started&&d&&typeof d.t==='number'){const
 function onHello(d){
  if(!d||typeof d.s!=='number')return;
  if(d.s===NET.slot){setNs('這個房間已經有人佔了同樣的位置，請換一個房間代碼。');return}
- {const c=Math.max(0,Math.min(CH.length-1,d.c|0));let c2=Math.max(0,Math.min(CH.length-1,d.c2|0));if(c2===c)c2=(c+1)%CH.length;NET.remote={c,c2,sm:d.sm?1:0,st:d.st?1:0}}
+ {const c=Math.max(0,Math.min(CH.length-1,d.c|0));let c2=Math.max(0,Math.min(CH.length-1,d.c2|0));if(c2===c)c2=(c+1)%CH.length;NET.remote={c,c2,sm:d.sm?1:0,st:d.st?1:0,ld:ldOk(d.ld)?d.ld:null}}
  if(NET.slot===0&&!NET.started)setNs('對手已加入，測量連線品質中…');
 }
 function onStart(d){
  if(NET.slot!==1||!d||typeof d.sid!=='string')return;
  const c0=Math.max(0,Math.min(CH.length-1,d.c0|0)),c1=Math.max(0,Math.min(CH.length-1,d.c1|0)),g=Math.max(0,Math.min(STG.length-1,d.g|0));
- if(!NET.started){NET.sid=d.sid;beginNet(c0,c1,g,d.D,1,d.s,d.hz,d.mu,d.st,d.tm)}
+ if(!NET.started){NET.sid=d.sid;beginNet(c0,c1,g,d.D,1,d.s,d.hz,d.mu,d.st,d.tm,d.ld)}
  if(d.sid===NET.sid&&NET.room)NET.room.emit('ready',{sid:d.sid}).catch(emitErr);
 }
 function onReady(d){
  if(NET.slot!==0||NET.started||!d||d.sid!==NET.sid||!NET.remote)return;
- beginNet(sel[0],NET.remote.c,G.stage,NET.Dsel,1,[SIMPLE[0],NET.remote.sm],HZ,NET.mup!=null?NET.mup:muPick(),[SST[0],NET.remote.st],netTm());
+ beginNet(sel[0],NET.remote.c,G.stage,NET.Dsel,1,[SIMPLE[0],NET.remote.sm],HZ,NET.mup!=null?NET.mup:muPick(),[SST[0],NET.remote.st],netTm(),[myLd(sel[0],1),NET.remote.ld]);
 }
 // ================= 連線對戰(回滾式同步) =================
 const RB_MAX=8;
 function rbFnv(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function canon(v){if(Array.isArray(v))return'['+v.map(canon).join(',')+']';if(v&&typeof v==='object')return'{'+Object.keys(v).sort().map(k=>k+':'+canon(v[k])).join(',')+'}';return JSON.stringify(v)}
 function snapF(f){const o={};for(const k in f){if(k==='tr'||k==='lt'||k==='ph')continue;o[k]=k==='ch'?chi(f[k]):f[k]}return o}
-function restF(f,o){const tr=f.tr,lt=f.lt;for(const k of Object.keys(f))delete f[k];Object.assign(f,o);f.ch=o.ch===BOSS.li?BOSS:CH[o.ch];f.tr=tr||[];f.lt=lt;f.ph=null}
+function restF(f,o){const tr=f.tr,lt=f.lt;for(const k of Object.keys(f))delete f[k];Object.assign(f,o);f.ch=o.ch===BOSS.li?BOSS:buildCh(o.ch,o.ld);f.tr=tr||[];f.lt=lt;f.ph=null}
 function snapAll(){return JSON.stringify({g:[G.frame,G.hitstop,G.phase,G.round,G.time,G.tf,G.pt,G.msg,G.mt,G.mm,G.vs|0,G.win,G.si|0,G.wbk|0],a:snapF(p1),b:snapF(p2),pr:projs.map(p=>{const o=Object.assign({},p);o.own=ownIdx(p.own);return o}),v1:pv1,v2:pv2,t:G.tag?{r:[snapF(G.tag.r[0]),snapF(G.tag.r[1])],cd:G.tag.cd.slice(),ac:G.tag.ac.slice(),pr:G.tag.pr.map(a=>a.slice())}:null})}
 function loadAll(s){const o=JSON.parse(s),g=o.g;G.frame=g[0];G.hitstop=g[1];G.phase=g[2];G.round=g[3];G.time=g[4];G.tf=g[5];G.pt=g[6];G.msg=g[7];G.mt=g[8];G.mm=g[9];G.vs=g[10];G.win=g[11];G.si=g[12]|0;G.wbk=g[13]|0;
  restF(p1,o.a);restF(p2,o.b);if(o.t&&G.tag){restF(G.tag.r[0],o.t.r[0]);restF(G.tag.r[1],o.t.r[1]);G.tag.cd=o.t.cd.slice();G.tag.ac=o.t.ac.slice();G.tag.pr=o.t.pr.map(a=>a.slice())}projs=o.pr.map(p=>{p.own=ownObj(p.own);return p});
  for(const k in pv1)delete pv1[k];Object.assign(pv1,o.v1);for(const k in pv2)delete pv2[k];Object.assign(pv2,o.v2)}
-function beginNet(c0,c1,g,D,m,sm,hz,mu,st,tm){
+function beginNet(c0,c1,g,D,m,sm,hz,mu,st,tm,ld){
  clearInterval(NET.hb);NET.tm=valTm(tm);if(NET.tm){c0=NET.tm[0][0];c1=NET.tm[1][0]}
  const sv=[sel[0],sel[1],G.stage];
  NET.DL=Math.max(1,Math.min(4,D|0))||2;NET.m=m||1;NET.c=[c0,c1];NET.g=g;NET.pk=NET.slot?c1:c0;NET.rpk=NET.slot?c0:c1;NET.sm=Array.isArray(sm)?[sm[0]?1:0,sm[1]?1:0]:[0,0];NET.hz=hz?1:0;NET.mu=(mu|0)&255;NET.mup=null;NET.st=Array.isArray(st)?[st[0]?1:0,st[1]?1:0]:[0,0];
@@ -49,7 +49,7 @@ function beginNet(c0,c1,g,D,m,sm,hz,mu,st,tm){
  for(let i=0;i<NET.DL;i++){NET.loc[i]=0;NET.rem[i]=0}
  sel[0]=c0;sel[1]=c1;G.stage=g;
  $('net').style.display='none';
- G.smo=NET.sm;G.hzo=NET.hz;G.muo=NET.mu;G.sto=NET.st;startGame(4);if(NET.tm)tagSetup(NET.tm[0],NET.tm[1]);
+ G.smo=NET.sm;G.hzo=NET.hz;G.muo=NET.mu;G.sto=NET.st;NET.ld=[0,1].map(k=>Array.isArray(ld)&&ldOk(ld[k])?ld[k].slice():null);NET.rld=NET.slot?NET.ld[0]:NET.ld[1];G.ldo=NET.tm?null:NET.ld;startGame(4);if(NET.tm)tagSetup(NET.tm[0],NET.tm[1]);
  sel[0]=sv[0];sel[1]=sv[1];
 }
 function netSend(){
@@ -58,7 +58,7 @@ function netSend(){
  const f=NET.remAck+1,t=Math.min(NET.tick-1+NET.DL,f+59),b=[];
  for(let k=f;k<=t;k++){b.push(NET.loc[k]|0);if(NET.sendT[k]===undefined)NET.sendT[k]=now}
  NET.room.emit('inp',{f,b,a:NET.remHigh,ad:NET.tick-1-NET.remHigh,h:NET.hl,m:NET.m}).catch(()=>{});
- if(G.phase==='over'&&NET.reL&&now-NET.lastRe>400){NET.lastRe=now;NET.room.emit('rem',{m:NET.m,c:NET.pk}).catch(()=>{})}
+ if(G.phase==='over'&&NET.reL&&now-NET.lastRe>400){NET.lastRe=now;NET.room.emit('rem',{m:NET.m,c:NET.pk,ld:myLd(NET.pk,1)}).catch(()=>{})}
  if(NET.desync&&NET.slot===1&&now-NET.lastSrq>500){NET.lastSrq=now;NET.room.emit('srq',{m:NET.m}).catch(()=>{})}
  if(NET.slot===0&&NET.rst&&!NET.gotM&&now-NET.lastRe>300){NET.lastRe=now;NET.room.emit('rst',NET.rst).catch(()=>{})}
 }
@@ -115,11 +115,11 @@ function onSnp(d){
  NET.hash={};NET.rh={};NET.syncF=T;NET.nextHash=T+((29-T%30)+30)%30;NET.desync=false;NET.rsT=performance.now();NET.resyncs++;
 }
 function netRematch(){if(!NET.on||G.phase!=='over'||NET.reL)return;NET.reL=1;NET.lastRe=0;netCheckRe()}
-function onRem(d){if(!NET.on||!d||d.m!==NET.m||G.phase!=='over')return;if(typeof d.c==='number')NET.rpk=Math.max(0,Math.min(CH.length-1,d.c|0));NET.reR=1;netCheckRe()}
+function onRem(d){if(!NET.on||!d||d.m!==NET.m||G.phase!=='over')return;if(typeof d.c==='number')NET.rpk=Math.max(0,Math.min(CH.length-1,d.c|0));NET.rld=ldOk(d.ld)?d.ld:null;NET.reR=1;netCheckRe()}
 // 再戰前換角：結算畫面按 ←／→（手機點畫面左右兩側）挑下一場的角色，送出再戰邀請後就鎖定
 function netPick(s){if(G.mode!==4||!NET.on||G.phase!=='over'||NET.reL)return false;NET.pk=(NET.pk+s+CH.length)%CH.length;snd(500+NET.pk*20,.05);return true}
-function netCheckRe(){if(NET.slot!==0||!NET.reL||!NET.reR)return;const m=NET.m+1,T=NET.tm,mf=(x,f,p)=>x===f?p:x,msg={m,c0:NET.pk,c1:NET.rpk,g:NET.g,D:NET.DL,s:NET.sm,hz:NET.hz,mu:MU.r?muRand():NET.mu,st:NET.st,tm:T?[[NET.pk,mf(T[0][1],NET.pk,T[0][0])],[NET.rpk,mf(T[1][1],NET.rpk,T[1][0])]]:null};beginNet(msg.c0,msg.c1,msg.g,msg.D,m,msg.s,msg.hz,msg.mu,msg.st,msg.tm);NET.rst=msg;NET.gotM=0;NET.lastRe=0}
-function onRst(d){if(NET.slot!==1||!d||typeof d.m!=='number'||d.m<=(NET.m||0))return;beginNet(Math.max(0,Math.min(CH.length-1,d.c0|0)),Math.max(0,Math.min(CH.length-1,d.c1|0)),Math.max(0,Math.min(STG.length-1,d.g|0)),d.D,d.m,d.s,d.hz,d.mu,d.st,d.tm)}
+function netCheckRe(){if(NET.slot!==0||!NET.reL||!NET.reR)return;const m=NET.m+1,T=NET.tm,mf=(x,f,p)=>x===f?p:x,msg={m,c0:NET.pk,c1:NET.rpk,g:NET.g,D:NET.DL,s:NET.sm,hz:NET.hz,mu:MU.r?muRand():NET.mu,st:NET.st,tm:T?[[NET.pk,mf(T[0][1],NET.pk,T[0][0])],[NET.rpk,mf(T[1][1],NET.rpk,T[1][0])]]:null,ld:[myLd(NET.pk,1),NET.rld||null]};beginNet(msg.c0,msg.c1,msg.g,msg.D,m,msg.s,msg.hz,msg.mu,msg.st,msg.tm,msg.ld);NET.rst=msg;NET.gotM=0;NET.lastRe=0}
+function onRst(d){if(NET.slot!==1||!d||typeof d.m!=='number'||d.m<=(NET.m||0))return;beginNet(Math.max(0,Math.min(CH.length-1,d.c0|0)),Math.max(0,Math.min(CH.length-1,d.c1|0)),Math.max(0,Math.min(STG.length-1,d.g|0)),d.D,d.m,d.s,d.hz,d.mu,d.st,d.tm,d.ld)}
 function netLeave(say){
  NET.on=false;clearInterval(NET.hb);
  NET.unsub.forEach(u=>{try{u()}catch(e){}});NET.unsub=[];
@@ -153,6 +153,7 @@ addEventListener('keydown',e=>{if(KCAP){e.preventDefault();kcapDone(e.code);retu
  if(G.vs>0&&G.mode!==4&&(e.code==='Enter'||e.code==='Space'))G.vs=1;
  if(e.code==='Enter'&&RP&&RP.end){toMenu();return}
  if(e.code==='KeyR'&&G.phase==='over'&&REC&&!bound(e.code))rpCopy();
+ if(e.code==='KeyT'&&!bound(e.code)&&lrnOn()){lrnNow();return} // 學一招（49b-hub.js）
  if(e.code==='Escape'&&G.phase==='over'&&(ARC||TEAM||SURV||TOWER||DAILY||BOSSF||plainOver())){toMenu();return}
  if(G.phase==='over'&&(e.code==='ArrowLeft'||e.code==='KeyA'||e.code==='ArrowRight'||e.code==='KeyD')&&netPick(e.code==='ArrowLeft'||e.code==='KeyA'?-1:1))return;
  if(e.code==='Enter'&&G.phase==='over'&&!NET.watch){if(G.mode===4&&NET.on)netRematch();else if(plainOver())rematch();else chainNext()}
@@ -169,9 +170,9 @@ document.querySelectorAll('#pad button').forEach(b=>{
  b.addEventListener('contextmenu',e=>e.preventDefault());
 });
 const $=id=>document.getElementById(id),DF=['簡單','普通','困難'];
-function rec(win){try{const r=JSON.parse(localStorage.getItem('fd_rec')||'{}');win?r.w=(r.w||0)+1:r.l=(r.l||0)+1;r.s=win?(r.s||0)+1:0;r.b=Math.max(r.b||0,r.s);localStorage.setItem('fd_rec',JSON.stringify(r))}catch(e){}} // s＝目前連勝、b＝最佳連勝
+function rec(win){if(SIM)return;try{const r=JSON.parse(localStorage.getItem('fd_rec')||'{}');win?r.w=(r.w||0)+1:r.l=(r.l||0)+1;r.s=win?(r.s||0)+1:0;r.b=Math.max(r.b||0,r.s);localStorage.setItem('fd_rec',JSON.stringify(r))}catch(e){}} // s＝目前連勝、b＝最佳連勝
 function lab(){try{const r=JSON.parse(localStorage.getItem('fd_rec')||'{}');$('rec').textContent='單人戰績：'+(r.w||0)+' 勝 '+(r.l||0)+' 敗'+(r.b?'（最佳連勝 '+r.b+'）':'')+arcInfo()+survInfo()}catch(e){}if(THUMB.length)selUI();if(G.phase==='menu')pickSave()}
-$('b1').onclick=()=>{snd(500,.1);startGame(1)};$('b2').onclick=()=>{snd(500,.1);startGame(2)};$('b3').onclick=()=>{snd(500,.1);startGame(3)};
+$('b1').onclick=()=>{snd(500,.1);ldSet(1);startGame(1)};$('b2').onclick=()=>{snd(500,.1);ldSet(2);startGame(2)};$('b3').onclick=()=>{snd(500,.1);startGame(3)};
 $('b4').onclick=()=>{snd(500,.1);$('net').style.display='block';$('net').scrollIntoView&&$('net').scrollIntoView({block:'nearest'})};
 // 觸感回饋：手把震動（Chrome 等支援 vibrationActuator 的瀏覽器）與手機震動（觸控按鈕顯示時）。
 // 只對本機真人：打中對手輕震、被打中較強；強度 k＝0.5 一般、1 重擊。不影響遊戲狀態。

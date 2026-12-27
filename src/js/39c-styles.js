@@ -23,8 +23,8 @@ const STY=[
  {n:'流星',d:'更快、傷害略高，但更脆',spd:1.06,hp:.95,dm:1.03},
  {n:'水鏡',d:'集氣更快、傷害略低',mg:1.3,dm:.96}];
 let SST=[0,0];try{const o=JSON.parse(localStorage.getItem('fd_sty')||'null');if(Array.isArray(o))SST=[o[0]?1:0,o[1]?1:0]}catch(e){}
-function styOf(f){return f.sty?STY[CH.indexOf(f.ch)]:null}
-function stySet(f,s){const st=s?STY[CH.indexOf(f.ch)]:null;f.sty=st?1:0;f.sdm=st&&st.dm||1;f.smg=st&&st.mg||1;f.sspd=st&&st.spd||1;f.hm=(f.hm||1)*(st&&st.hp||1);if(f.hm===1)delete f.hm;f.reset()}
+function styOf(f){return f.sty?STY[chi(f.ch)]:null}
+function stySet(f,s){const st=s?STY[chi(f.ch)]:null;f.sty=st?1:0;f.sdm=st&&st.dm||1;f.smg=st&&st.mg||1;f.sspd=st&&st.spd||1;f.hm=(f.hm||1)*(st&&st.hp||1);if(f.hm===1)delete f.hm;f.reset()}
 // 電腦（單人、街機、生存、隊伍戰）用 P2 分頁選的流派；街機與生存的對手隨機
 function arcSty(){const A=ARC;A.st=A.st||[];if(A.st[A.i]==null)A.st[A.i]=A.i===A.L.length-1?0:Math.random()<.5?1:0;return A.st[A.i]}
 function styApply(m){const s=G.sto||[SST[0],m===1&&ARC?arcSty():m===1&&SURV?(Math.random()<.5?1:0):SST[1]];G.sto=null;stySet(p1,s[0]);stySet(p2,s[1]);if(REC&&(p1.sty||p2.sty))REC.st=[p1.sty,p2.sty]}

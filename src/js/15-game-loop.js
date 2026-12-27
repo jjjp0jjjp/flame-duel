@@ -2,12 +2,12 @@ function startRound(){const pw=G.win;G.win=-1;G.wbk=0;if(G.tag)tagRound();p1.res
  // 逆轉規則：上一回合輸的一方開場 50 氣、這回合傷害 +10%
  p1.rv=p2.rv=0;if(G.mu&64&&G.round>1&&pw>=0){const l=pw===0?p2:p1;l.mt=Math.max(l.mt,50);l.rv=1}
  projs=[];parts=[];G.cam={z:1,cx:W/2};G.phase='intro';G.pt=100;G.time=G.mu&32?99:60;G.tf=0;G.msg=(G.ft||2)>1&&p1.wins===(G.ft||2)-1&&p2.wins===(G.ft||2)-1?'FINAL ROUND':'ROUND '+G.round;G.mt=G.mm=100;sfx('gong')}
-function startGame(m){G.f2a=G.f3a=null;G.ifAt=0;rpSaveLast();REC=(m===1||m===2||m===4)&&!RP?{m,c:[sel[0],sel[1]],g:G.stage,a:[],b:[]}:null;G.mode=m;G.frame=0;G.tag=null;G.hitstop=0;G.shake=0;for(const o of[pv1,pv2])for(const k in o)delete o[k];bg=makeBg(STG[G.stage]);p1=new F(CH[sel[0]],0);p2=new F(CH[sel[1]],1);smApply(m);hzApply();muApply();aiApply();styApply(m);perkApply();G.round=1;G.si=0;G.pause=false;document.getElementById('menu').style.display='none';startRound();G.vs=m===3?0:110;G.vm=110;if(G.vs)sfx('vs');if(m!==3)TUT=null;TR.rec=0;TR.tr=-1;TR.ok=0;FD=null;tbar()}
-function toMenu(){if(NET.room){netQuit(1);return}G.tag=null;if(typeof TR!=='undefined'){TR.auto=0;TR.demo=0}if(NET.watch&&typeof watchStop==='function')watchStop();rpSaveLast();RP=null;REC=null;arcEnd();chainEnd();G.phase='menu';G.mt=0;TUT=null;lab();tbar();rpLastBtn();document.getElementById('menu').style.display='flex'}
+function startGame(m){G.f2a=G.f3a=null;G.pfw=0;G.ifAt=0;rpSaveLast();REC=(m===1||m===2||m===4)&&!RP?{m,c:[sel[0],sel[1]],g:G.stage,a:[],b:[]}:null;G.mode=m;G.frame=0;G.tag=null;G.hitstop=0;G.shake=0;for(const o of[pv1,pv2])for(const k in o)delete o[k];if(!SIM)bg=makeBg(STG[G.stage]);p1=new F(CH[sel[0]],0);p2=new F(CH[sel[1]],1);ldApply();smApply(m);hzApply();muApply();aiApply();styApply(m);perkApply();G.round=1;G.si=0;G.pause=false;if(!SIM)document.getElementById('menu').style.display='none';startRound();G.vs=m===3?0:110;G.vm=110;if(G.vs)sfx('vs');if(m!==3)TUT=null;TR.rec=0;TR.tr=-1;TR.ok=0;FD=null;tbar()}
+function toMenu(){if(NET.room){netQuit(1);return}G.tag=null;if(typeof TR!=='undefined'){TR.auto=0;TR.demo=0}if(NET.watch&&typeof watchStop==='function')watchStop();rpSaveLast();RP=null;REC=null;XM=null;arcEnd();chainEnd();G.phase='menu';G.mt=0;TUT=null;lab();tbar();rpLastBtn();document.getElementById('menu').style.display='flex';if(TRYB)hubBack()}
 function endRound(why){
  const ko1=sideDown(0),ko2=sideDown(1);let w=null;
  if(why==='ko'){if(ko1&&!ko2)w=p2;else if(ko2&&!ko1)w=p1}else{const a=sideHP(0),b=sideHP(1);w=a>b?p1:b>a?p2:null}
- G.win=w?(w===p1?0:1):-1;if(w)w.wins++;else{p1.wins++;p2.wins++}if(w&&!NOFX)achEv('round',w);
+ G.win=w?(w===p1?0:1):-1;if(w)w.wins++;else{p1.wins++;p2.wins++}if(w&&!NOFX)achEv('round',w);if(w===p1&&w.hp>=w.ch.hp*(w.hm||1))G.pfw=1; // 完勝：有一回合沒掉血
  G.phase='ko';G.pt=140;G.msg=why==='ko'?(w&&w.hp>=w.ch.hp*(w.hm||1)?'PERFECT!':'K.O.!'):'TIME UP';G.mt=G.mm=140;
  if(why==='ko'){G.hitstop=14;G.shake=16;sfx('ko')}
  // 奧義收尾：用連段奧義／極・奧義打倒對手，停頓更久並換成專屬字樣
@@ -15,6 +15,7 @@ function endRound(why){
 }
 function step(){
  if(G.phase==='menu'||G.pause||(RP&&RP.end))return;
+ if(XM){XM.step();return}
  if(G.mode===4){d1=dec(NET.inp[0],pv1);d2=dec(NET.inp[1],pv2)}
  if(G.vs>0){G.vs--;if(G.vs===0)sfx('round');else if(ART&&G.vs===(G.vm||110)-16)sfx('slam');return} // VS 字重擊登場的聲音
  G.si=(G.si|0)+1;
@@ -50,7 +51,7 @@ function step(){
  }else if(G.phase==='ko'){
   if(--G.pt<=0){
    if(p1.wins>=(G.ft||2)||p2.wins>=(G.ft||2)){
-    G.phase='over';const w=p1.wins>p2.wins?p1:p2.wins>p1.wins?p2:null;if(G.mode===1&&w&&!RP&&!TEAM&&!SURV)rec(w===p1);if(ARC&&!RP)ARC.res=w===p1?'win':'lose';chainResult(w);if(!NOFX)achEv('match',w);
+    G.phase='over';const w=p1.wins>p2.wins?p1:p2.wins>p1.wins?p2:null;if(G.mode===1&&w&&!RP&&!TEAM&&!SURV)rec(w===p1);if(ARC&&!RP)ARC.res=w===p1?'win':'lose';chainResult(w);if(!NOFX){achEv('match',w);svWin(w)}
     G.msg=w?(w===p1?'P1 ':G.mode===1?'電腦 ':'P2 ')+w.ch.n+' 獲勝!':'平手';G.mt=G.mm=1e9;snd(660,.4,'triangle',.07,990)
    }else{G.round++;startRound()}
   }
