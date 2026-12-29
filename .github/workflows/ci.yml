@@ -6,12 +6,18 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # 整套依序跑會超過 20 分鐘，拆成三組同時跑；一組失敗時其他組照樣跑完
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [game, rest, net]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - uses: actions/setup-python@v5
+      - if: matrix.part == 'net'
+        uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: npm ci
@@ -19,20 +25,31 @@ jobs:
       # 產生的檔案必須和 src/ 一致
       - run: npm run check
       # 遊戲本體：確定性、回滾一致性、連段挑戰、教學
-      - run: node tests/game.test.cjs
+      - if: matrix.part == 'game'
+        run: PART=1 node tests/game.test.cjs
+      # 薪火之路：存檔、快轉模擬、編招、學招、手機版面
+      - if: matrix.part == 'rest'
+        run: PART=2 node tests/game.test.cjs
       # 畫面比對：HUD、角色、機關、訓練畫面沒有整塊消失或錯位
-      - run: node tests/visual.test.cjs
+      - if: matrix.part == 'rest'
+        run: node tests/visual.test.cjs
       # 效能上限：最重場景（雙方超必殺＋火山＋觀眾）不可比一般場景慢太多
-      - run: node tests/perf.test.cjs
+      - if: matrix.part == 'rest'
+        run: node tests/perf.test.cjs
       # 房間限流
-      - run: node tests/gate.test.cjs
+      - if: matrix.part == 'rest'
+        run: node tests/gate.test.cjs
       # 3D 角色（試做）：WebGL 繪製、只影響畫面、退回 2D
-      - run: node tests/m3d.test.cjs
+      - if: matrix.part == 'rest'
+        run: node tests/m3d.test.cjs
       # Pages worker 能正常打包
-      - run: npm run pages
+      - if: matrix.part == 'rest'
+        run: npm run pages
       # 連線對戰：本機模擬配對伺服器 + 雙視窗
-      - run: pip install playwright==1.63.0
-      - run: |
+      - if: matrix.part == 'net'
+        run: pip install playwright==1.63.0
+      - if: matrix.part == 'net'
+        run: |
           node tests/mockserver.js index.html 8790 &
           sleep 1
           PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/ms-playwright python tests/roomtest.py
